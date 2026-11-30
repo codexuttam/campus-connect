@@ -144,6 +144,28 @@ export default function AdminPortalScreen() {
   const [autoModeration, setAutoModeration] = useState(true);
   const [erpVerificationRequired, setErpVerificationRequired] = useState(true);
 
+  const [verifications, setVerifications] = useState([
+    { name: 'Divya Chauhan', erp: 'NIU-25-15108', branch: 'B.Tech CSE (AI/ML) • 1st Year', state: 'pending' as 'pending' | 'verified' },
+    { name: 'Harshvardhan Rao', erp: 'NIU-24-14944', branch: 'BBA • 2nd Year', state: 'pending' as 'pending' | 'verified' },
+  ]);
+
+  const [adminCommunities, setAdminCommunities] = useState([
+    { name: 'NIU Coding Club', members: '1,242', posts: '3,890', status: 'Active' },
+    { name: 'AI/ML Study Group', members: '846', posts: '2,114', status: 'Active' },
+    { name: 'Cricket @ NIU', members: '642', posts: '1,376', status: 'Active' },
+    { name: 'Books & Resources', members: '510', posts: '980', status: 'Active' },
+    { name: 'Design & Creative', members: '398', posts: '601', status: 'Inactive' },
+  ]);
+
+  const [announcements, setAnnouncements] = useState([
+    { id: 'an-1', title: 'Winter Break Notice', body: 'University winter recess begins 24 Dec 2025. Hostels remain open for hackathon finalists.', time: 'Published • 2h ago' },
+    { id: 'an-2', title: 'IEEE Week – Schedule Update', body: 'Closing keynote shifted to Main Auditorium at 11:00 AM.', time: 'Published • 1 day ago' },
+    { id: 'an-3', title: 'Library Timings Extended', body: 'Central Library reading halls open until 11:00 PM during exam weeks.', time: 'Published • 3 days ago' },
+  ]);
+  const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [newAnnTitle, setNewAnnTitle] = useState('');
+  const [newAnnBody, setNewAnnBody] = useState('');
+
   const filteredUsers = users.filter((u) => {
     const matchesRole = userRoleTab === 'All' || u.role === userRoleTab;
     const q = userSearch.trim().toLowerCase();
@@ -488,10 +510,7 @@ export default function AdminPortalScreen() {
                 Review pending institutional ID uploads and ERP records
               </AppText>
               <View style={styles.panelCard}>
-                {[
-                  { name: 'Divya Chauhan', erp: 'NIU-25-15108', branch: 'B.Tech CSE (AI/ML) • 1st Year' },
-                  { name: 'Harshvardhan Rao', erp: 'NIU-24-14944', branch: 'BBA • 2nd Year' },
-                ].map((v) => (
+                {verifications.map((v) => (
                   <View key={v.erp} style={styles.tableRow}>
                     <AppAvatar name={v.name} size="sm" style={{ backgroundColor: theme.colors.maroon }} />
                     <View style={{ flex: 1 }}>
@@ -502,14 +521,23 @@ export default function AdminPortalScreen() {
                         {v.branch} · Institutional ID Card Attached
                       </AppText>
                     </View>
-                    <AppButton
-                      title="Verify ERP"
-                      variant="primary"
-                      size="sm"
-                      onPress={() =>
-                        showAlert('Student Verified', `${v.name} (${v.erp}) has been granted a Verified NIU badge.`)
-                      }
-                    />
+                    {v.state === 'verified' ? (
+                      <AppBadge label="VERIFIED ✓" variant="olive" size="sm" />
+                    ) : (
+                      <AppButton
+                        title="Verify ERP"
+                        variant="primary"
+                        size="sm"
+                        onPress={() => {
+                          setVerifications(
+                            verifications.map((item) =>
+                              item.erp === v.erp ? { ...item, state: 'verified' } : item
+                            )
+                          );
+                          showAlert('Student Verified', `${v.name} (${v.erp}) has been granted a Verified NIU badge.`);
+                        }}
+                      />
+                    )}
                   </View>
                 ))}
               </View>
@@ -598,13 +626,7 @@ export default function AdminPortalScreen() {
               </View>
 
               <View style={[styles.panelCard, { marginTop: 14 }]}>
-                {[
-                  { name: 'NIU Coding Club', members: '1,242', posts: '3,890', status: 'Active' },
-                  { name: 'AI/ML Study Group', members: '846', posts: '2,114', status: 'Active' },
-                  { name: 'Cricket @ NIU', members: '642', posts: '1,376', status: 'Active' },
-                  { name: 'Books & Resources', members: '510', posts: '980', status: 'Active' },
-                  { name: 'Design & Creative', members: '398', posts: '601', status: 'Inactive' },
-                ].map((c) => (
+                {adminCommunities.map((c) => (
                   <View key={c.name} style={styles.tableRow}>
                     <AppAvatar name={c.name} size="sm" style={{ backgroundColor: theme.colors.maroon }} />
                     <AppText variant="bodySmallMedium" color="primary" style={{ flex: 1.4 }}>
@@ -616,7 +638,16 @@ export default function AdminPortalScreen() {
                     <AppText variant="caption" color="secondary" style={{ flex: 0.8 }}>
                       {c.posts} posts
                     </AppText>
-                    <View
+                    <Pressable
+                      onPress={() =>
+                        setAdminCommunities(
+                          adminCommunities.map((item) =>
+                            item.name === c.name
+                              ? { ...item, status: item.status === 'Active' ? 'Inactive' : 'Active' }
+                              : item
+                          )
+                        )
+                      }
                       style={[
                         styles.statusBadge,
                         c.status === 'Active' ? styles.statusActive : styles.statusSuspended,
@@ -632,7 +663,7 @@ export default function AdminPortalScreen() {
                       >
                         {c.status}
                       </AppText>
-                    </View>
+                    </Pressable>
                   </View>
                 ))}
               </View>
@@ -887,24 +918,66 @@ export default function AdminPortalScreen() {
                   </AppText>
                 </View>
                 <AppButton
-                  title="+ New Announcement"
-                  variant="primary"
+                  title={showAnnouncementForm ? 'Cancel' : '+ New Announcement'}
+                  variant={showAnnouncementForm ? 'outline' : 'primary'}
                   size="sm"
-                  onPress={() => showAlert('New Announcement', 'Campus broadcast composer ready.')}
+                  onPress={() => setShowAnnouncementForm(!showAnnouncementForm)}
                 />
               </View>
 
+              {showAnnouncementForm && (
+                <View style={[styles.panelCard, { marginTop: 14, gap: 10 }]}>
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Announcement title (e.g. Semester Exam Datesheet)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newAnnTitle}
+                    onChangeText={setNewAnnTitle}
+                  />
+                  <TextInput
+                    style={[styles.searchBox, { height: 74, marginBottom: 0, paddingVertical: 8, textAlignVertical: 'top' }]}
+                    placeholder="Write official broadcast message for all NIU students..."
+                    placeholderTextColor={theme.colors.textMuted}
+                    multiline
+                    value={newAnnBody}
+                    onChangeText={setNewAnnBody}
+                  />
+                  <AppButton
+                    title="Publish Campus Broadcast"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => {
+                      if (!newAnnTitle.trim()) {
+                        showAlert('Title Required', 'Please enter an announcement headline.');
+                        return;
+                      }
+                      setAnnouncements([
+                        {
+                          id: `an-${Date.now()}`,
+                          title: newAnnTitle.trim(),
+                          body: newAnnBody.trim() || 'Official update from NIU Administration.',
+                          time: 'Published • Just now',
+                        },
+                        ...announcements,
+                      ]);
+                      setNewAnnTitle('');
+                      setNewAnnBody('');
+                      setShowAnnouncementForm(false);
+                    }}
+                  />
+                </View>
+              )}
+
               <View style={{ gap: 12, marginTop: 14 }}>
-                {[
-                  { title: 'Winter Break Notice', time: 'Published • 2h ago' },
-                  { title: 'IEEE Week – Schedule Update', time: 'Published • 1 day ago' },
-                  { title: 'Library Timings Extended', time: 'Published • 3 days ago' },
-                ].map((a) => (
-                  <View key={a.title} style={styles.panelCard}>
+                {announcements.map((a) => (
+                  <View key={a.id} style={styles.panelCard}>
                     <AppText variant="h3" serif color="primary">
                       {a.title}
                     </AppText>
-                    <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>
+                    <AppText variant="bodySmall" color="secondary" style={{ marginTop: 4 }}>
+                      {a.body}
+                    </AppText>
+                    <AppText variant="caption" color="muted" style={{ marginTop: 4 }}>
                       {a.time}
                     </AppText>
                   </View>
