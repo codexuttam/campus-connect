@@ -17,6 +17,7 @@ import { PostActions } from './PostActions';
 import { Post } from '../types';
 import { theme } from '../../../theme';
 import { showAlert } from '../../../services/dialog';
+import { shareContent } from '../../../services/share';
 
 export interface PostCardProps {
   post: Post;
@@ -52,13 +53,10 @@ export const PostCard: React.FC<PostCardProps> = ({
   const isTextLong = post.content.length > 130 || post.content.includes('\n\n');
 
   const handleShare = async () => {
-    try {
-      await Share.share({
-        message: `${post.author.fullName} on CampusConnect: "${post.content.slice(0, 100)}..."`,
-      });
-    } catch {
-      // Ignored
-    }
+    await shareContent({
+      title: `${post.author.fullName} on NIU Connect`,
+      message: `${post.author.fullName} on NIU Connect: "${post.content.slice(0, 120)}${post.content.length > 120 ? '...' : ''}"`,
+    });
   };
 
   const handleMorePress = () => {

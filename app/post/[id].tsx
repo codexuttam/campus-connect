@@ -42,6 +42,7 @@ import {
 } from '../../features/feed/hooks/useFeed';
 import { theme } from '../../theme';
 import { showAlert } from '../../services/dialog';
+import { shareContent } from '../../services/share';
 
 export default function PostDetailsScreen() {
   const router = useRouter();
@@ -75,13 +76,10 @@ export default function PostDetailsScreen() {
 
   const handleShare = async () => {
     if (!post) return;
-    try {
-      await Share.share({
-        message: `${post.author.fullName} on CampusConnect: "${post.content.slice(0, 100)}..."`,
-      });
-    } catch {
-      // Ignored
-    }
+    await shareContent({
+      title: `${post.author.fullName} on NIU Connect`,
+      message: `${post.author.fullName} on NIU Connect: "${post.content.slice(0, 120)}${post.content.length > 120 ? '...' : ''}"`,
+    });
   };
 
   const handleMoreActions = () => {

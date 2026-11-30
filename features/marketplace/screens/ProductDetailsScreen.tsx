@@ -52,6 +52,7 @@ import {
 import { useAuthStore } from '../../../store/useAuthStore';
 import { theme } from '../../../theme';
 import { showAlert } from '../../../services/dialog';
+import { shareContent } from '../../../services/share';
 
 export interface ProductDetailsScreenProps {
   id: string;
@@ -111,14 +112,10 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
   );
 
   const handleShare = async () => {
-    try {
-      await Share.share({
-        title: listing.title,
-        message: `Check out "${listing.title}" on CampusConnect Marketplace: ${formattedPrice} (${listing.seller.collegeName})`,
-      });
-    } catch {
-      // ignore
-    }
+    await shareContent({
+      title: listing.title,
+      message: `Check out "${listing.title}" on NIU Connect Book Exchange: ${formattedPrice} (${listing.seller.collegeName})`,
+    });
   };
 
   const handleToggleSoldStatus = () => {
