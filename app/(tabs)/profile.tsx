@@ -89,10 +89,10 @@ export default function ProfileScreen() {
     ).catch(() => {});
   };
 
-  const fullName = user?.fullName || 'Julian Vance';
-  const course = user?.courseOrBranch || 'Computer Science & Philosophy';
-  const collegeName = user?.collegeName || 'Balliol College';
-  const gradYear = user?.graduationYear ? `Class of '${user.graduationYear.slice(-2)}` : "Class of '26";
+  const fullName = user?.fullName || 'Uttamraj Singh';
+  const course = user?.courseOrBranch || '3rd Year • CSE (AI/ML) • Section C';
+  const collegeName = user?.collegeName || 'Noida International University';
+  const gradYear = user?.graduationYear ? `Class of '${user.graduationYear.slice(-2)}` : "Class of '27";
   const isVerified = user?.collegeVerificationStatus === 'verified';
 
   const handleSignOut = async () => {
@@ -158,7 +158,7 @@ export default function ProfileScreen() {
           </AppText>
 
           <View style={styles.interestChipsRow}>
-            {['Distributed Systems', 'Formal Logic', 'AI Safety', 'Rowing Club'].map((tag) => (
+            {['AI / ML', 'React Native', 'NIU Coding Club', 'Hackathons'].map((tag) => (
               <View key={tag} style={styles.interestChip}>
                 <AppText variant="caption" color="secondary" style={styles.interestChipText}>
                   {tag}
@@ -168,7 +168,7 @@ export default function ProfileScreen() {
           </View>
         </AppCard>
 
-        {/* Campus Marketplace Activity Hub */}
+        {/* NIU Book Exchange Activity Hub */}
         <AppCard variant="default" padding="md" style={styles.marketplaceHubCard}>
           <View style={styles.systemHeader}>
             <View style={[styles.iconTag, { backgroundColor: theme.colors.maroonLight }]}>
@@ -176,10 +176,10 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.systemTitleCol}>
               <AppText variant="bodySmallMedium" color="primary">
-                Campus Marketplace
+                NIU Book Exchange
               </AppText>
               <AppText variant="caption" color="secondary">
-                Manage your listings, saved items & peer trades
+                Manage your book listings, saved items & peer trades
               </AppText>
             </View>
             <Pressable
@@ -234,7 +234,7 @@ export default function ProfileScreen() {
           </View>
 
           <AppButton
-            title="Browse Campus Marketplace"
+            title="Browse NIU Book Exchange"
             variant="outline"
             size="sm"
             onPress={() => router.push('/marketplace')}
@@ -336,10 +336,28 @@ export default function ProfileScreen() {
           <ChevronRight size={16} color={theme.colors.textSecondary} />
         </Pressable>
 
+        {/* Portal Shortcuts (Admin Portal & Public Website) */}
+        <View style={{ flexDirection: 'row', gap: 10, marginBottom: theme.spacing.md }}>
+          <AppButton
+            title="Open Admin Portal"
+            variant="primary"
+            size="sm"
+            onPress={() => router.push('/admin')}
+            style={{ flex: 1 }}
+          />
+          <AppButton
+            title="Public Website"
+            variant="outline"
+            size="sm"
+            onPress={() => router.push('/landing')}
+            style={{ flex: 1 }}
+          />
+        </View>
+
         {/* Authentication & Session Management Action */}
         <View style={styles.sessionCard}>
           <AppButton
-            title="Sign Out of CampusConnect"
+            title="Sign Out of NIU Connect"
             variant="secondary"
             size="md"
             fullWidth
