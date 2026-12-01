@@ -1,6 +1,7 @@
-import React from 'react';
-import { Tabs, Redirect } from 'expo-router';
+import React, { useState, useEffect } from 'react';
+import { Tabs, Redirect, usePathname } from 'expo-router';
 import { Platform, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabBarIcon, TabRouteName } from '../../components/navigation/TabBarIcon';
 import { theme } from '../../theme';
@@ -8,7 +9,25 @@ import { useAuth } from '../../hooks/useAuth';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
   const { status, isInitialized } = useAuth();
+  const [unreadChatsCount, setUnreadChatsCount] = useState<number>(2);
+
+  useEffect(() => {
+    AsyncStorage.getItem('campusconnect.chats.v2')
+      .then((raw) => {
+        if (!raw) return;
+        const threads = JSON.parse(raw);
+        if (Array.isArray(threads)) {
+          const total = threads.reduce(
+            (sum: number, t: { unreadCount?: number }) => sum + (t.unreadCount || 0),
+            0
+          );
+          setUnreadChatsCount(total);
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
 
   // Guard protected tabs routes against unauthenticated or incomplete states
   if (isInitialized && status !== 'fully_onboarded') {
@@ -80,8 +99,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="chats"
         options={{
-          title: 'Chats',
-          tabBarLabel: 'Chats',
+          title: 'Messages',
+          tabBarLabel: 'Messages',
+          tabBarBadge: unreadChatsCount > 0 ? unreadChatsCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: theme.colors.maroon,
+            color: '#FFFFFF',
+            fontSize: 10,
+            fontWeight: '700',
+          },
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon name="chats" focused={focused} color={color} />
           ),
