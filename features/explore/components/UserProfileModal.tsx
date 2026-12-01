@@ -8,7 +8,17 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, ShieldCheck, UserPlus, UserCheck, Heart, Sparkles, BookOpen } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import {
+  X,
+  ShieldCheck,
+  UserPlus,
+  UserCheck,
+  Heart,
+  Sparkles,
+  BookOpen,
+  MessageSquare,
+} from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { AppButton } from '../../../components/ui/AppButton';
@@ -34,11 +44,26 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onToggleFollow,
 }) => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   if (!visible || !student) return null;
 
   const isConnected = student.connectionStatus === 'connected';
   const isPending = student.connectionStatus === 'pending';
+
+  const handleMessageScholar = () => {
+    onClose();
+    router.push({
+      pathname: '/(tabs)/chats',
+      params: {
+        listingId: `peer-${student.user.id}`,
+        listingTitle: `Direct Chat · ${student.user.courseOrBranch}`,
+        listingPrice: 'NIU Peer',
+        sellerId: student.user.id,
+        sellerName: student.user.fullName,
+      },
+    });
+  };
 
   return (
     <Modal
@@ -177,6 +202,14 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
         {/* Footer Actions */}
         <View style={styles.footer}>
+          <IconButton
+            icon={<MessageSquare size={18} color={theme.colors.maroon} />}
+            variant="surface"
+            size="md"
+            onPress={handleMessageScholar}
+            accessibilityLabel={`Message ${student.user.fullName}`}
+          />
+
           {onToggleFollow && (
             <AppButton
               title={student.isFollowing ? 'Following' : 'Follow'}
