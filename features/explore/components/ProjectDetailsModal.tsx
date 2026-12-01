@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -8,6 +8,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Bookmark, Users, Sparkles, FolderGit2, Check, ArrowRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
@@ -26,6 +27,8 @@ export interface ProjectDetailsModalProps {
   onBookmark: () => void;
 }
 
+const APPLIED_PROJECTS_KEY = 'niuconnect.appliedProjects.v1';
+
 export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
   project,
   visible,
@@ -33,13 +36,31 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
   onBookmark,
 }) => {
   const insets = useSafeAreaInsets();
+  const [appliedIds, setAppliedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    AsyncStorage.getItem(APPLIED_PROJECTS_KEY)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setAppliedIds(parsed);
+        }
+      })
+      .catch(() => {});
+  }, [visible]);
 
   if (!visible || !project) return null;
 
+  const isApplied = appliedIds.includes(project.id);
+
   const handleApply = () => {
+    if (isApplied) return;
+    const next = [...appliedIds, project.id];
+    setAppliedIds(next);
+    AsyncStorage.setItem(APPLIED_PROJECTS_KEY, JSON.stringify(next)).catch(() => {});
     showAlert(
       'Collaboration Request Sent',
-      `Your profile has been forwarded to ${project.creator.fullName} for review on the Collaboration Hub.`,
+      `Your NIU Connect profile has been forwarded to ${project.creator.fullName} for review on the Collaboration Hub.`,
       [{ text: 'Understood' }]
     );
   };
@@ -186,11 +207,23 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         {/* Footer Action */}
         <View style={styles.footer}>
           <AppButton
-            title={project.isSeekingTeammates ? 'Apply for Collaboration' : 'Contact Creator'}
-            variant="primary"
+            title={
+              isApplied
+                ? 'Collaboration Requested ✓'
+                : project.isSeekingTeammates
+                ? 'Apply for Collaboration'
+                : 'Contact Creator'
+            }
+            variant={isApplied ? 'secondary' : 'primary'}
             size="lg"
             fullWidth
-            trailingIcon={<ArrowRight size={16} color={theme.colors.textInverse} />}
+            trailingIcon={
+              isApplied ? (
+                <Check size={16} color={theme.colors.textPrimary} />
+              ) : (
+                <ArrowRight size={16} color={theme.colors.textInverse} />
+              )
+            }
             onPress={handleApply}
           />
         </View>
