@@ -224,6 +224,17 @@ export default function CampusModuleScreen() {
   const [newCommDesc, setNewCommDesc] = useState('');
   const [joinedCommIds, setJoinedCommIds] = useState<string[]>(['NIU Coding Club', 'AI/ML Study Group']);
 
+  // Lost & Found interactive state
+  const [lostFoundItems, setLostFoundItems] = useState([
+    { id: 'lf-1', item: 'Found: Apple AirPods Pro Case (White)', loc: 'Deposited at SET Block B Reception · 2h ago', status: 'Found' as 'Found' | 'Lost' },
+    { id: 'lf-2', item: 'Lost: NIU Student ID Card (ERP: NIU-24-14890)', loc: 'Last seen near Central Library 2nd Floor · 5h ago', status: 'Lost' as 'Found' | 'Lost' },
+    { id: 'lf-3', item: 'Found: Casio FX-991EX Scientific Calculator', loc: 'Seminar Hall A Front Desk · Yesterday', status: 'Found' as 'Found' | 'Lost' },
+  ]);
+  const [showLostFoundForm, setShowLostFoundForm] = useState(false);
+  const [lfType, setLfType] = useState<'Lost' | 'Found'>('Lost');
+  const [lfTitle, setLfTitle] = useState('');
+  const [lfLoc, setLfLoc] = useState('');
+
   const selectedHackathon = HACKATHONS.find((h) => h.id === selectedHackId) || HACKATHONS[0];
 
   const toggleRegister = (id: string, title: string) => {
@@ -854,12 +865,78 @@ export default function CampusModuleScreen() {
         {/* ================= 7. LOST AND FOUND ================= */}
         {activeModule === 'lost-found' && (
           <View style={styles.cardsStack}>
-            {[
-              { item: 'Found: Apple AirPods Pro Case (White)', loc: 'Deposited at SET Block B Reception · 2h ago', status: 'Found' },
-              { item: 'Lost: NIU Student ID Card (ERP: NIU-24-14890)', loc: 'Last seen near Central Library 2nd Floor · 5h ago', status: 'Lost' },
-              { item: 'Found: Casio FX-991EX Scientific Calculator', loc: 'Seminar Hall A Front Desk · Yesterday', status: 'Found' },
-            ].map((lf) => (
-              <View key={lf.item} style={styles.featureCard}>
+            <View style={styles.cardTopRow}>
+              <AppText variant="h2" serif color="primary">
+                Campus Lost & Found
+              </AppText>
+              <AppButton
+                title={showLostFoundForm ? 'Cancel' : '+ Report Item'}
+                variant={showLostFoundForm ? 'outline' : 'primary'}
+                size="sm"
+                onPress={() => setShowLostFoundForm(!showLostFoundForm)}
+              />
+            </View>
+
+            {showLostFoundForm && (
+              <View style={styles.featureCard}>
+                <View style={[styles.subTabsBar, { marginBottom: 10 }]}>
+                  {(['Lost', 'Found'] as const).map((t) => (
+                    <Pressable
+                      key={t}
+                      onPress={() => setLfType(t)}
+                      style={[styles.subTabBtn, lfType === t && styles.subTabBtnActive]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={lfType === t ? styles.subTabTextActive : styles.subTabText}
+                      >
+                        {t} Item
+                      </AppText>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Item description (e.g. Blue HP Laptop Charger)"
+                  placeholderTextColor={theme.colors.textMuted}
+                  value={lfTitle}
+                  onChangeText={setLfTitle}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Campus location (e.g. NIU Central Library 1st Floor)"
+                  placeholderTextColor={theme.colors.textMuted}
+                  value={lfLoc}
+                  onChangeText={setLfLoc}
+                />
+                <AppButton
+                  title={`Post ${lfType} Notice`}
+                  variant="primary"
+                  size="sm"
+                  onPress={() => {
+                    if (!lfTitle.trim()) {
+                      showAlert('Item Required', 'Please describe the lost or found item.');
+                      return;
+                    }
+                    setLostFoundItems([
+                      {
+                        id: `lf-${Date.now()}`,
+                        item: `${lfType}: ${lfTitle.trim()}`,
+                        loc: `${lfLoc.trim() || 'NIU Campus'} · Just now`,
+                        status: lfType,
+                      },
+                      ...lostFoundItems,
+                    ]);
+                    setLfTitle('');
+                    setLfLoc('');
+                    setShowLostFoundForm(false);
+                  }}
+                />
+              </View>
+            )}
+
+            {lostFoundItems.map((lf) => (
+              <View key={lf.id} style={styles.featureCard}>
                 <View style={styles.cardTopRow}>
                   <AppBadge label={lf.status} variant={lf.status === 'Found' ? 'olive' : 'maroon'} size="sm" />
                   <AppText variant="caption" color="secondary">
