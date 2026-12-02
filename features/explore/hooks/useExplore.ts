@@ -107,6 +107,18 @@ export function useToggleBookmarkProject() {
   });
 }
 
+export function useCreateProject() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: Parameters<typeof exploreApi.createProject>[0]) =>
+      exploreApi.createProject(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['explore'] });
+    },
+  });
+}
+
 export function useToggleCommunityMembership() {
   const queryClient = useQueryClient();
 

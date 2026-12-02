@@ -1,20 +1,41 @@
-import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ShoppingBag, PenSquare, ChevronRight } from 'lucide-react-native';
+import { ShoppingBag, PenSquare, FolderGit2, ChevronRight } from 'lucide-react-native';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppText } from '../../components/ui/AppText';
+import { AppButton } from '../../components/ui/AppButton';
 import { CreatePostForm } from '../../features/feed/components/CreatePostForm';
 import { useCreatePost } from '../../features/feed/hooks/useFeed';
+import { useCreateProject } from '../../features/explore/hooks/useExplore';
 import { PostCategory, PostVisibility } from '../../features/feed/types';
+import { ProjectCategory } from '../../features/explore/types';
 import { theme } from '../../theme';
+import { showAlert } from '../../services/dialog';
+
+const PROJECT_CATEGORIES: ProjectCategory[] = [
+  'AI / ML',
+  'Open Source',
+  'Robotics',
+  'Design',
+  'FinTech',
+  'Social Impact',
+];
 
 export default function CreateScreen() {
   const router = useRouter();
   const createPostMutation = useCreatePost();
+  const createProjectMutation = useCreateProject();
 
-  const handlePublish = async (data: {
+  const [mode, setMode] = useState<'discussion' | 'project'>('discussion');
+  const [projTitle, setProjTitle] = useState('');
+  const [projTagline, setProjTagline] = useState('');
+  const [projDesc, setProjDesc] = useState('');
+  const [projCategory, setProjCategory] = useState<ProjectCategory>('AI / ML');
+  const [projSkills, setProjSkills] = useState('React Native, Python, PyTorch');
+
+  const handlePublishPost = async (data: {
     content: string;
     images?: string[];
     category: PostCategory;
@@ -24,75 +45,223 @@ export default function CreateScreen() {
     router.replace('/(tabs)');
   };
 
+  const handlePublishProject = async () => {
+    if (projTitle.trim().length < 4 || projDesc.trim().length < 10) {
+      showAlert(
+        'Incomplete Project',
+        'Please enter a project title (min 4 chars) and short description (min 10 chars).'
+      );
+      return;
+    }
+
+    await createProjectMutation.mutateAsync({
+      title: projTitle,
+      tagline: projTagline || 'Student-led initiative at Noida International University',
+      description: projDesc,
+      category: projCategory,
+      technologies: projSkills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      seekingRoles: ['Frontend / Mobile Dev', 'AI / Backend Engineer'],
+    });
+
+    setProjTitle('');
+    setProjTagline('');
+    setProjDesc('');
+    showAlert('Project Published', 'Your project is now live on NIU Connect Explore!');
+    router.replace('/(tabs)/explore');
+  };
+
   return (
     <ScreenContainer scrollable safeTop padded={false} style={styles.container}>
       <AppHeader
-        title="New Discussion"
+        title={mode === 'discussion' ? 'New Discussion' : 'Launch Project'}
         serifTitle
         borderBottom={false}
       />
 
       <View style={styles.content}>
-        {/* Dual-Mode Segmented Switcher: Campus Discussion vs Marketplace Listing */}
+        {/* 3-Way Segmented Switcher: Discussion | Project | Book Exchange */}
         <View style={styles.modeSwitcher}>
-          <View style={[styles.modeTab, styles.modeTabActive]}>
-            <PenSquare size={14} color={theme.colors.maroon} />
-            <AppText variant="captionMedium" color="primary" style={styles.modeTabTextActive}>
-              Campus Discussion
+          <Pressable
+            onPress={() => setMode('discussion')}
+            style={[styles.modeTab, mode === 'discussion' && styles.modeTabActive]}
+          >
+            <PenSquare
+              size={13}
+              color={mode === 'discussion' ? theme.colors.maroon : theme.colors.textSecondary}
+            />
+            <AppText
+              variant="captionMedium"
+              style={mode === 'discussion' ? styles.modeTabTextActive : styles.modeTabText}
+            >
+              Post
             </AppText>
-          </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setMode('project')}
+            style={[styles.modeTab, mode === 'project' && styles.modeTabActive]}
+          >
+            <FolderGit2
+              size={13}
+              color={mode === 'project' ? theme.colors.maroon : theme.colors.textSecondary}
+            />
+            <AppText
+              variant="captionMedium"
+              style={mode === 'project' ? styles.modeTabTextActive : styles.modeTabText}
+            >
+              Project
+            </AppText>
+          </Pressable>
+
           <Pressable
             onPress={() => router.push('/marketplace/create')}
             style={styles.modeTab}
-            accessibilityRole="button"
-            accessibilityLabel="Switch to sell or swap item on marketplace"
           >
-            <ShoppingBag size={14} color={theme.colors.textSecondary} />
-            <AppText variant="captionMedium" color="secondary">
-              List Item for Sale / Swap
+            <ShoppingBag size={13} color={theme.colors.textSecondary} />
+            <AppText variant="captionMedium" style={styles.modeTabText}>
+              Book / Sell
             </AppText>
           </Pressable>
         </View>
 
-        <View style={styles.kickerSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            CAMPUS DISCOURSE
-          </AppText>
-          <AppText variant="h1" serif color="primary" style={styles.title}>
-            Publish to Campus
-          </AppText>
-          <AppText variant="bodySmall" color="secondary">
-            Share research inquiries, project collaborations, or student notices.
-          </AppText>
-        </View>
+        {mode === 'discussion' ? (
+          <>
+            <View style={styles.kickerSection}>
+              <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
+                NIU CAMPUS DISCOURSE
+              </AppText>
+              <AppText variant="h1" serif color="primary" style={styles.title}>
+                Publish to NIU Connect
+              </AppText>
+              <AppText variant="bodySmall" color="secondary">
+                Share research notes, hackathon updates, or student announcements.
+              </AppText>
+            </View>
 
-        <Pressable
-          onPress={() => router.push('/marketplace/create')}
-          style={({ pressed }) => [styles.marketplaceBanner, pressed && styles.marketplaceBannerPressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Sell on campus marketplace"
-        >
-          <View style={styles.bannerLeft}>
-            <View style={styles.bannerIcon}>
-              <ShoppingBag size={18} color={theme.colors.maroon} />
+            <Pressable
+              onPress={() => router.push('/marketplace/create')}
+              style={({ pressed }) => [
+                styles.marketplaceBanner,
+                pressed && styles.marketplaceBannerPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Sell on NIU Book Exchange"
+            >
+              <View style={styles.bannerLeft}>
+                <View style={styles.bannerIcon}>
+                  <ShoppingBag size={18} color={theme.colors.maroon} />
+                </View>
+                <View>
+                  <AppText variant="captionMedium" color="primary">
+                    Selling textbooks, notes, or hostel gear?
+                  </AppText>
+                  <AppText variant="caption" color="secondary">
+                    List on NIU Book Exchange (₹)
+                  </AppText>
+                </View>
+              </View>
+              <ChevronRight size={16} color={theme.colors.textSecondary} />
+            </Pressable>
+
+            <CreatePostForm
+              onPublish={handlePublishPost}
+              isLoading={createPostMutation.isPending}
+              onCancel={() => router.back()}
+            />
+          </>
+        ) : (
+          <View style={styles.projectFormCard}>
+            <AppText variant="captionMedium" style={styles.kicker}>
+              NIU COLLABORATION HUB
+            </AppText>
+            <AppText variant="h1" serif color="primary" style={styles.title}>
+              Launch a Student Project
+            </AppText>
+            <AppText variant="bodySmall" color="secondary" style={{ marginBottom: 16 }}>
+              Recruit verified NIU teammates for hackathons, research labs, or capstone builds.
+            </AppText>
+
+            <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
+              PROJECT TITLE *
+            </AppText>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. NIU Smart Attendance Vision System"
+              placeholderTextColor={theme.colors.textMuted}
+              value={projTitle}
+              onChangeText={setProjTitle}
+            />
+
+            <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
+              ONE-LINE TAGLINE
+            </AppText>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Real-time classroom analytics for SET labs"
+              placeholderTextColor={theme.colors.textMuted}
+              value={projTagline}
+              onChangeText={setProjTagline}
+            />
+
+            <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
+              CATEGORY
+            </AppText>
+            <View style={styles.catChipsWrap}>
+              {PROJECT_CATEGORIES.map((cat) => {
+                const isSelected = projCategory === cat;
+                return (
+                  <Pressable
+                    key={cat}
+                    onPress={() => setProjCategory(cat)}
+                    style={[styles.catChip, isSelected && styles.catChipSelected]}
+                  >
+                    <AppText
+                      variant="captionMedium"
+                      style={isSelected ? { color: '#FFFFFF' } : { color: theme.colors.textPrimary }}
+                    >
+                      {cat}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
             </View>
-            <View>
-              <AppText variant="captionMedium" color="primary">
-                Selling textbooks, electronics, or dorm gear?
-              </AppText>
-              <AppText variant="caption" color="secondary">
-                List on the Campus Marketplace
-              </AppText>
-            </View>
+
+            <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
+              TECH STACK (COMMA SEPARATED)
+            </AppText>
+            <TextInput
+              style={styles.input}
+              placeholder="React Native, Python, PyTorch"
+              placeholderTextColor={theme.colors.textMuted}
+              value={projSkills}
+              onChangeText={setProjSkills}
+            />
+
+            <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
+              DESCRIPTION & ROLES NEEDED *
+            </AppText>
+            <TextInput
+              style={[styles.input, { height: 96, textAlignVertical: 'top', paddingTop: 10 }]}
+              placeholder="Describe what you're building and which NIU teammates you're looking for..."
+              placeholderTextColor={theme.colors.textMuted}
+              multiline
+              value={projDesc}
+              onChangeText={setProjDesc}
+            />
+
+            <AppButton
+              title="Publish Project to Explore"
+              variant="primary"
+              fullWidth
+              loading={createProjectMutation.isPending}
+              onPress={handlePublishProject}
+              style={{ marginTop: 6 }}
+            />
           </View>
-          <ChevronRight size={16} color={theme.colors.textSecondary} />
-        </Pressable>
-
-        <CreatePostForm
-          onPublish={handlePublish}
-          isLoading={createPostMutation.isPending}
-          onCancel={() => router.back()}
-        />
+        )}
       </View>
     </ScreenContainer>
   );
@@ -120,7 +289,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 5,
     paddingVertical: 8,
     borderRadius: theme.radius.sm,
   },
@@ -129,7 +298,11 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
   },
+  modeTabText: {
+    color: theme.colors.textSecondary,
+  },
   modeTabTextActive: {
+    color: theme.colors.maroon,
     fontWeight: '700',
   },
   kickerSection: {
@@ -139,6 +312,7 @@ const styles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.wider,
     marginBottom: 2,
     fontSize: 11,
+    color: theme.colors.maroon,
   },
   title: {
     marginBottom: 4,
@@ -169,5 +343,46 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.maroonLight,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  projectFormCard: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.card,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: 16,
+  },
+  fieldLabel: {
+    fontSize: 10.5,
+    letterSpacing: 0.6,
+    marginBottom: 4,
+  },
+  input: {
+    height: 42,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: 12,
+    fontSize: 13.5,
+    color: theme.colors.textPrimary,
+    marginBottom: 12,
+  },
+  catChipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  catChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  catChipSelected: {
+    backgroundColor: theme.colors.maroon,
+    borderColor: theme.colors.maroon,
   },
 });

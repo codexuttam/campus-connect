@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   StudentProfile,
   Project,
+  ProjectCategory,
   Community,
   DiscoveryFilters,
   SearchResults,
@@ -12,7 +13,7 @@ import {
   MOCK_COMMUNITIES,
   INITIAL_SEARCH_HISTORY,
 } from './exploreMockData';
-import { INITIAL_POSTS } from '../../feed/services/feedMockData';
+import { INITIAL_POSTS, CURRENT_USER } from '../../feed/services/feedMockData';
 import { Post } from '../../feed/types';
 
 const EXPLORE_STORAGE_KEY = 'campusconnect.explore.v1';
@@ -236,6 +237,38 @@ class ExploreApiService {
       return nextBookmarked;
     }
     return false;
+  }
+
+  async createProject(input: {
+    title: string;
+    tagline: string;
+    description: string;
+    category: ProjectCategory;
+    technologies: string[];
+    seekingRoles?: string[];
+  }): Promise<Project> {
+    await this.ready(150);
+    const newProject: Project = {
+      id: `proj_${Date.now()}`,
+      title: input.title.trim(),
+      tagline: input.tagline.trim(),
+      description: input.description.trim(),
+      thumbnail:
+        'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+      creator: CURRENT_USER,
+      technologies: input.technologies.length > 0 ? input.technologies : ['React Native', 'AI'],
+      category: input.category,
+      teamSize: 1,
+      maxTeamSize: 4,
+      isSeekingTeammates: true,
+      seekingRoles: input.seekingRoles && input.seekingRoles.length > 0 ? input.seekingRoles : ['Collaborator'],
+      isBookmarked: false,
+      createdAt: 'Just now',
+      likesCount: 1,
+    };
+    this.projects = [newProject, ...this.projects];
+    await this.persist();
+    return newProject;
   }
 
   async toggleCommunityMembership(communityId: string): Promise<boolean> {
