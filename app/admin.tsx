@@ -166,6 +166,24 @@ export default function AdminPortalScreen() {
   const [newAnnTitle, setNewAnnTitle] = useState('');
   const [newAnnBody, setNewAnnBody] = useState('');
 
+  const [adminHackathons, setAdminHackathons] = useState([
+    { title: "NIU CodeSprint '26", meta: '5 - 6 Dec 2025 • 24 Hr Hackathon', reg: 'Registrations: 412 / 500', status: 'Active' },
+    { title: 'Hackemon 2.0', meta: '20 - 21 Jan 2026 • Inter-College', reg: 'Registrations: 189 / 300', status: 'Upcoming' },
+    { title: 'SIH Internal Round', meta: '15 Dec 2025 • NIU Campus', reg: 'Registrations: 76 / 100', status: 'Open' },
+  ]);
+  const [showHackForm, setShowHackForm] = useState(false);
+  const [newHackTitle, setNewHackTitle] = useState('');
+  const [newHackDate, setNewHackDate] = useState('');
+
+  const [adminWebinars, setAdminWebinars] = useState([
+    { title: 'AI in Real World', meta: '8 Dec 2025, 4:00 PM • Speaker: Dr. R. Kulkarni', status: 'Live Soon' },
+    { title: 'Career in Product & AI', meta: '14 Dec 2025, 5:00 PM • Speaker: PM @ Microsoft', status: 'Scheduled' },
+    { title: 'Research with LLMs', meta: '21 Dec 2025, 4:00 PM • Registered: 430 / 600', status: 'Scheduled' },
+  ]);
+  const [showWebinarForm, setShowWebinarForm] = useState(false);
+  const [newWebinarTitle, setNewWebinarTitle] = useState('');
+  const [newWebinarSpeaker, setNewWebinarSpeaker] = useState('');
+
   const filteredUsers = users.filter((u) => {
     const matchesRole = userRoleTab === 'All' || u.role === userRoleTab;
     const q = userSearch.trim().toLowerCase();
@@ -683,19 +701,57 @@ export default function AdminPortalScreen() {
                   </AppText>
                 </View>
                 <AppButton
-                  title="+ Create Hackathon"
-                  variant="primary"
+                  title={showHackForm ? 'Cancel' : '+ Create Hackathon'}
+                  variant={showHackForm ? 'outline' : 'primary'}
                   size="sm"
-                  onPress={() => showAlert('Create Hackathon', 'Hackathon creation wizard ready.')}
+                  onPress={() => setShowHackForm(!showHackForm)}
                 />
               </View>
 
+              {showHackForm && (
+                <View style={[styles.panelCard, { marginTop: 14, gap: 10 }]}>
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Hackathon title (e.g. NIU FinTech Sprint '26)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newHackTitle}
+                    onChangeText={setNewHackTitle}
+                  />
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Date & Format (e.g. 12 - 13 Feb 2026 • 24 Hr)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newHackDate}
+                    onChangeText={setNewHackDate}
+                  />
+                  <AppButton
+                    title="Publish Hackathon"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => {
+                      if (!newHackTitle.trim()) {
+                        showAlert('Title Required', 'Please enter a hackathon title.');
+                        return;
+                      }
+                      setAdminHackathons([
+                        {
+                          title: newHackTitle.trim(),
+                          meta: newHackDate.trim() || 'Upcoming • NIU Campus',
+                          reg: 'Registrations: 0 / 300',
+                          status: 'Open',
+                        },
+                        ...adminHackathons,
+                      ]);
+                      setNewHackTitle('');
+                      setNewHackDate('');
+                      setShowHackForm(false);
+                    }}
+                  />
+                </View>
+              )}
+
               <View style={{ gap: 12, marginTop: 14 }}>
-                {[
-                  { title: "NIU CodeSprint '26", meta: '5 - 6 Dec 2025 • 24 Hr Hackathon', reg: 'Registrations: 412 / 500', status: 'Active' },
-                  { title: 'Hackemon 2.0', meta: '20 - 21 Jan 2026 • Inter-College', reg: 'Registrations: 189 / 300', status: 'Upcoming' },
-                  { title: 'SIH Internal Round', meta: '15 Dec 2025 • NIU Campus', reg: 'Registrations: 76 / 100', status: 'Open' },
-                ].map((h) => (
+                {adminHackathons.map((h) => (
                   <View key={h.title} style={styles.panelCard}>
                     <View style={styles.tableRow}>
                       <View style={{ flex: 1 }}>
@@ -727,19 +783,56 @@ export default function AdminPortalScreen() {
                   </AppText>
                 </View>
                 <AppButton
-                  title="+ Schedule Webinar"
-                  variant="primary"
+                  title={showWebinarForm ? 'Cancel' : '+ Schedule Webinar'}
+                  variant={showWebinarForm ? 'outline' : 'primary'}
                   size="sm"
-                  onPress={() => showAlert('Schedule Webinar', 'Webinar scheduling drawer ready.')}
+                  onPress={() => setShowWebinarForm(!showWebinarForm)}
                 />
               </View>
 
+              {showWebinarForm && (
+                <View style={[styles.panelCard, { marginTop: 14, gap: 10 }]}>
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Webinar topic (e.g. Building Agentic Systems)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newWebinarTitle}
+                    onChangeText={setNewWebinarTitle}
+                  />
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Speaker & Time (e.g. 28 Dec, 4:00 PM • Alumni Eng)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newWebinarSpeaker}
+                    onChangeText={setNewWebinarSpeaker}
+                  />
+                  <AppButton
+                    title="Schedule Webinar"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => {
+                      if (!newWebinarTitle.trim()) {
+                        showAlert('Topic Required', 'Please enter a webinar topic.');
+                        return;
+                      }
+                      setAdminWebinars([
+                        {
+                          title: newWebinarTitle.trim(),
+                          meta: newWebinarSpeaker.trim() || 'Scheduled • NIU Virtual Auditorium',
+                          status: 'Scheduled',
+                        },
+                        ...adminWebinars,
+                      ]);
+                      setNewWebinarTitle('');
+                      setNewWebinarSpeaker('');
+                      setShowWebinarForm(false);
+                    }}
+                  />
+                </View>
+              )}
+
               <View style={{ gap: 12, marginTop: 14 }}>
-                {[
-                  { title: 'AI in Real World', meta: '8 Dec 2025, 4:00 PM • Speaker: Dr. R. Kulkarni', status: 'Live Soon' },
-                  { title: 'Career in Product & AI', meta: '14 Dec 2025, 5:00 PM • Speaker: PM @ Microsoft', status: 'Scheduled' },
-                  { title: 'Research with LLMs', meta: '21 Dec 2025, 4:00 PM • Registered: 430 / 600', status: 'Scheduled' },
-                ].map((w) => (
+                {adminWebinars.map((w) => (
                   <View key={w.title} style={styles.panelCard}>
                     <View style={styles.tableRow}>
                       <View style={{ flex: 1 }}>
