@@ -19,6 +19,8 @@ import {
   ArrowLeft,
   CheckCircle2,
   ExternalLink,
+  Plus,
+  X,
 } from 'lucide-react-native';
 import {
   AppText,
@@ -130,6 +132,13 @@ const QUICK_REPLIES = [
   'Can I inspect it after the 2 PM lecture?',
 ];
 
+const VERIFIED_NIU_PEERS = [
+  { id: 'peer-aarav', name: 'Aarav Mishra', role: '3rd Year • CSE • NIU-24-14789' },
+  { id: 'peer-priya', name: 'Priya Sharma', role: '3rd Year • CSE (AI/ML) • Organizer' },
+  { id: 'peer-karan', name: 'Karan Singh', role: '3rd Year • ECE • NIU-25-15043' },
+  { id: 'peer-ankit', name: 'Ankit Das', role: '3rd Year • CSE • SIH Team Lead' },
+];
+
 export default function ChatsScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -158,6 +167,36 @@ export default function ChatsScreen() {
   );
   const [draftText, setDraftText] = useState('');
   const [hydrated, setHydrated] = useState(false);
+  const [showNewChatPicker, setShowNewChatPicker] = useState(false);
+
+  const handleStartDirectChat = (peer: { id: string; name: string; role: string }) => {
+    const existing = threads.find((t) => t.peerName === peer.name);
+    if (existing) {
+      handleOpenThread(existing.id);
+      setShowNewChatPicker(false);
+      return;
+    }
+    const newThread: ChatThread = {
+      id: `thread-${peer.id}-${Date.now()}`,
+      peerName: peer.name,
+      peerRole: peer.role,
+      category: 'academic',
+      unreadCount: 0,
+      updatedAt: 'Just now',
+      messages: [
+        {
+          id: `msg-${Date.now()}`,
+          sender: 'peer',
+          text: `Hey Uttamraj! Great to connect on NIU Connect.`,
+          timestamp: 'Just now',
+        },
+      ],
+    };
+    const next = [newThread, ...threads];
+    persistThreads(next);
+    setActiveThreadId(newThread.id);
+    setShowNewChatPicker(false);
+  };
 
   useEffect(() => {
     AsyncStorage.getItem(CHATS_STORAGE_KEY)
@@ -272,7 +311,54 @@ export default function ChatsScreen() {
             Messages
           </AppText>
         </View>
+        <Pressable
+          onPress={() => setShowNewChatPicker(!showNewChatPicker)}
+          style={styles.newChatBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Start new message"
+        >
+          {showNewChatPicker ? (
+            <X size={14} color="#FFFFFF" />
+          ) : (
+            <Plus size={14} color="#FFFFFF" strokeWidth={2.5} />
+          )}
+          <AppText variant="captionMedium" style={styles.newChatBtnText}>
+            {showNewChatPicker ? 'Close' : 'New'}
+          </AppText>
+        </Pressable>
       </View>
+
+      {showNewChatPicker && (
+        <View style={styles.newChatDrawer}>
+          <AppText variant="captionMedium" color="secondary" style={{ marginBottom: 6 }}>
+            START CHAT WITH VERIFIED NIU PEER
+          </AppText>
+          {VERIFIED_NIU_PEERS.map((peer) => (
+            <Pressable
+              key={peer.id}
+              onPress={() => handleStartDirectChat(peer)}
+              style={styles.peerPickerRow}
+            >
+              <AppAvatar
+                name={peer.name}
+                size="sm"
+                style={{ backgroundColor: theme.colors.maroon }}
+              />
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodySmallMedium" color="primary">
+                  {peer.name}
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  {peer.role}
+                </AppText>
+              </View>
+              <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                Message →
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <View style={styles.filterTabsRow}>
         {(
@@ -573,6 +659,37 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: theme.letterSpacing.wider,
     marginBottom: 2,
+  },
+  newChatBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: theme.colors.maroon,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: theme.radius.full,
+  },
+  newChatBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  newChatDrawer: {
+    marginHorizontal: theme.spacing.screenPadding,
+    marginBottom: theme.spacing.md,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: 12,
+    gap: 6,
+  },
+  peerPickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.borderSubtle,
   },
   filterTabsRow: {
     flexDirection: 'row',
