@@ -27,13 +27,11 @@ export default function WelcomeScreen() {
       <View style={styles.content}>
         {/* Top Header / Branding */}
         <View style={styles.brandHeader}>
-          <View style={styles.logoBadge}>
-            <AppText variant="captionMedium" style={styles.logoBadgeText}>
-              CC
-            </AppText>
+          <View style={styles.diamondOuter}>
+            <View style={styles.diamondInner} />
           </View>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            CAMPUSCONNECT
+          <AppText variant="captionMedium" style={styles.kicker}>
+            NIU CONNECT · NOIDA INTERNATIONAL UNIVERSITY
           </AppText>
         </View>
 
@@ -45,10 +43,10 @@ export default function WelcomeScreen() {
         {/* Tagline & Headline */}
         <View style={styles.textContainer}>
           <AppText variant="display" serif color="primary" align="center" style={styles.title}>
-            Your Campus.{'\n'}Your People.
+            Your Campus.{'\n'}Your Community.
           </AppText>
           <AppText variant="bodySmall" color="secondary" align="center" style={styles.subtitle}>
-            An authenticated network connecting verified students, academic circles, and campus opportunities.
+            The official Noida International University network for hackathons, book exchange, webinars, societies, and verified student collaboration.
           </AppText>
         </View>
 
@@ -102,21 +100,22 @@ const styles = StyleSheet.create({
   brandHeader: {
     alignItems: 'center',
     paddingTop: theme.spacing.xs,
+    gap: 10,
   },
-  logoBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: theme.radius.sm,
+  diamondOuter: {
+    width: 34,
+    height: 34,
+    borderRadius: 7,
     backgroundColor: theme.colors.maroon,
+    transform: [{ rotate: '45deg' }],
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
   },
-  logoBadgeText: {
-    color: theme.colors.textInverse,
-    fontFamily: theme.fontFamilies.serif.bold,
-    fontSize: 16,
-    letterSpacing: 1,
+  diamondInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 2.5,
+    backgroundColor: '#FFFFFF',
   },
   kicker: {
     letterSpacing: theme.letterSpacing.wider,
