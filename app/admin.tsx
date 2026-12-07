@@ -184,6 +184,22 @@ export default function AdminPortalScreen() {
   const [newWebinarTitle, setNewWebinarTitle] = useState('');
   const [newWebinarSpeaker, setNewWebinarSpeaker] = useState('');
 
+  const [adminEvents, setAdminEvents] = useState([
+    { title: 'Tech Talk Series #3', meta: '10 Dec 2025, 2:00 PM • Seminar Hall • Registered: 356', status: 'Open' },
+    { title: 'IEEE Week – Closing Session', meta: '20 Dec 2025, 11:00 AM • Auditorium • Registered: 921', status: 'Open' },
+    { title: 'Alumni Interaction', meta: '27 Dec 2025, 4:00 PM • Online • Registered: 268', status: 'Scheduled' },
+  ]);
+  const [showEventForm, setShowEventForm] = useState(false);
+  const [newEventTitle, setNewEventTitle] = useState('');
+  const [newEventMeta, setNewEventMeta] = useState('');
+
+  const [adminRegistrations, setAdminRegistrations] = useState([
+    { name: "NIU CodeSprint '26", reg: '412', cap: '500', status: 'Open' },
+    { name: 'AI in Real World (Webinar)', reg: '745', cap: '1,000', status: 'Open' },
+    { name: 'Tech Talk Series #3', reg: '356', cap: '400', status: 'Open' },
+    { name: 'IEEE Week – Closing Session', reg: '921', cap: '1,200', status: 'Open' },
+  ]);
+
   const filteredUsers = users.filter((u) => {
     const matchesRole = userRoleTab === 'All' || u.role === userRoleTab;
     const q = userSearch.trim().toLowerCase();
@@ -864,19 +880,56 @@ export default function AdminPortalScreen() {
                   </AppText>
                 </View>
                 <AppButton
-                  title="+ Create Event"
-                  variant="primary"
+                  title={showEventForm ? 'Cancel' : '+ Create Event'}
+                  variant={showEventForm ? 'outline' : 'primary'}
                   size="sm"
-                  onPress={() => showAlert('Create Event', 'Campus event publisher opened.')}
+                  onPress={() => setShowEventForm(!showEventForm)}
                 />
               </View>
 
+              {showEventForm && (
+                <View style={[styles.panelCard, { marginTop: 14, gap: 10 }]}>
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Event title (e.g. NIU Annual Cultural Fest)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newEventTitle}
+                    onChangeText={setNewEventTitle}
+                  />
+                  <TextInput
+                    style={[styles.searchBox, { marginBottom: 0, paddingHorizontal: 12 }]}
+                    placeholder="Date, Time & Venue (e.g. 15 Jan 2026, 3:00 PM • Main Lawn)"
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={newEventMeta}
+                    onChangeText={setNewEventMeta}
+                  />
+                  <AppButton
+                    title="Publish Event"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => {
+                      if (!newEventTitle.trim()) {
+                        showAlert('Title Required', 'Please enter an event title.');
+                        return;
+                      }
+                      setAdminEvents([
+                        {
+                          title: newEventTitle.trim(),
+                          meta: newEventMeta.trim() || 'Upcoming • NIU Campus • Registered: 0',
+                          status: 'Open',
+                        },
+                        ...adminEvents,
+                      ]);
+                      setNewEventTitle('');
+                      setNewEventMeta('');
+                      setShowEventForm(false);
+                    }}
+                  />
+                </View>
+              )}
+
               <View style={{ gap: 12, marginTop: 14 }}>
-                {[
-                  { title: 'Tech Talk Series #3', meta: '10 Dec 2025, 2:00 PM • Seminar Hall • Registered: 356', status: 'Open' },
-                  { title: 'IEEE Week – Closing Session', meta: '20 Dec 2025, 11:00 AM • Auditorium • Registered: 921', status: 'Open' },
-                  { title: 'Alumni Interaction', meta: '27 Dec 2025, 4:00 PM • Online • Registered: 268', status: 'Scheduled' },
-                ].map((e) => (
+                {adminEvents.map((e) => (
                   <View key={e.title} style={styles.panelCard}>
                     <View style={styles.tableRow}>
                       <View style={{ flex: 1 }}>
@@ -971,12 +1024,7 @@ export default function AdminPortalScreen() {
               </View>
 
               <View style={[styles.panelCard, { marginTop: 14 }]}>
-                {[
-                  { name: "NIU CodeSprint '26", reg: '412', cap: '500', status: 'Open' },
-                  { name: 'AI in Real World (Webinar)', reg: '745', cap: '1,000', status: 'Open' },
-                  { name: 'Tech Talk Series #3', reg: '356', cap: '400', status: 'Open' },
-                  { name: 'IEEE Week – Closing Session', reg: '921', cap: '1,200', status: 'Open' },
-                ].map((r) => (
+                {adminRegistrations.map((r) => (
                   <View key={r.name} style={styles.tableRow}>
                     <AppText variant="bodySmallMedium" color="primary" style={{ flex: 1.5 }}>
                       {r.name}
@@ -987,11 +1035,32 @@ export default function AdminPortalScreen() {
                     <AppText variant="caption" color="secondary" style={{ flex: 0.7 }}>
                       Cap: {r.cap}
                     </AppText>
-                    <View style={[styles.statusBadge, styles.statusActive]}>
-                      <AppText variant="captionMedium" style={{ color: theme.colors.success }}>
+                    <Pressable
+                      onPress={() =>
+                        setAdminRegistrations(
+                          adminRegistrations.map((item) =>
+                            item.name === r.name
+                              ? { ...item, status: item.status === 'Open' ? 'Closed' : 'Open' }
+                              : item
+                          )
+                        )
+                      }
+                      style={[
+                        styles.statusBadge,
+                        r.status === 'Open' ? styles.statusActive : styles.statusSuspended,
+                      ]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={
+                          r.status === 'Open'
+                            ? { color: theme.colors.success }
+                            : { color: theme.colors.error }
+                        }
+                      >
                         {r.status}
                       </AppText>
-                    </View>
+                    </Pressable>
                   </View>
                 ))}
               </View>
