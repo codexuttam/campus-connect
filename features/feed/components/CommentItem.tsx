@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2, Heart } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { IconButton } from '../../../components/ui/IconButton';
@@ -13,6 +13,17 @@ export interface CommentItemProps {
 }
 
 export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete }) => {
+  const [isLiked, setIsLiked] = useState(Boolean(comment.isLiked));
+  const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
+
+  const handleToggleLike = () => {
+    setIsLiked((prev) => {
+      const next = !prev;
+      setLikesCount((c) => (next ? c + 1 : Math.max(0, c - 1)));
+      return next;
+    });
+  };
+
   return (
     <View style={styles.container}>
       <AppAvatar
@@ -51,6 +62,28 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete }) =
         <AppText variant="bodySmall" color="primary" style={styles.commentContent}>
           {comment.content}
         </AppText>
+
+        <View style={styles.commentFooter}>
+          <Pressable
+            onPress={handleToggleLike}
+            hitSlop={6}
+            style={styles.likePill}
+            accessibilityRole="button"
+            accessibilityLabel={isLiked ? 'Unlike comment' : 'Like comment'}
+          >
+            <Heart
+              size={12}
+              color={isLiked ? theme.colors.maroon : theme.colors.textMuted}
+              fill={isLiked ? theme.colors.maroon : 'transparent'}
+            />
+            <AppText
+              variant="caption"
+              style={[styles.likeCount, isLiked && styles.likeCountActive]}
+            >
+              {likesCount > 0 ? likesCount : 'Like'}
+            </AppText>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -88,5 +121,29 @@ const styles = StyleSheet.create({
   },
   commentContent: {
     lineHeight: 18,
+  },
+  commentFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  likePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+  },
+  likeCount: {
+    fontSize: 10.5,
+    color: theme.colors.textSecondary,
+  },
+  likeCountActive: {
+    color: theme.colors.maroon,
+    fontWeight: '600',
   },
 });
