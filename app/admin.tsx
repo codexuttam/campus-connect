@@ -140,7 +140,9 @@ export default function AdminPortalScreen() {
   const [userRoleTab, setUserRoleTab] = useState<'All' | 'Student' | 'Organizer' | 'Admin'>('All');
 
   const [postQueue, setPostQueue] = useState(INITIAL_POST_MODERATION);
+  const [postModTab, setPostModTab] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [bookQueue, setBookQueue] = useState(INITIAL_BOOK_MODERATION);
+  const [bookModTab, setBookModTab] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [autoModeration, setAutoModeration] = useState(true);
   const [erpVerificationRequired, setErpVerificationRequired] = useState(true);
 
@@ -218,6 +220,17 @@ export default function AdminPortalScreen() {
           ? { ...u, status: u.status === 'Active' ? 'Suspended' : 'Active' }
           : u
       )
+    );
+  };
+
+  const cycleUserRole = (id: string) => {
+    const order = ['Student', 'Organizer', 'Admin'];
+    setUsers(
+      users.map((u) => {
+        if (u.id !== id) return u;
+        const nextRole = order[(order.indexOf(u.role) + 1) % order.length];
+        return { ...u, role: nextRole };
+      })
     );
   };
 
@@ -507,9 +520,16 @@ export default function AdminPortalScreen() {
                     <AppText variant="captionMedium" color="primary" style={{ flex: 0.9 }}>
                       {u.branch} · {u.year}
                     </AppText>
-                    <AppText variant="caption" color="secondary" style={{ width: 70 }}>
-                      {u.role}
-                    </AppText>
+                    <Pressable
+                      onPress={() => cycleUserRole(u.id)}
+                      style={{ width: 78 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Change role for ${u.name}`}
+                    >
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {u.role} ↻
+                      </AppText>
+                    </Pressable>
                     <Pressable
                       onPress={() => toggleUserStatus(u.id)}
                       style={[
@@ -588,8 +608,32 @@ export default function AdminPortalScreen() {
                 Review and manage reported or pending posts
               </AppText>
 
+              <View style={styles.filterPillsRow}>
+                {(['pending', 'approved', 'rejected'] as const).map((tab) => {
+                  const count = postQueue.filter((p) => p.state === tab).length;
+                  return (
+                    <Pressable
+                      key={tab}
+                      onPress={() => setPostModTab(tab)}
+                      style={[styles.pillTab, postModTab === tab && styles.pillTabActive]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={
+                          postModTab === tab
+                            ? { color: '#FFFFFF' }
+                            : { color: theme.colors.textPrimary }
+                        }
+                      >
+                        {tab.charAt(0).toUpperCase() + tab.slice(1)} ({count})
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
               <View style={{ gap: 12 }}>
-                {postQueue.map((p) => (
+                {postQueue.filter((p) => p.state === postModTab).map((p) => (
                   <View key={p.id} style={styles.panelCard}>
                     <View style={styles.tableRow}>
                       <AppAvatar name={p.author} size="sm" style={{ backgroundColor: theme.colors.maroon }} />
@@ -958,8 +1002,32 @@ export default function AdminPortalScreen() {
                 Review, approve and manage student book listings
               </AppText>
 
+              <View style={styles.filterPillsRow}>
+                {(['pending', 'approved', 'rejected'] as const).map((tab) => {
+                  const count = bookQueue.filter((b) => b.state === tab).length;
+                  return (
+                    <Pressable
+                      key={tab}
+                      onPress={() => setBookModTab(tab)}
+                      style={[styles.pillTab, bookModTab === tab && styles.pillTabActive]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={
+                          bookModTab === tab
+                            ? { color: '#FFFFFF' }
+                            : { color: theme.colors.textPrimary }
+                        }
+                      >
+                        {tab.charAt(0).toUpperCase() + tab.slice(1)} ({count})
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
               <View style={{ gap: 12 }}>
-                {bookQueue.map((b) => (
+                {bookQueue.filter((b) => b.state === bookModTab).map((b) => (
                   <View key={b.id} style={styles.panelCard}>
                     <View style={styles.tableRow}>
                       <View style={{ flex: 1 }}>
