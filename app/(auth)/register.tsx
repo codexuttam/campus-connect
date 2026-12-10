@@ -140,13 +140,13 @@ export default function RegisterScreen() {
         {/* Editorial Heading */}
         <View style={styles.headingSection}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            SCHOLAR IDENTITY
+            NIU CONNECT · STUDENT IDENTITY
           </AppText>
           <AppText variant="h1" serif color="primary" style={styles.title}>
-            Create Account
+            Join NIU Connect
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Join your collegiate network. Academic details follow in the next step.
+            Create your Noida International University student account. ERP details follow next.
           </AppText>
         </View>
 
@@ -164,7 +164,7 @@ export default function RegisterScreen() {
         <View style={styles.form}>
           <AppInput
             label="Full Name"
-            placeholder="Julian Vance"
+            placeholder="Uttamraj Singh"
             value={fullName}
             onChangeText={(text) => {
               setFullName(text);

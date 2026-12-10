@@ -88,13 +88,13 @@ export default function LoginScreen() {
         {/* Editorial Heading */}
         <View style={styles.headingSection}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            WELCOME BACK
+            NIU CONNECT · WELCOME BACK
           </AppText>
           <AppText variant="h1" serif color="primary" style={styles.title}>
-            Enter the Quad
+            Sign in to NIU Connect
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Sign in with your student or registered account.
+            Sign in with your Noida International University email or ERP account.
           </AppText>
         </View>
 
@@ -111,8 +111,8 @@ export default function LoginScreen() {
         {/* Input Fields */}
         <View style={styles.form}>
           <AppInput
-            label="Email Address"
-            placeholder="student@university.edu"
+            label="NIU Institutional Email"
+            placeholder="student@niu.edu.in"
             value={email}
             onChangeText={(text) => {
               setEmail(text);
