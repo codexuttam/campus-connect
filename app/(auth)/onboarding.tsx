@@ -25,23 +25,23 @@ import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
 
 const POPULAR_COURSES = [
-  'Computer Science',
-  'Economics & Finance',
-  'Engineering Sciences',
-  'Medicine & Health',
-  'Law & Jurisprudence',
-  'Literature & Arts',
-  'Natural Sciences',
-  'Mathematics & Stats',
+  'B.Tech CSE (AI/ML)',
+  'B.Tech CSE',
+  'B.Tech IT',
+  'B.Tech ECE',
+  'BBA / MBA',
+  'MBBS / Nursing',
+  'BA LLB (Law)',
+  'B.Sc Sciences',
 ];
 
-const GRADUATION_YEARS = ['2025', '2026', '2027', '2028', '2029', '2030'];
+const GRADUATION_YEARS = ['2026', '2027', '2028', '2029', '2030'];
 
 const AVATAR_PRESETS = [
-  { id: 'crimson', label: 'Crimson', color: '#702D3B' },
-  { id: 'olive', label: 'Olive', color: '#737B4B' },
-  { id: 'espresso', label: 'Espresso', color: '#302B28' },
-  { id: 'slate', label: 'Slate', color: '#4F6C7D' },
+  { id: 'crimson', label: 'NIU Maroon', color: '#641426' },
+  { id: 'olive', label: 'Burgundy', color: '#861E35' },
+  { id: 'espresso', label: 'Wine Red', color: '#9F3048' },
+  { id: 'slate', label: 'Charcoal', color: '#202027' },
 ];
 
 /**
@@ -59,11 +59,11 @@ export default function StudentOnboardingScreen() {
   const [selectedCollege, setSelectedCollege] = useState<CollegeInfo | null>(null);
   const [showCollegeModal, setShowCollegeModal] = useState(false);
 
-  const [selectedCourse, setSelectedCourse] = useState<string>('Computer Science');
+  const [selectedCourse, setSelectedCourse] = useState<string>('B.Tech CSE (AI/ML)');
   const [customCourse, setCustomCourse] = useState<string>('');
   const [isCustomCourseActive, setIsCustomCourseActive] = useState<boolean>(false);
 
-  const [selectedGradYear, setSelectedGradYear] = useState<string>('2026');
+  const [selectedGradYear, setSelectedGradYear] = useState<string>('2027');
   const [selectedAvatarPreset, setSelectedAvatarPreset] = useState<string>('crimson');
 
   const [institutionalEmail, setInstitutionalEmail] = useState<string>('');

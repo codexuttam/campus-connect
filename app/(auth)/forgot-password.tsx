@@ -68,13 +68,13 @@ export default function ForgotPasswordScreen() {
         {/* Editorial Heading */}
         <View style={styles.headingSection}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            ACCOUNT RECOVERY
+            NIU CONNECT · ACCOUNT RECOVERY
           </AppText>
           <AppText variant="h1" serif color="primary" style={styles.title}>
             Reset Password
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Enter your student or account email address to receive password reset instructions.
+            Enter your @niu.edu.in or registered email address to receive password reset instructions.
           </AppText>
         </View>
 
