@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,6 +8,7 @@ import {
   Switch,
   useWindowDimensions,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import {
   LayoutDashboard,
@@ -200,6 +201,60 @@ export default function AdminPortalScreen() {
     { name: 'AI in Real World (Webinar)', reg: '745', cap: '1,000', status: 'Open' },
     { name: 'Tech Talk Series #3', reg: '356', cap: '400', status: 'Open' },
     { name: 'IEEE Week – Closing Session', reg: '921', cap: '1,200', status: 'Open' },
+  ]);
+  const [adminHydrated, setAdminHydrated] = useState(false);
+
+  // Hydrate persisted Admin Portal state on mount
+  useEffect(() => {
+    AsyncStorage.getItem('niuconnect.adminPortal.v1')
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.users)) setUsers(parsed.users);
+        if (Array.isArray(parsed.postQueue)) setPostQueue(parsed.postQueue);
+        if (Array.isArray(parsed.bookQueue)) setBookQueue(parsed.bookQueue);
+        if (Array.isArray(parsed.verifications)) setVerifications(parsed.verifications);
+        if (Array.isArray(parsed.adminCommunities)) setAdminCommunities(parsed.adminCommunities);
+        if (Array.isArray(parsed.announcements)) setAnnouncements(parsed.announcements);
+        if (Array.isArray(parsed.adminHackathons)) setAdminHackathons(parsed.adminHackathons);
+        if (Array.isArray(parsed.adminWebinars)) setAdminWebinars(parsed.adminWebinars);
+        if (Array.isArray(parsed.adminEvents)) setAdminEvents(parsed.adminEvents);
+        if (Array.isArray(parsed.adminRegistrations)) setAdminRegistrations(parsed.adminRegistrations);
+      })
+      .catch(() => {})
+      .finally(() => setAdminHydrated(true));
+  }, []);
+
+  // Persist Admin Portal updates automatically after hydration
+  useEffect(() => {
+    if (!adminHydrated) return;
+    AsyncStorage.setItem(
+      'niuconnect.adminPortal.v1',
+      JSON.stringify({
+        users,
+        postQueue,
+        bookQueue,
+        verifications,
+        adminCommunities,
+        announcements,
+        adminHackathons,
+        adminWebinars,
+        adminEvents,
+        adminRegistrations,
+      })
+    ).catch(() => {});
+  }, [
+    adminHydrated,
+    users,
+    postQueue,
+    bookQueue,
+    verifications,
+    adminCommunities,
+    announcements,
+    adminHackathons,
+    adminWebinars,
+    adminEvents,
+    adminRegistrations,
   ]);
 
   const filteredUsers = users.filter((u) => {
