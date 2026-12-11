@@ -2,6 +2,15 @@ import { CollegeInfo } from '../../types/auth';
 
 export const COLLEGES_DIRECTORY: CollegeInfo[] = [
   {
+    id: 'niu',
+    name: 'Noida International University',
+    shortName: 'NIU',
+    domain: 'niu.edu.in',
+    location: 'Greater Noida, Uttar Pradesh, India',
+    hasInstitutionalEmail: true,
+    popular: true,
+  },
+  {
     id: 'oxford',
     name: 'University of Oxford',
     shortName: 'Oxford',
