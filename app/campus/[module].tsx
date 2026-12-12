@@ -7,6 +7,7 @@ import {
   TextInput,
   useWindowDimensions,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Code2,
@@ -234,6 +235,36 @@ export default function CampusModuleScreen() {
   const [lfType, setLfType] = useState<'Lost' | 'Found'>('Lost');
   const [lfTitle, setLfTitle] = useState('');
   const [lfLoc, setLfLoc] = useState('');
+  const [modulesHydrated, setModulesHydrated] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem('niuconnect.campusModules.v1')
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.registeredIds)) setRegisteredIds(parsed.registeredIds);
+        if (Array.isArray(parsed.invitedTeammateIds)) setInvitedTeammateIds(parsed.invitedTeammateIds);
+        if (typeof parsed.teamName === 'string') setTeamName(parsed.teamName);
+        if (Array.isArray(parsed.joinedCommIds)) setJoinedCommIds(parsed.joinedCommIds);
+        if (Array.isArray(parsed.lostFoundItems)) setLostFoundItems(parsed.lostFoundItems);
+      })
+      .catch(() => {})
+      .finally(() => setModulesHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    if (!modulesHydrated) return;
+    AsyncStorage.setItem(
+      'niuconnect.campusModules.v1',
+      JSON.stringify({
+        registeredIds,
+        invitedTeammateIds,
+        teamName,
+        joinedCommIds,
+        lostFoundItems,
+      })
+    ).catch(() => {});
+  }, [modulesHydrated, registeredIds, invitedTeammateIds, teamName, joinedCommIds, lostFoundItems]);
 
   const selectedHackathon = HACKATHONS.find((h) => h.id === selectedHackId) || HACKATHONS[0];
 
