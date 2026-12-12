@@ -8,7 +8,15 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ShoppingBag, FolderGit2, Users, Compass as CompassIcon } from 'lucide-react-native';
+import {
+  ShoppingBag,
+  FolderGit2,
+  Users,
+  Compass as CompassIcon,
+  Code2,
+  Video,
+  X,
+} from 'lucide-react-native';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
 import { AppText } from '../../components/ui/AppText';
@@ -152,6 +160,31 @@ export default function ExploreScreen() {
         onSelectCategory={setSelectedCategory}
       />
 
+      {/* One-Tap Active Filters Bar */}
+      {hasActiveFilters && (
+        <View style={styles.activeFilterBar}>
+          <AppText variant="captionMedium" style={styles.activeFilterSummary}>
+            Filters active
+            {activeFilters.selectedSkills.length > 0
+              ? ` · ${activeFilters.selectedSkills.length} skills`
+              : ''}
+            {activeFilters.onlySeekingTeammates ? ' · Seeking teammates' : ''}
+            {activeFilters.onlyOfficialSocieties ? ' · Official societies' : ''}
+          </AppText>
+          <Pressable
+            onPress={() => setActiveFilters({ selectedSkills: [] })}
+            style={styles.clearFiltersBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Clear active discovery filters"
+          >
+            <X size={12} color={theme.colors.maroon} />
+            <AppText variant="captionMedium" style={styles.clearFiltersText}>
+              Clear
+            </AppText>
+          </Pressable>
+        </View>
+      )}
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -177,10 +210,44 @@ export default function ExploreScreen() {
               </View>
               <View>
                 <AppText variant="bodySmallMedium" color="primary">
-                  Marketplace
+                  Book Exchange
                 </AppText>
                 <AppText variant="caption" color="secondary">
                   {marketplaceListings.length} campus listings
+                </AppText>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/campus/hackathons')}
+              style={styles.bentoCard}
+            >
+              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.maroonLight }]}>
+                <Code2 size={15} color={theme.colors.maroon} />
+              </View>
+              <View>
+                <AppText variant="bodySmallMedium" color="primary">
+                  Hackathons
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  NIU CodeSprint '26
+                </AppText>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/campus/webinars')}
+              style={styles.bentoCard}
+            >
+              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.surface }]}>
+                <Video size={15} color={theme.colors.maroon} />
+              </View>
+              <View>
+                <AppText variant="bodySmallMedium" color="primary">
+                  Webinars
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  Live sessions & RSVP
                 </AppText>
               </View>
             </Pressable>
@@ -560,6 +627,36 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: theme.spacing.massive,
+  },
+  activeFilterBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.screenPadding,
+    paddingVertical: 7,
+    backgroundColor: theme.colors.maroonLight,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.border,
+  },
+  activeFilterSummary: {
+    color: theme.colors.maroon,
+    fontSize: 11.5,
+    flex: 1,
+  },
+  clearFiltersBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.card,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  clearFiltersText: {
+    color: theme.colors.maroon,
+    fontSize: 11,
   },
   bentoGrid: {
     flexDirection: 'row',
