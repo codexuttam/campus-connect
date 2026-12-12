@@ -50,7 +50,7 @@ export default function CollegeStatusScreen() {
     user?.collegeVerificationStatus === 'pending_admin_review'
   );
 
-  const collegeName = user?.collegeName || 'Selected Institution';
+  const collegeName = user?.collegeName || 'Noida International University';
   const collegeStatus = user?.collegeVerificationStatus || 'unverified';
 
   const handleSubmitAltVerification = async () => {

@@ -35,8 +35,8 @@ export default function VerifyEmailScreen() {
   const [localError, setLocalError] = useState<string | undefined>();
 
   const targetEmail =
-    user?.institutionalEmail || user?.email || 'student@university.edu';
-  const collegeName = user?.collegeName || 'University Partner';
+    user?.institutionalEmail || user?.email || 'student@niu.edu.in';
+  const collegeName = user?.collegeName || 'Noida International University';
   const isInstitutional = Boolean(user?.institutionalEmail);
 
   // Countdown timer for resend
