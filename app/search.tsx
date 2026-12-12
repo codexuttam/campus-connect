@@ -71,10 +71,10 @@ type SearchCategoryTab =
 
 const RESULT_TABS: { id: SearchCategoryTab; label: string; icon: any }[] = [
   { id: 'all', label: 'All Results', icon: Layers },
-  { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
-  { id: 'students', label: 'People', icon: Users },
+  { id: 'marketplace', label: 'Book Exchange', icon: ShoppingBag },
+  { id: 'students', label: 'Scholars', icon: Users },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
-  { id: 'communities', label: 'Communities', icon: Compass },
+  { id: 'communities', label: 'Societies', icon: Compass },
   { id: 'posts', label: 'Posts', icon: FileText },
 ];
 
@@ -379,7 +379,7 @@ export default function GlobalSearchScreen() {
                   <View style={styles.sectionHeader}>
                     <ShoppingBag size={14} color={theme.colors.maroon} />
                     <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-                      MARKETPLACE ({marketplaceItems.length})
+                      NIU BOOK EXCHANGE ({marketplaceItems.length})
                     </AppText>
                   </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
