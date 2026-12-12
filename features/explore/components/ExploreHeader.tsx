@@ -24,10 +24,10 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
       <View style={styles.topRow}>
         <View>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            CAMPUS DIRECTORY
+            NIU CAMPUS DIRECTORY
           </AppText>
           <AppText variant="h1" serif color="primary" style={styles.title}>
-            Explore
+            Explore NIU
           </AppText>
         </View>
 
@@ -62,7 +62,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
           strokeWidth={theme.icons.strokeWidth.default}
         />
         <AppText variant="bodySmall" color="muted" style={styles.placeholderText}>
-          People, projects, communities...
+          Search students, hackathons, books, societies...
         </AppText>
       </Pressable>
     </View>

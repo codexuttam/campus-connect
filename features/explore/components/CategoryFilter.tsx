@@ -12,10 +12,10 @@ export interface CategoryFilterProps {
 
 const CATEGORIES: { id: ExploreCategory; label: string; icon: any }[] = [
   { id: 'all', label: 'All Discovery', icon: Layers },
-  { id: 'marketplace', label: 'Marketplace', icon: ShoppingBag },
-  { id: 'people', label: 'People', icon: Users },
+  { id: 'marketplace', label: 'Book Exchange', icon: ShoppingBag },
+  { id: 'people', label: 'Scholars', icon: Users },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
-  { id: 'communities', label: 'Communities', icon: Compass },
+  { id: 'communities', label: 'Societies', icon: Compass },
 ];
 
 export const CategoryFilter: React.FC<CategoryFilterProps> = ({
