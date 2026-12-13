@@ -32,11 +32,24 @@ export interface PostImage {
   height?: number;
 }
 
+export interface PostPollOption {
+  id: string;
+  label: string;
+  votes: number;
+}
+
+export interface PostPoll {
+  options: PostPollOption[];
+  selectedOptionId?: string;
+  totalVotes: number;
+}
+
 export interface Post {
   id: string;
   author: UserSummary;
   content: string;
   images?: PostImage[];
+  poll?: PostPoll;
   category: PostCategory;
   visibility: PostVisibility;
   createdAt: string;
@@ -103,6 +116,7 @@ export interface TrendingTopic {
 export interface CreatePostPayload {
   content: string;
   images?: string[];
+  pollOptions?: string[];
   category: PostCategory;
   visibility: PostVisibility;
 }

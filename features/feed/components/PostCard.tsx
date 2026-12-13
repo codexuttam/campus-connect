@@ -7,7 +7,7 @@ import {
   Dimensions,
   Share,
 } from 'react-native';
-import { MoreHorizontal, Flag, Trash2, ShieldCheck } from 'lucide-react-native';
+import { MoreHorizontal, Flag, Trash2, ShieldCheck, CheckCircle2, BarChart2 } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
@@ -26,6 +26,7 @@ export interface PostCardProps {
   onSave: () => void;
   onDelete?: () => void;
   onReport?: (reason: string) => void;
+  onVotePoll?: (optionId: string) => void;
 }
 
 const { width } = Dimensions.get('window');
@@ -45,6 +46,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   onSave,
   onDelete,
   onReport,
+  onVotePoll,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -199,6 +201,72 @@ export const PostCard: React.FC<PostCardProps> = ({
         </View>
       ) : null}
 
+      {/* Interactive Campus Poll */}
+      {post.poll && post.poll.options.length >= 2 ? (
+        <View style={styles.pollCard}>
+          <View style={styles.pollHeader}>
+            <BarChart2 size={13} color={theme.colors.maroon} />
+            <AppText variant="captionMedium" style={styles.pollKicker}>
+              CAMPUS POLL
+            </AppText>
+          </View>
+          {post.poll.options.map((option) => {
+            const total = post.poll?.totalVotes || 0;
+            const pct = total > 0 ? Math.round((option.votes / total) * 100) : 0;
+            const isSelected = post.poll?.selectedOptionId === option.id;
+            const hasVoted = Boolean(post.poll?.selectedOptionId);
+
+            return (
+              <Pressable
+                key={option.id}
+                onPress={() => onVotePoll?.(option.id)}
+                style={[styles.pollOption, isSelected && styles.pollOptionSelected]}
+                accessibilityRole="button"
+                accessibilityLabel={`Vote for ${option.label}`}
+              >
+                {hasVoted && (
+                  <View
+                    style={[
+                      styles.pollFillBar,
+                      {
+                        width: `${pct}%`,
+                        backgroundColor: isSelected
+                          ? 'rgba(100, 20, 38, 0.14)'
+                          : 'rgba(130, 121, 107, 0.10)',
+                      },
+                    ]}
+                  />
+                )}
+                <View style={styles.pollOptionContent}>
+                  <View style={styles.pollLabelRow}>
+                    {isSelected && <CheckCircle2 size={13} color={theme.colors.maroon} />}
+                    <AppText
+                      variant={isSelected ? 'captionMedium' : 'caption'}
+                      color="primary"
+                      style={{ flex: 1 }}
+                    >
+                      {option.label}
+                    </AppText>
+                  </View>
+                  {hasVoted && (
+                    <AppText
+                      variant="captionMedium"
+                      style={isSelected ? styles.pollPctSelected : styles.pollPct}
+                    >
+                      {pct}%
+                    </AppText>
+                  )}
+                </View>
+              </Pressable>
+            );
+          })}
+          <AppText variant="caption" color="muted" style={styles.pollFooter}>
+            {post.poll.totalVotes} campus {post.poll.totalVotes === 1 ? 'vote' : 'votes'}
+            {post.poll.selectedOptionId ? ' · Tap another option to switch' : ' · Tap to vote'}
+          </AppText>
+        </View>
+      ) : null}
+
       {/* Interactive Actions Footer */}
       <PostActions
         likesCount={post.likesCount}
@@ -282,5 +350,70 @@ const styles = StyleSheet.create({
   gridImage: {
     width: '100%',
     height: '100%',
+  },
+  pollCard: {
+    marginTop: theme.spacing.sm,
+    marginBottom: theme.spacing.xs,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: 12,
+    gap: 8,
+  },
+  pollHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pollKicker: {
+    color: theme.colors.maroon,
+    fontSize: 10.5,
+    letterSpacing: 0.8,
+  },
+  pollOption: {
+    position: 'relative',
+    overflow: 'hidden',
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.card,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  pollOptionSelected: {
+    borderColor: theme.colors.maroon,
+  },
+  pollFillBar: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+  },
+  pollOptionContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  pollLabelRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pollPct: {
+    color: theme.colors.textSecondary,
+    fontSize: 11.5,
+  },
+  pollPctSelected: {
+    color: theme.colors.maroon,
+    fontSize: 11.5,
+  },
+  pollFooter: {
+    fontSize: 11,
+    marginTop: 2,
   },
 });

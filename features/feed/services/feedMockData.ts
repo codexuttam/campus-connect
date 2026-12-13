@@ -141,6 +141,15 @@ export const INITIAL_POSTS: Post[] = [
     commentsCount: 18,
     isLiked: true,
     isSaved: true,
+    poll: {
+      totalVotes: 96,
+      options: [
+        { id: 'opt_ai', label: 'Generative AI & Campus Assistants', votes: 44 },
+        { id: 'opt_fin', label: 'FinTech & Student Productivity', votes: 23 },
+        { id: 'opt_iot', label: 'Smart Campus & Sustainability IoT', votes: 19 },
+        { id: 'opt_sec', label: 'Cybersecurity & Open Track', votes: 10 },
+      ],
+    },
     images: [
       {
         id: 'img_1',

@@ -19,7 +19,7 @@ import {
   CURRENT_USER,
 } from './feedMockData';
 
-const FEED_STORAGE_KEY = 'campusconnect.feed.v1';
+const FEED_STORAGE_KEY = 'niuconnect.feed.v2';
 const FEED_STORAGE_VERSION = 2;
 
 interface PersistedFeedState {
@@ -146,6 +146,17 @@ class FeedApiService {
         url,
         aspectRatio: 1.5,
       })),
+      poll:
+        payload.pollOptions && payload.pollOptions.length >= 2
+          ? {
+              totalVotes: 0,
+              options: payload.pollOptions.map((label, idx) => ({
+                id: `opt_${Date.now()}_${idx}`,
+                label,
+                votes: 0,
+              })),
+            }
+          : undefined,
     };
 
     this.posts = [newPost, ...this.posts];
@@ -201,6 +212,49 @@ class FeedApiService {
     await this.persist();
 
     return { isSaved: willSave };
+  }
+
+  async votePoll(postId: string, optionId: string): Promise<Post> {
+    await this.ready(50);
+    const postIndex = this.posts.findIndex((p) => p.id === postId);
+    if (postIndex === -1) {
+      throw new Error('Post not found');
+    }
+
+    const post = this.posts[postIndex];
+    if (!post.poll) {
+      throw new Error('Post does not contain a poll');
+    }
+
+    const previousId = post.poll.selectedOptionId;
+    if (previousId === optionId) {
+      return post;
+    }
+
+    const updatedOptions = post.poll.options.map((opt) => {
+      if (opt.id === optionId) {
+        return { ...opt, votes: opt.votes + 1 };
+      }
+      if (previousId && opt.id === previousId) {
+        return { ...opt, votes: Math.max(0, opt.votes - 1) };
+      }
+      return opt;
+    });
+
+    const totalVotes = updatedOptions.reduce((sum, opt) => sum + opt.votes, 0);
+    const updatedPost: Post = {
+      ...post,
+      poll: {
+        ...post.poll,
+        options: updatedOptions,
+        selectedOptionId: optionId,
+        totalVotes,
+      },
+    };
+
+    this.posts[postIndex] = updatedPost;
+    await this.persist();
+    return updatedPost;
   }
 
   // ================= COMMENTS OPERATIONS =================

@@ -202,3 +202,16 @@ export function useReportPost() {
   });
 }
 
+export function useVotePoll() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (vars: { postId: string; optionId: string }) =>
+      feedApi.votePoll(vars.postId, vars.optionId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEYS.post(variables.postId) });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
+    },
+  });
+}
+

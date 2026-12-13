@@ -59,6 +59,7 @@ import {
   useRecordStoryView,
   useReportPost,
   useCreatePost,
+  useVotePoll,
 } from '../../features/feed/hooks/useFeed';
 import { PostCategory } from '../../features/feed/types';
 import { useAuth } from '../../hooks/useAuth';
@@ -110,6 +111,8 @@ export default function HomeScreen() {
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(true);
   const [quickPostText, setQuickPostText] = useState('');
+  const [showPollComposer, setShowPollComposer] = useState(false);
+  const [pollDraftOptions, setPollDraftOptions] = useState<string[]>(['', '']);
   const [registeredEventIds, setRegisteredEventIds] = useState<string[]>([]);
 
   useFocusEffect(
@@ -159,6 +162,7 @@ export default function HomeScreen() {
   const storyViewMutation = useRecordStoryView();
   const reportMutation = useReportPost();
   const createPostMutation = useCreatePost();
+  const votePollMutation = useVotePoll();
 
   const posts = feedData?.posts || [];
   const studentName = user?.fullName || 'Uttamraj Singh';
@@ -166,16 +170,33 @@ export default function HomeScreen() {
 
   const handleQuickPublish = async () => {
     const trimmed = quickPostText.trim();
+    const cleanedPollOptions = showPollComposer
+      ? pollDraftOptions.map((o) => o.trim()).filter(Boolean)
+      : [];
+
     if (!trimmed) {
+      if (showPollComposer) {
+        showAlert('Add a Question', 'Enter your poll question before posting.');
+        return;
+      }
       router.push('/(tabs)/create');
       return;
     }
+
+    if (showPollComposer && cleanedPollOptions.length < 2) {
+      showAlert('Add Poll Options', 'Please provide at least 2 poll options.');
+      return;
+    }
+
     await createPostMutation.mutateAsync({
       content: trimmed,
+      pollOptions: cleanedPollOptions.length >= 2 ? cleanedPollOptions : undefined,
       category: 'campus-life',
       visibility: 'campus',
     });
     setQuickPostText('');
+    setShowPollComposer(false);
+    setPollDraftOptions(['', '']);
   };
 
   const toggleEventRsvp = (eventId: string, title: string) => {
@@ -351,7 +372,13 @@ export default function HomeScreen() {
                   return (
                     <Pressable
                       key={action.label}
-                      onPress={() => router.push(action.route as any)}
+                      onPress={() => {
+                        if (action.label === 'Poll') {
+                          setShowPollComposer(true);
+                          return;
+                        }
+                        router.push(action.route as any);
+                      }}
                       style={styles.heroActionPill}
                     >
                       <ActionIcon size={12} color="#FFFFFF" />
@@ -431,11 +458,14 @@ export default function HomeScreen() {
                   </AppText>
                 </Pressable>
                 <Pressable
-                  onPress={() => router.push('/(tabs)/create')}
-                  style={styles.mediaOptionBtn}
+                  onPress={() => setShowPollComposer((prev) => !prev)}
+                  style={[styles.mediaOptionBtn, showPollComposer && styles.mediaOptionBtnActive]}
                 >
                   <BarChart2 size={14} color={theme.colors.maroon} />
-                  <AppText variant="captionMedium" color="secondary">
+                  <AppText
+                    variant="captionMedium"
+                    color={showPollComposer ? 'maroon' : 'secondary'}
+                  >
                     Poll
                   </AppText>
                 </Pressable>
@@ -446,10 +476,58 @@ export default function HomeScreen() {
                 style={styles.composerPostBtn}
               >
                 <AppText variant="captionMedium" style={styles.composerPostBtnText}>
-                  Post
+                  {showPollComposer ? 'Post Poll' : 'Post'}
                 </AppText>
               </Pressable>
             </View>
+
+            {showPollComposer && (
+              <View style={styles.pollBuilderBox}>
+                <AppText variant="captionMedium" color="secondary" style={styles.pollBuilderLabel}>
+                  POLL OPTIONS (2–4)
+                </AppText>
+                {pollDraftOptions.map((opt, idx) => (
+                  <TextInput
+                    key={idx}
+                    style={styles.pollOptionInput}
+                    placeholder={`Option ${idx + 1}`}
+                    placeholderTextColor={theme.colors.textMuted}
+                    value={opt}
+                    onChangeText={(text) => {
+                      const next = [...pollDraftOptions];
+                      next[idx] = text;
+                      setPollDraftOptions(next);
+                    }}
+                    maxLength={60}
+                  />
+                ))}
+                <View style={styles.pollBuilderActions}>
+                  {pollDraftOptions.length < 4 ? (
+                    <Pressable
+                      onPress={() => setPollDraftOptions([...pollDraftOptions, ''])}
+                      style={styles.pollAddBtn}
+                    >
+                      <Plus size={12} color={theme.colors.maroon} />
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        Add option
+                      </AppText>
+                    </Pressable>
+                  ) : (
+                    <View />
+                  )}
+                  <Pressable
+                    onPress={() => {
+                      setShowPollComposer(false);
+                      setPollDraftOptions(['', '']);
+                    }}
+                  >
+                    <AppText variant="caption" color="muted">
+                      Remove poll
+                    </AppText>
+                  </Pressable>
+                </View>
+              </View>
+            )}
           </View>
 
           {/* 3. Campus Stories Strip */}
@@ -541,6 +619,7 @@ export default function HomeScreen() {
                   onSave={() => saveMutation.mutate(item.id)}
                   onDelete={() => deleteMutation.mutate(item.id)}
                   onReport={(reason) => reportMutation.mutate({ postId: item.id, reason })}
+                  onVotePoll={(optionId) => votePollMutation.mutate({ postId: item.id, optionId })}
                 />
                 {index === 1 && suggestions.length > 0 && (
                   <SuggestedUserSection
@@ -1078,5 +1157,44 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: theme.spacing.md,
+  },
+  mediaOptionBtnActive: {
+    backgroundColor: theme.colors.maroonLight,
+    borderRadius: theme.radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  pollBuilderBox: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    gap: 8,
+  },
+  pollBuilderLabel: {
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+  },
+  pollOptionInput: {
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.fontFamilies.sans.regular,
+  },
+  pollBuilderActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  pollAddBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
 });
