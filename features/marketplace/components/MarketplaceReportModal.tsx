@@ -75,7 +75,7 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
       await onSubmitReport(selectedReason, details.trim() || undefined);
       showAlert(
         'Report Submitted',
-        'Thank you for keeping CampusConnect safe. Our student moderation council will review this listing shortly.',
+        'Thank you for keeping NIU Connect safe. Our student moderation council will review this listing shortly.',
         [{ text: 'OK', onPress: onClose }]
       );
     } catch (err: any) {

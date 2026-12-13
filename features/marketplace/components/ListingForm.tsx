@@ -310,7 +310,7 @@ export const ListingForm: React.FC<ListingFormProps> = ({
               </AppText>
               <TextInput
                 style={[styles.input, errors.title && styles.inputError]}
-                placeholder="e.g. Campbell Biology 12th Ed or Desk Study Lamp"
+                placeholder="e.g. DBMS (Korth) 7th Ed or Casio fx-991EX Calculator"
                 placeholderTextColor={theme.colors.textMuted}
                 value={title}
                 onChangeText={(t) => {

@@ -108,7 +108,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-3',
     sellerId: 'user-elena',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Calculus: Early Transcendentals (Stewart 8th Ed)',
     description:
       'Looking to swap for Linear Algebra and Its Applications (Strang 5th Ed) or will exchange for Discrete Mathematics textbook. Good condition with clear binding.',
@@ -135,7 +135,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       avatarUrl:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Mathematics',
       graduationYear: '2026',
       isCollegeVerified: true,
@@ -153,7 +153,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-4',
     sellerId: 'user-david',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Desk Study Lamp with Adjustable Arm & 3 Color Modes',
     description:
       'Moving out of college dorm this weekend and cannot carry this home. Fully functional LED clamp lamp with USB-C power port and 3 brightness levels. Giving it away for free to any student who can pick it up from Balliol College Porter lodge.',
@@ -179,7 +179,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       avatarUrl:
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Economics & Management',
       graduationYear: '2024',
       isCollegeVerified: true,
@@ -197,7 +197,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-5',
     sellerId: 'user-sophia',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Sony WH-1000XM4 Noise Cancelling Wireless Headphones',
     description:
       'Silver edition. Legendary noise cancellation, essential for studying in busy university libraries. Ear cushions and headband in great shape. Includes original carrying case, 3.5mm cable, and airplane adapter.',
@@ -230,7 +230,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       avatarUrl:
         'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Psychology',
       graduationYear: '2025',
       isCollegeVerified: true,
@@ -248,7 +248,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-6',
     sellerId: 'user-liam',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'TI-84 Plus CE Graphing Calculator (Rose Gold)',
     description:
       'Rechargeable battery holds charge for weeks. Color backlit screen. Permitted on all university calculus, physics, and statistics exams. Comes with micro-USB cable and sliding protective cover.',
@@ -274,7 +274,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       avatarUrl:
         'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Mechanical Engineering',
       graduationYear: '2027',
       isCollegeVerified: true,
@@ -292,7 +292,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-7',
     sellerId: 'user-ananya',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Kryptonite New York Heavy Duty U-Lock with 2 Keys',
     description:
       'Essential for keeping your bicycle safe anywhere on campus. Sold-Secure Gold rated. Solid hardened steel shackle. Anti-theft protection disc cylinder.',
@@ -318,7 +318,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       avatarUrl:
         'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'PPE (Politics, Philosophy & Economics)',
       graduationYear: '2025',
       isCollegeVerified: true,
@@ -336,7 +336,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-8',
     sellerId: 'user-local',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Laboratory Coat (100% Cotton, Size M) & Safety Goggles',
     description:
       'Required for Chemistry and Biology practical laboratory sessions. Standard knee-length white lab coat with snap buttons and two deep side pockets. Includes BS EN 166 certified clear impact goggles.',
@@ -361,7 +361,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       fullName: 'Julian Thorne',
       avatarUrl: undefined,
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Biochemistry',
       graduationYear: '2026',
       isCollegeVerified: true,
@@ -379,7 +379,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-9',
     sellerId: 'user-local',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Keychron K2 Wireless Mechanical Keyboard (Brown Switches)',
     description:
       'Compact 75% layout keyboard with tactile Gateron Brown switches. White LED backlight. Connects via Bluetooth to up to 3 devices or wired USB-C. Includes Mac & Windows keycaps and keycap puller.',
@@ -404,7 +404,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       fullName: 'Julian Thorne',
       avatarUrl: undefined,
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Biochemistry',
       graduationYear: '2026',
       isCollegeVerified: true,
@@ -422,10 +422,10 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     id: 'listing-10',
     sellerId: 'user-local',
     collegeId: 'oxford',
-    collegeName: 'University of Oxford',
+    collegeName: 'Noida International University',
     title: 'Unused A4 Grid Notepads & Muji Gel Pens Bundle',
     description:
-      'Surplus study supplies from term start. 3 Oxford Campus A4 wirebound grid notebooks (140 pages each, 90gsm Optik paper) plus a pack of 5 black 0.5mm gel pens. Giving away for free.',
+      'Surplus study supplies from term start. 3 Classmate A4 wirebound grid notebooks (140 pages each, 90gsm paper) plus a pack of 5 black 0.5mm gel pens. Giving away for free.',
     category: 'stationery',
     listingType: 'free',
     condition: 'new',
@@ -447,7 +447,7 @@ export const INITIAL_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
       fullName: 'Julian Thorne',
       avatarUrl: undefined,
       collegeId: 'oxford',
-      collegeName: 'University of Oxford',
+      collegeName: 'Noida International University',
       courseOrBranch: 'Biochemistry',
       graduationYear: '2026',
       isCollegeVerified: true,

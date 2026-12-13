@@ -87,12 +87,12 @@ export function useCreateListing() {
     mutationFn: (input: CreateListingInput) => {
       const fallbackUser = {
         id: 'user-local',
-        email: 'student@ox.ac.uk',
-        fullName: 'Julian Thorne',
-        collegeId: 'oxford',
-        collegeName: 'University of Oxford',
-        courseOrBranch: 'Biochemistry',
-        graduationYear: '2026',
+        email: 'uttamraj.singh@niu.edu.in',
+        fullName: 'Uttamraj Singh',
+        collegeId: 'niu',
+        collegeName: 'Noida International University',
+        courseOrBranch: 'B.Tech CSE (AI/ML)',
+        graduationYear: '2027',
         collegeVerificationStatus: 'verified' as const,
         authStatus: 'fully_onboarded' as const,
         createdAt: new Date().toISOString(),

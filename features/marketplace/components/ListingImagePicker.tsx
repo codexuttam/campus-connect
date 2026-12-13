@@ -48,7 +48,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Needed',
-          'CampusConnect requires camera access to take item photos.'
+          'NIU Connect requires camera access to take item photos.'
         );
         return;
       }
@@ -77,7 +77,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Needed',
-          'CampusConnect requires media library access to select item photos.'
+          'NIU Connect requires media library access to select item photos.'
         );
         return;
       }
