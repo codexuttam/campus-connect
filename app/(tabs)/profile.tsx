@@ -44,6 +44,7 @@ import { useAuth } from '../../hooks/useAuth';
 const PROFILE_PREFS_KEY = 'niuconnect.profilePrefs.v2';
 const DEFAULT_BIO =
   '3rd Year CSE (AI/ML) at Noida International University. Building AI tools, competing in campus hackathons, and swapping textbooks with peers.';
+const DEFAULT_SKILLS = ['AI / ML', 'React Native', 'NIU Coding Club', 'Hackathons'];
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -65,6 +66,9 @@ export default function ProfileScreen() {
   const [isIdCardVisible, setIsIdCardVisible] = useState(false);
   const [bio, setBio] = useState(DEFAULT_BIO);
   const [draftBio, setDraftBio] = useState(DEFAULT_BIO);
+  const [skills, setSkills] = useState<string[]>(DEFAULT_SKILLS);
+  const [draftSkills, setDraftSkills] = useState<string[]>(DEFAULT_SKILLS);
+  const [newSkillText, setNewSkillText] = useState('');
   const [pushEnabled, setPushEnabled] = useState(true);
 
   useEffect(() => {
@@ -76,6 +80,10 @@ export default function ProfileScreen() {
           setBio(parsed.bio);
           setDraftBio(parsed.bio);
         }
+        if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
+          setSkills(parsed.skills);
+          setDraftSkills(parsed.skills);
+        }
         if (typeof parsed.pushEnabled === 'boolean') {
           setPushEnabled(parsed.pushEnabled);
         }
@@ -83,13 +91,25 @@ export default function ProfileScreen() {
       .catch(() => {});
   }, []);
 
-  const savePrefs = (nextBio: string, nextPush: boolean) => {
+  const savePrefs = (nextBio: string, nextPush: boolean, nextSkills: string[] = skills) => {
     setBio(nextBio);
     setPushEnabled(nextPush);
+    setSkills(nextSkills);
     AsyncStorage.setItem(
       PROFILE_PREFS_KEY,
-      JSON.stringify({ bio: nextBio, pushEnabled: nextPush })
+      JSON.stringify({ bio: nextBio, pushEnabled: nextPush, skills: nextSkills })
     ).catch(() => {});
+  };
+
+  const handleAddDraftSkill = () => {
+    const trimmed = newSkillText.trim();
+    if (!trimmed || draftSkills.length >= 8) return;
+    if (draftSkills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      setNewSkillText('');
+      return;
+    }
+    setDraftSkills([...draftSkills, trimmed]);
+    setNewSkillText('');
   };
 
   const fullName = user?.fullName || 'Uttamraj Singh';
@@ -125,6 +145,8 @@ export default function ProfileScreen() {
             size="sm"
             onPress={() => {
               setDraftBio(bio);
+              setDraftSkills(skills);
+              setNewSkillText('');
               setIsSettingsVisible(true);
             }}
             accessibilityLabel="Settings"
@@ -161,7 +183,7 @@ export default function ProfileScreen() {
           </AppText>
 
           <View style={styles.interestChipsRow}>
-            {['AI / ML', 'React Native', 'NIU Coding Club', 'Hackathons'].map((tag) => (
+            {skills.map((tag) => (
               <View key={tag} style={styles.interestChip}>
                 <AppText variant="caption" color="secondary" style={styles.interestChipText}>
                   {tag}
@@ -433,6 +455,49 @@ export default function ProfileScreen() {
                 placeholderTextColor={theme.colors.textMuted}
               />
 
+              <AppText variant="captionMedium" color="secondary" style={[styles.modalLabel, { marginTop: 14 }]}>
+                SKILLS & CAMPUS INTERESTS ({draftSkills.length}/8)
+              </AppText>
+              <View style={styles.skillAddRow}>
+                <TextInput
+                  style={styles.skillInput}
+                  value={newSkillText}
+                  onChangeText={setNewSkillText}
+                  onSubmitEditing={handleAddDraftSkill}
+                  placeholder="e.g. Python, Robotics, Debate..."
+                  placeholderTextColor={theme.colors.textMuted}
+                  maxLength={24}
+                />
+                <Pressable
+                  onPress={handleAddDraftSkill}
+                  style={styles.skillAddBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add skill"
+                >
+                  <Plus size={14} color="#FFFFFF" />
+                  <AppText variant="captionMedium" style={{ color: '#FFFFFF' }}>
+                    Add
+                  </AppText>
+                </Pressable>
+              </View>
+              <View style={styles.draftSkillsWrap}>
+                {draftSkills.map((tag) => (
+                  <View key={tag} style={styles.draftSkillChip}>
+                    <AppText variant="caption" color="primary">
+                      {tag}
+                    </AppText>
+                    <Pressable
+                      onPress={() => setDraftSkills(draftSkills.filter((s) => s !== tag))}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${tag}`}
+                    >
+                      <X size={12} color={theme.colors.textSecondary} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+
               <View style={styles.settingToggleRow}>
                 <View style={{ flex: 1, marginRight: 12 }}>
                   <AppText variant="bodySmallMedium" color="primary">
@@ -487,7 +552,11 @@ export default function ProfileScreen() {
                 variant="primary"
                 fullWidth
                 onPress={() => {
-                  savePrefs(draftBio.trim() || DEFAULT_BIO, pushEnabled);
+                  savePrefs(
+                    draftBio.trim() || DEFAULT_BIO,
+                    pushEnabled,
+                    draftSkills.length > 0 ? draftSkills : DEFAULT_SKILLS
+                  );
                   setIsSettingsVisible(false);
                 }}
               />
@@ -964,5 +1033,49 @@ const styles = StyleSheet.create({
   idBarcodeCode: {
     letterSpacing: 1.2,
     fontSize: 10,
+  },
+  skillAddRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  skillInput: {
+    flex: 1,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.fontFamilies.sans.regular,
+  },
+  skillAddBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: theme.colors.maroon,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  draftSkillsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 8,
+  },
+  draftSkillChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.full,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
 });
