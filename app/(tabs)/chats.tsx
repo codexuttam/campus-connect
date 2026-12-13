@@ -151,6 +151,7 @@ export default function ChatsScreen() {
     listingThumbnail,
     sellerId,
     sellerName,
+    initialMessage,
   } = useLocalSearchParams<{
     listingId?: string;
     listingTitle?: string;
@@ -158,6 +159,7 @@ export default function ChatsScreen() {
     listingThumbnail?: string;
     sellerId?: string;
     sellerName?: string;
+    initialMessage?: string;
   }>();
 
   const [threads, setThreads] = useState<ChatThread[]>(INITIAL_THREADS);
@@ -219,6 +221,9 @@ export default function ChatsScreen() {
 
   useEffect(() => {
     if (!hydrated || !listingId) return;
+    if (initialMessage) {
+      setDraftText(initialMessage);
+    }
 
     setThreads((prev) => {
       const existing = prev.find((t) => t.listingContext?.listingId === listingId);
@@ -258,7 +263,7 @@ export default function ChatsScreen() {
       setActiveThreadId(newThreadId);
       return next;
     });
-  }, [hydrated, listingId, listingTitle, listingPrice, listingThumbnail, sellerId, sellerName]);
+  }, [hydrated, listingId, listingTitle, listingPrice, listingThumbnail, sellerId, sellerName, initialMessage]);
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeThreadId) || (isTwoPanel ? threads[0] : null),

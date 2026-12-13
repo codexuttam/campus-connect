@@ -360,8 +360,10 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
               >
                 {[
                   'Is this still available?',
-                  'Meet at Main Library?',
-                  'Can I inspect on campus today?',
+                  `Meet at ${listing.meetupSpot || 'NIU Central Library'}?`,
+                  listing.listingType === 'exchange'
+                    ? 'Open to swapping textbooks?'
+                    : 'Can I inspect on campus today?',
                 ].map((prompt) => (
                   <Pressable
                     key={prompt}
@@ -375,6 +377,7 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
                           listingThumbnail: listing.images[0]?.imageUrl || '',
                           sellerId: listing.seller.id,
                           sellerName: listing.seller.fullName,
+                          initialMessage: prompt,
                         },
                       })
                     }
@@ -454,7 +457,7 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
           {similarListings.length > 0 && (
             <View style={{ marginTop: theme.spacing.xl }}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionHeader}>
-                MORE FROM CAMPUS MARKETPLACE
+                MORE FROM NIU BOOK EXCHANGE
               </AppText>
               <ScrollView
                 horizontal
