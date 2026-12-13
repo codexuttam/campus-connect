@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { Trash2, Heart } from 'lucide-react-native';
+import { Trash2, Heart, CornerUpLeft } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { IconButton } from '../../../components/ui/IconButton';
@@ -10,9 +10,10 @@ import { theme } from '../../../theme';
 export interface CommentItemProps {
   comment: Comment;
   onDelete?: () => void;
+  onReply?: (authorName: string) => void;
 }
 
-export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete }) => {
+export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete, onReply }) => {
   const [isLiked, setIsLiked] = useState(Boolean(comment.isLiked));
   const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
 
@@ -83,6 +84,21 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete }) =
               {likesCount > 0 ? likesCount : 'Like'}
             </AppText>
           </Pressable>
+
+          {onReply && (
+            <Pressable
+              onPress={() => onReply(comment.author.fullName)}
+              hitSlop={6}
+              style={styles.likePill}
+              accessibilityRole="button"
+              accessibilityLabel={`Reply to ${comment.author.fullName}`}
+            >
+              <CornerUpLeft size={12} color={theme.colors.textMuted} />
+              <AppText variant="caption" style={styles.likeCount}>
+                Reply
+              </AppText>
+            </Pressable>
+          )}
         </View>
       </View>
     </View>
@@ -125,6 +141,7 @@ const styles = StyleSheet.create({
   commentFooter: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
     marginTop: 6,
   },
   likePill: {

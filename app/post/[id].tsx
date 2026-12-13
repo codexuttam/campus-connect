@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -21,6 +21,7 @@ import {
   MoreHorizontal,
   ShieldCheck,
   AlertCircle,
+  X,
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppText } from '../../components/ui/AppText';
@@ -62,6 +63,23 @@ export default function PostDetailsScreen() {
   const reportMutation = useReportPost();
 
   const [commentText, setCommentText] = useState('');
+  const [commentSort, setCommentSort] = useState<'newest' | 'top'>('newest');
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  const sortedComments = useMemo(() => {
+    if (commentSort === 'top') {
+      return [...comments].sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0));
+    }
+    return comments;
+  }, [comments, commentSort]);
+
+  const handleReplyTo = (authorName: string) => {
+    setReplyingTo(authorName);
+    const mention = `@${authorName} `;
+    setCommentText((prev) => (prev.startsWith('@') ? prev : `${mention}${prev}`));
+    inputRef.current?.focus();
+  };
 
   const handleSendComment = async () => {
     const trimmed = commentText.trim();
@@ -72,6 +90,7 @@ export default function PostDetailsScreen() {
       content: trimmed,
     });
     setCommentText('');
+    setReplyingTo(null);
   };
 
   const handleShare = async () => {
@@ -293,23 +312,47 @@ export default function PostDetailsScreen() {
 
         {/* Comments Section */}
         <View style={styles.commentsSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.commentsTitle}>
-            RESPONSES & INQUIRIES ({comments.length})
-          </AppText>
+          <View style={styles.commentsHeaderRow}>
+            <AppText variant="captionMedium" color="secondary" style={styles.commentsTitle}>
+              RESPONSES & INQUIRIES ({comments.length})
+            </AppText>
+            {comments.length > 1 && (
+              <View style={styles.sortPillRow}>
+                {(['newest', 'top'] as const).map((mode) => {
+                  const active = commentSort === mode;
+                  return (
+                    <Pressable
+                      key={mode}
+                      onPress={() => setCommentSort(mode)}
+                      style={[styles.sortPill, active && styles.sortPillActive]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={active ? styles.sortPillTextActive : styles.sortPillText}
+                      >
+                        {mode === 'newest' ? 'Newest' : 'Top'}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
 
           {isCommentsLoading ? (
             <LoadingIndicator size="small" label="Loading comments..." />
-          ) : comments.length === 0 ? (
+          ) : sortedComments.length === 0 ? (
             <View style={styles.emptyCommentsBox}>
               <AppText variant="caption" color="muted" align="center">
                 No replies yet. Join the dialogue below.
               </AppText>
             </View>
           ) : (
-            comments.map((comment) => (
+            sortedComments.map((comment) => (
               <CommentItem
                 key={comment.id}
                 comment={comment}
+                onReply={handleReplyTo}
                 onDelete={() =>
                   deleteCommentMutation.mutate({ postId: post.id, commentId: comment.id })
                 }
@@ -319,26 +362,45 @@ export default function PostDetailsScreen() {
         </View>
       </ScrollView>
 
-      {/* Sticky Bottom Add Comment Input */}
-      <View style={[styles.bottomCommentBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        <TextInput
-          style={styles.commentInput}
-          placeholder="Add an inquiry or perspective..."
-          placeholderTextColor={theme.colors.textMuted}
-          value={commentText}
-          onChangeText={setCommentText}
-          selectionColor={theme.colors.maroon}
-          multiline
-          maxLength={300}
-        />
-        <IconButton
-          icon={<Send size={16} color={theme.colors.textInverse} />}
-          variant="maroon"
-          size="sm"
-          disabled={!commentText.trim() || createCommentMutation.isPending}
-          onPress={handleSendComment}
-          accessibilityLabel="Send comment"
-        />
+      {/* Sticky Bottom Add Comment Dock */}
+      <View style={styles.bottomComposerDock}>
+        {replyingTo && (
+          <View style={styles.replyBanner}>
+            <AppText variant="caption" color="secondary">
+              Replying to <AppText variant="captionMedium" color="maroon">{replyingTo}</AppText>
+            </AppText>
+            <Pressable
+              onPress={() => setReplyingTo(null)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel reply"
+            >
+              <X size={14} color={theme.colors.textSecondary} />
+            </Pressable>
+          </View>
+        )}
+
+        <View style={[styles.bottomCommentBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+          <TextInput
+            ref={inputRef}
+            style={styles.commentInput}
+            placeholder={replyingTo ? `Reply to ${replyingTo}...` : 'Add an inquiry or perspective...'}
+            placeholderTextColor={theme.colors.textMuted}
+            value={commentText}
+            onChangeText={setCommentText}
+            selectionColor={theme.colors.maroon}
+            multiline
+            maxLength={300}
+          />
+          <IconButton
+            icon={<Send size={16} color={theme.colors.textInverse} />}
+            variant="maroon"
+            size="sm"
+            disabled={!commentText.trim() || createCommentMutation.isPending}
+            onPress={handleSendComment}
+            accessibilityLabel="Send comment"
+          />
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -423,10 +485,40 @@ const styles = StyleSheet.create({
   commentsSection: {
     marginBottom: theme.spacing.xl,
   },
+  commentsHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.md,
+  },
   commentsTitle: {
     fontSize: 11,
     letterSpacing: theme.letterSpacing.wide,
-    marginBottom: theme.spacing.md,
+  },
+  sortPillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sortPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  sortPillActive: {
+    backgroundColor: theme.colors.maroon,
+    borderColor: theme.colors.maroon,
+  },
+  sortPillText: {
+    fontSize: 11,
+    color: theme.colors.textSecondary,
+  },
+  sortPillTextActive: {
+    fontSize: 11,
+    color: theme.colors.textInverse,
   },
   emptyCommentsBox: {
     paddingVertical: theme.spacing.xl,
@@ -435,7 +527,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  bottomCommentBar: {
+  bottomComposerDock: {
     position: 'absolute',
     bottom: 0,
     left: 0,
@@ -443,6 +535,18 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.card,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
+  },
+  replyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.screenPadding,
+    paddingVertical: 6,
+    backgroundColor: theme.colors.maroonLight,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.border,
+  },
+  bottomCommentBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: theme.spacing.screenPadding,
