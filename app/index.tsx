@@ -87,7 +87,7 @@ export default function SplashScreen() {
           <View style={styles.emblemOuter}>
             <View style={styles.emblemInner}>
               <AppText variant="h1" serif style={styles.emblemText}>
-                CC
+                NIU
               </AppText>
             </View>
           </View>
@@ -95,10 +95,10 @@ export default function SplashScreen() {
 
         {/* Brand Typographic Identity */}
         <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-          UNIVERSITY NETWORK
+          NOIDA INTERNATIONAL UNIVERSITY
         </AppText>
         <AppText variant="display" serif color="primary" style={styles.brandTitle}>
-          CampusConnect
+          NIU Connect
         </AppText>
 
         <View style={styles.footerAccent}>

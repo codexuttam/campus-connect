@@ -287,7 +287,7 @@ export default function RegisterScreen() {
             hasError={termsError}
           >
             <AppText variant="caption" color={termsError ? 'error' : 'secondary'} style={styles.termsText}>
-              I agree to the CampusConnect Student Honor Code and Terms of Service.
+              I agree to the NIU Connect Student Honor Code and Terms of Service.
             </AppText>
           </TermsCheckbox>
 

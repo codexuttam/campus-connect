@@ -135,12 +135,12 @@ export class LocalAuthProvider implements IAuthService {
     // Simulated Google OAuth response in development
     const googleUser: UserProfile = {
       id: 'usr_g_' + Math.random().toString(36).substring(2, 9),
-      email: 'student.google@ox.ac.uk',
-      fullName: 'Amara Patel',
-      collegeId: 'oxford',
-      collegeName: 'University of Oxford',
-      collegeDomain: 'ox.ac.uk',
-      courseOrBranch: 'Economics & Management',
+      email: 'priya.sharma@niu.edu.in',
+      fullName: 'Priya Sharma',
+      collegeId: 'niu',
+      collegeName: 'Noida International University',
+      collegeDomain: 'niu.edu.in',
+      courseOrBranch: 'B.Tech CSE (AI/ML)',
       graduationYear: '2026',
       collegeVerificationStatus: 'pending_email',
       authStatus: 'email_verification_pending',

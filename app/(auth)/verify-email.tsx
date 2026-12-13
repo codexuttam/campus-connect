@@ -153,7 +153,7 @@ export default function VerifyEmailScreen() {
           <View style={styles.successBanner}>
             <CheckCircle2 size={18} color={theme.colors.success} />
             <AppText variant="captionMedium" style={styles.successBannerText}>
-              Verification confirmed! Welcome to CampusConnect.
+              Verification confirmed! Welcome to NIU Connect.
             </AppText>
           </View>
         )}
