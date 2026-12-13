@@ -14,6 +14,8 @@ import {
   ChevronRight,
   X,
   ShieldCheck,
+  IdCard,
+  CheckCircle2,
 } from 'lucide-react-native';
 import {
   AppText,
@@ -39,9 +41,9 @@ import {
 import { theme } from '../../theme';
 import { useAuth } from '../../hooks/useAuth';
 
-const PROFILE_PREFS_KEY = 'campusconnect.profilePrefs.v1';
+const PROFILE_PREFS_KEY = 'niuconnect.profilePrefs.v2';
 const DEFAULT_BIO =
-  'Researching formal verification, distributed systems, and philosophy of mind. Open to study groups, lab collaborations, and textbook swaps.';
+  '3rd Year CSE (AI/ML) at Noida International University. Building AI tools, competing in campus hackathons, and swapping textbooks with peers.';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -60,6 +62,7 @@ export default function ProfileScreen() {
   const totalSavedBookmarks = savedPostsCount + bookmarkedProjectsCount;
 
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
+  const [isIdCardVisible, setIsIdCardVisible] = useState(false);
   const [bio, setBio] = useState(DEFAULT_BIO);
   const [draftBio, setDraftBio] = useState(DEFAULT_BIO);
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -166,6 +169,21 @@ export default function ProfileScreen() {
               </View>
             ))}
           </View>
+
+          <Pressable
+            onPress={() => setIsIdCardVisible(true)}
+            style={styles.idCardTrigger}
+            accessibilityRole="button"
+            accessibilityLabel="View Digital NIU Student ID Card"
+          >
+            <View style={styles.idCardTriggerLeft}>
+              <IdCard size={16} color={theme.colors.maroon} />
+              <AppText variant="captionMedium" style={styles.idCardTriggerText}>
+                View Verified NIU Digital Student ID
+              </AppText>
+            </View>
+            <ChevronRight size={15} color={theme.colors.maroon} />
+          </Pressable>
         </AppCard>
 
         {/* NIU Book Exchange Activity Hub */}
@@ -477,6 +495,111 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Verified NIU Digital Student ID Card Modal */}
+      <Modal
+        visible={isIdCardVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsIdCardVisible(false)}
+      >
+        <View style={styles.idModalBackdrop}>
+          <View style={styles.idCardFrame}>
+            <View style={styles.idCardTopBand}>
+              <View>
+                <AppText variant="captionMedium" style={styles.idUniversityKicker}>
+                  NOIDA INTERNATIONAL UNIVERSITY
+                </AppText>
+                <AppText variant="h3" serif style={styles.idCardBrand}>
+                  NIU Connect Digital ID
+                </AppText>
+              </View>
+              <Pressable
+                onPress={() => setIsIdCardVisible(false)}
+                style={styles.idCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close Digital ID"
+              >
+                <X size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            <View style={styles.idCardBody}>
+              <View style={styles.idProfileRow}>
+                <AppAvatar name={fullName} size="lg" borderColor={theme.colors.maroon} />
+                <View style={{ flex: 1 }}>
+                  <AppText variant="h3" serif color="primary">
+                    {fullName}
+                  </AppText>
+                  <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>
+                    {course}
+                  </AppText>
+                  <View style={styles.idVerifiedPill}>
+                    <CheckCircle2 size={12} color={theme.colors.olive} />
+                    <AppText variant="captionMedium" style={styles.idVerifiedText}>
+                      {isVerified ? 'Verified NIU Student' : 'NIU Campus Member'}
+                    </AppText>
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.idMetaGrid}>
+                <View style={styles.idMetaCell}>
+                  <AppText variant="caption" color="muted">
+                    ERP ID
+                  </AppText>
+                  <AppText variant="bodySmallMedium" color="primary">
+                    NIU-24-14789
+                  </AppText>
+                </View>
+                <View style={styles.idMetaCell}>
+                  <AppText variant="caption" color="muted">
+                    BATCH
+                  </AppText>
+                  <AppText variant="bodySmallMedium" color="primary">
+                    {gradYear}
+                  </AppText>
+                </View>
+                <View style={styles.idMetaCell}>
+                  <AppText variant="caption" color="muted">
+                    CAMPUS EMAIL
+                  </AppText>
+                  <AppText variant="captionMedium" color="primary" numberOfLines={1}>
+                    {user?.email || 'uttamraj.singh@niu.edu.in'}
+                  </AppText>
+                </View>
+                <View style={styles.idMetaCell}>
+                  <AppText variant="caption" color="muted">
+                    VALID THRU
+                  </AppText>
+                  <AppText variant="bodySmallMedium" color="primary">
+                    May 2027
+                  </AppText>
+                </View>
+              </View>
+
+              <View style={styles.idBarcodeBox}>
+                <View style={styles.idBarcodeStrip}>
+                  {[3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 1, 4, 1, 2, 3].map(
+                    (w, idx) => (
+                      <View
+                        key={idx}
+                        style={[
+                          styles.idBarcodeBar,
+                          { width: w * 2, opacity: idx % 2 === 0 ? 0.88 : 0.45 },
+                        ]}
+                      />
+                    )
+                  )}
+                </View>
+                <AppText variant="caption" color="muted" style={styles.idBarcodeCode}>
+                  NIU • SET • 2414789 • YAMUNA EXPRESSWAY
+                </AppText>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -718,5 +841,128 @@ const styles = StyleSheet.create({
   modalFooter: {
     paddingHorizontal: theme.spacing.screenPadding,
     paddingTop: 14,
+  },
+  idCardTrigger: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: theme.colors.maroonLight,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  idCardTriggerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  idCardTriggerText: {
+    color: theme.colors.maroon,
+  },
+  idModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(32, 32, 39, 0.56)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  idCardFrame: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: 'hidden',
+  },
+  idCardTopBand: {
+    backgroundColor: theme.colors.maroon,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  idUniversityKicker: {
+    color: '#E8E8EC',
+    letterSpacing: 1.1,
+    fontSize: 10,
+  },
+  idCardBrand: {
+    color: '#FFFFFF',
+    marginTop: 2,
+  },
+  idCloseBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  idCardBody: {
+    padding: 18,
+    gap: 16,
+  },
+  idProfileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  idVerifiedPill: {
+    marginTop: 6,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  idVerifiedText: {
+    color: theme.colors.olive,
+    fontSize: 11,
+  },
+  idMetaGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  idMetaCell: {
+    width: '47%',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 2,
+  },
+  idBarcodeBox: {
+    alignItems: 'center',
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    gap: 6,
+  },
+  idBarcodeStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    height: 32,
+  },
+  idBarcodeBar: {
+    height: 28,
+    backgroundColor: theme.colors.textPrimary,
+    borderRadius: 1,
+  },
+  idBarcodeCode: {
+    letterSpacing: 1.2,
+    fontSize: 10,
   },
 });
