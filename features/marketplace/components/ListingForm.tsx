@@ -67,7 +67,7 @@ export const ListingForm: React.FC<ListingFormProps> = ({
   );
   const [exchangeFor, setExchangeFor] = useState(initialValues?.exchangeFor || '');
   const [meetupSpot, setMeetupSpot] = useState(
-    initialValues?.meetupSpot || 'Main Library Steps'
+    initialValues?.meetupSpot || 'NIU Central Library'
   );
   const [description, setDescription] = useState(initialValues?.description || '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -517,10 +517,10 @@ export const ListingForm: React.FC<ListingFormProps> = ({
               </AppText>
               <View style={styles.chipRow}>
                 {[
-                  'Main Library Steps',
-                  'Student Union Cafe',
-                  'Science Quad',
-                  "Porter's Lodge",
+                  'NIU Central Library',
+                  'SET Block B Atrium',
+                  'Main Cafeteria',
+                  'Admin Block Reception',
                 ].map((spot) => {
                   const isSelected = meetupSpot === spot;
                   return (
