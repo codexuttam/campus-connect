@@ -6,10 +6,12 @@ import {
   Pressable,
   TextInput,
   Switch,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
+import { shareContent } from '../services/share';
 import {
   LayoutDashboard,
   Users,
@@ -202,7 +204,63 @@ export default function AdminPortalScreen() {
     { name: 'Tech Talk Series #3', reg: '356', cap: '400', status: 'Open' },
     { name: 'IEEE Week – Closing Session', reg: '921', cap: '1,200', status: 'Open' },
   ]);
+  const [auditLog, setAuditLog] = useState<
+    { id: string; action: string; target: string; time: string }[]
+  >([
+    {
+      id: 'log-1',
+      action: 'Approved Student Verification',
+      target: 'Aarav Mishra (NIU-24-14789)',
+      time: '12m ago',
+    },
+    {
+      id: 'log-2',
+      action: 'Published Campus Announcement',
+      target: 'Winter Break Academic Calendar',
+      time: '1h ago',
+    },
+  ]);
   const [adminHydrated, setAdminHydrated] = useState(false);
+
+  const appendAudit = (action: string, target: string) => {
+    const entry = {
+      id: `log-${Date.now()}`,
+      action,
+      target,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+    setAuditLog((prev) => [entry, ...prev].slice(0, 20));
+  };
+
+  const exportCsvFile = async (filename: string, headers: string[], rows: string[][]) => {
+    const escapeCell = (val: string) => `"${String(val).replace(/"/g, '""')}"`;
+    const csv = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join('\n');
+
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      try {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        appendAudit('Exported CSV Report', filename);
+        showAlert('CSV Downloaded', `Saved ${filename} (${rows.length} rows).`);
+        return;
+      } catch {
+        // Fallback to share below
+      }
+    }
+
+    appendAudit('Shared CSV Report', filename);
+    await shareContent({
+      title: filename,
+      message: csv,
+    });
+  };
 
   // Hydrate persisted Admin Portal state on mount
   useEffect(() => {
@@ -220,6 +278,7 @@ export default function AdminPortalScreen() {
         if (Array.isArray(parsed.adminWebinars)) setAdminWebinars(parsed.adminWebinars);
         if (Array.isArray(parsed.adminEvents)) setAdminEvents(parsed.adminEvents);
         if (Array.isArray(parsed.adminRegistrations)) setAdminRegistrations(parsed.adminRegistrations);
+        if (Array.isArray(parsed.auditLog)) setAuditLog(parsed.auditLog);
       })
       .catch(() => {})
       .finally(() => setAdminHydrated(true));
@@ -241,6 +300,7 @@ export default function AdminPortalScreen() {
         adminWebinars,
         adminEvents,
         adminRegistrations,
+        auditLog,
       })
     ).catch(() => {});
   }, [
@@ -255,6 +315,7 @@ export default function AdminPortalScreen() {
     adminWebinars,
     adminEvents,
     adminRegistrations,
+    auditLog,
   ]);
 
   const filteredUsers = users.filter((u) => {
@@ -269,32 +330,48 @@ export default function AdminPortalScreen() {
   });
 
   const toggleUserStatus = (id: string) => {
+    const target = users.find((u) => u.id === id);
+    const nextStatus = target?.status === 'Active' ? 'Suspended' : 'Active';
     setUsers(
-      users.map((u) =>
-        u.id === id
-          ? { ...u, status: u.status === 'Active' ? 'Suspended' : 'Active' }
-          : u
-      )
+      users.map((u) => (u.id === id ? { ...u, status: nextStatus } : u))
     );
+    if (target) {
+      appendAudit(`Set User ${nextStatus}`, `${target.name} (${target.erp})`);
+    }
   };
 
   const cycleUserRole = (id: string) => {
     const order = ['Student', 'Organizer', 'Admin'];
+    const target = users.find((u) => u.id === id);
+    const nextRole = target ? order[(order.indexOf(target.role) + 1) % order.length] : 'Student';
     setUsers(
-      users.map((u) => {
-        if (u.id !== id) return u;
-        const nextRole = order[(order.indexOf(u.role) + 1) % order.length];
-        return { ...u, role: nextRole };
-      })
+      users.map((u) => (u.id === id ? { ...u, role: nextRole } : u))
     );
+    if (target) {
+      appendAudit(`Updated Role → ${nextRole}`, `${target.name} (${target.erp})`);
+    }
   };
 
   const handleModeratePost = (id: string, nextState: 'approved' | 'rejected') => {
+    const target = postQueue.find((p) => p.id === id);
     setPostQueue(postQueue.map((p) => (p.id === id ? { ...p, state: nextState } : p)));
+    if (target) {
+      appendAudit(
+        nextState === 'approved' ? 'Approved Post' : 'Rejected Post',
+        `${target.author}: ${target.title}`
+      );
+    }
   };
 
   const handleModerateBook = (id: string, nextState: 'approved' | 'rejected') => {
+    const target = bookQueue.find((b) => b.id === id);
     setBookQueue(bookQueue.map((b) => (b.id === id ? { ...b, state: nextState } : b)));
+    if (target) {
+      appendAudit(
+        nextState === 'approved' ? 'Approved Book Listing' : 'Rejected Book Listing',
+        `${target.title} · ${target.seller}`
+      );
+    }
   };
 
   return (
@@ -1142,7 +1219,13 @@ export default function AdminPortalScreen() {
                   title="Export CSV"
                   variant="outline"
                   size="sm"
-                  onPress={() => showAlert('Export Ready', 'Exported 2,434 registration records to CSV.')}
+                  onPress={() =>
+                    exportCsvFile(
+                      'niu-connect-registrations.csv',
+                      ['Event / Hackathon', 'Registered', 'Capacity', 'Status'],
+                      adminRegistrations.map((r) => [r.name, r.reg, r.cap, r.status])
+                    )
+                  }
                 />
               </View>
 
@@ -1287,7 +1370,19 @@ export default function AdminPortalScreen() {
                   title="Download Report"
                   variant="outline"
                   size="sm"
-                  onPress={() => showAlert('Report Downloaded', 'NIU Connect 6-month executive report generated.')}
+                  onPress={() =>
+                    exportCsvFile(
+                      'niu-connect-executive-report.csv',
+                      ['Metric', 'Value', 'Trend'],
+                      [
+                        ['Total Students', String(users.length + 4857), '+12.4%'],
+                        ['Active Communities', String(adminCommunities.length + 123), '+6.1%'],
+                        ['Total Registrations', '6,428', '+24.8%'],
+                        ['Pending Post Reviews', String(postQueue.filter((p) => p.state === 'pending').length), '-18.2%'],
+                        ['Pending Book Reviews', String(bookQueue.filter((b) => b.state === 'pending').length), '-9.5%'],
+                      ]
+                    )
+                  }
                 />
               </View>
 
@@ -1314,6 +1409,28 @@ export default function AdminPortalScreen() {
                     ↓ -18.2%
                   </AppText>
                 </View>
+              </View>
+
+              {/* Live Admin Moderation Audit Log */}
+              <View style={[styles.panelCard, { marginTop: 14 }]}>
+                <AppText variant="bodySmallMedium" color="primary" style={{ marginBottom: 10 }}>
+                  Live Moderation & Audit Log ({auditLog.length})
+                </AppText>
+                {auditLog.map((entry) => (
+                  <View key={entry.id} style={styles.tableRow}>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {entry.action}
+                      </AppText>
+                      <AppText variant="caption" color="secondary">
+                        {entry.target}
+                      </AppText>
+                    </View>
+                    <AppText variant="caption" color="muted">
+                      {entry.time}
+                    </AppText>
+                  </View>
+                ))}
               </View>
             </View>
           )}
