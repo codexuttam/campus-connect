@@ -76,7 +76,7 @@ export const EmptySearchState: React.FC<EmptySearchStateProps> = ({
         <Compass size={28} color={theme.colors.olive} />
       </View>
       <AppText variant="h3" serif color="primary" align="center" style={styles.title}>
-        Search CampusConnect
+        Search NIU Connect
       </AppText>
       <AppText variant="bodySmall" color="secondary" align="center" style={styles.desc}>
         Search verified students, collaborative research projects, official societies, and discussions.

@@ -14,12 +14,12 @@ export interface SearchHistoryProps {
 }
 
 const DEFAULT_SUGGESTIONS = [
-  'Formal Verification',
-  'Autonomous Drones',
-  'Bodleian Library',
-  'Saïd Founders',
-  'Legal AI Copyright',
-  'HackOxford Teams',
+  "NIU CodeSprint '26",
+  'SIH Internal Round',
+  'NIU Central Library',
+  'DBMS Korth',
+  'AI/ML Study Group',
+  'Placement Prep',
 ];
 
 export const SearchHistory: React.FC<SearchHistoryProps> = ({

@@ -104,7 +104,7 @@ export function useCreatePost() {
         ? {
             id: user.id,
             fullName: user.fullName,
-            collegeName: user.collegeName || 'Oxford University',
+            collegeName: user.collegeName || 'Noida International University',
             courseOrBranch: user.courseOrBranch || 'Scholar',
             graduationYear: user.graduationYear,
             avatarPreset: user.avatarPreset,
@@ -141,7 +141,7 @@ export function useCreateComment() {
         ? {
             id: user.id,
             fullName: user.fullName,
-            collegeName: user.collegeName || 'Oxford University',
+            collegeName: user.collegeName || 'Noida International University',
             courseOrBranch: user.courseOrBranch || 'Scholar',
             graduationYear: user.graduationYear,
             avatarPreset: user.avatarPreset,

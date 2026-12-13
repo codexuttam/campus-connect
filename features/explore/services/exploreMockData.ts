@@ -30,7 +30,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
   {
     id: 'stu_3',
     user: MOCK_USERS.elena,
-    bio: 'Law scholar at Merton. Editorial contributor for Oxford University Law Journal. Researching AI copyright & algorithmic accountability.',
+    bio: 'School of Law scholar at NIU. Editorial contributor for NIU Law Review. Researching AI copyright & algorithmic accountability.',
     skills: ['Constitutional Law', 'Legal Writing', 'IP Strategy'],
     interests: ['Moot Court', 'Jurisprudence', 'Philosophy'],
     mutualConnections: 9,

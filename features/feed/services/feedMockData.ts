@@ -234,7 +234,7 @@ export const INITIAL_COMMENTS: Record<string, Comment[]> = {
       id: 'com_3',
       postId: 'post_2',
       author: CURRENT_USER,
-      content: 'Will paper abstracts be co-reviewed with Oxford Uehiro Centre faculty?',
+      content: 'Will paper abstracts be co-reviewed with NIU School of Engineering & Technology faculty?',
       createdAt: '1h ago',
       likesCount: 5,
       isOwnComment: true,

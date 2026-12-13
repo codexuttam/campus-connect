@@ -76,7 +76,7 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Required',
-          'CampusConnect requires media library permissions to attach photos.'
+          'NIU Connect requires media library permissions to attach photos.'
         );
         return;
       }
@@ -137,7 +137,7 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
             {user?.fullName || 'Student Scholar'}
           </AppText>
           <AppText variant="caption" color="secondary" style={styles.metaSubtitle}>
-            Posting to {user?.collegeName || 'Oxford'}
+            Posting to {user?.collegeName || 'Noida International University'}
           </AppText>
         </View>
 
