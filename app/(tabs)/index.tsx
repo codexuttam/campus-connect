@@ -114,7 +114,7 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      AsyncStorage.getItem('campusconnect.notifications.v1')
+      AsyncStorage.getItem('niuconnect.notifications.v2')
         .then((raw) => {
           if (!raw) {
             setHasUnreadNotifications(true);

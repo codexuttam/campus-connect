@@ -17,7 +17,7 @@ import { AppCard } from '../components/ui/AppCard';
 import { AppAvatar } from '../components/ui/AppAvatar';
 import { theme } from '../theme';
 
-const NOTIFICATIONS_STORAGE_KEY = 'campusconnect.notifications.v1';
+const NOTIFICATIONS_STORAGE_KEY = 'niuconnect.notifications.v2';
 
 type NotificationCategory = 'marketplace' | 'social';
 type NotificationType = 'like' | 'comment' | 'connect' | 'marketplace';
@@ -36,8 +36,8 @@ interface CampusNotification {
 const INITIAL_NOTIFICATIONS: CampusNotification[] = [
   {
     id: 'notif_mkt_1',
-    user: 'Alyssa Vance',
-    action: 'replied to your inquiry on Campbell Biology (12th Edition).',
+    user: 'Rohan Verma',
+    action: 'replied to your inquiry on DBMS (Korth) – 7th Edition.',
     time: '10m ago',
     type: 'marketplace',
     category: 'marketplace',
@@ -46,28 +46,28 @@ const INITIAL_NOTIFICATIONS: CampusNotification[] = [
   },
   {
     id: 'notif_1',
-    user: 'Amara Patel',
-    action: 'liked your discussion on Epistemic Limits in Reasoning.',
-    time: '15m ago',
+    user: 'NIU Coding Club',
+    action: "invited your team to NIU CodeSprint '26 check-in at Auditorium Block A.",
+    time: '18m ago',
     type: 'like',
     category: 'social',
     isRead: false,
-    targetRoute: '/(tabs)',
+    targetRoute: '/campus/hackathons',
   },
   {
     id: 'notif_mkt_2',
-    user: 'Marcus Chen',
-    action: 'marked Keychron K2 Wireless Mechanical Keyboard as available for campus pickup.',
+    user: 'Sneha Patil',
+    action: 'marked ML by Andrew Ng & Deep Learning Notes available at NIU Central Library.',
     time: '45m ago',
     type: 'marketplace',
     category: 'marketplace',
     isRead: false,
-    targetRoute: '/marketplace/listing-3',
+    targetRoute: '/marketplace/listing-2',
   },
   {
     id: 'notif_2',
-    user: 'Leo Zhang',
-    action: 'replied to your comment in HackOxford 2026 prep.',
+    user: 'Priya Sharma',
+    action: 'replied to your comment on SIH Internal Round 2026.',
     time: '1h ago',
     type: 'comment',
     category: 'social',
@@ -76,8 +76,8 @@ const INITIAL_NOTIFICATIONS: CampusNotification[] = [
   },
   {
     id: 'notif_3',
-    user: 'Elena Rostova',
-    action: 'connected with your student academic circle.',
+    user: 'Aarav Mishra',
+    action: 'connected with your NIU CSE (AI/ML) academic circle.',
     time: '3h ago',
     type: 'connect',
     category: 'social',
@@ -177,7 +177,7 @@ export default function NotificationsScreen() {
         {(
           [
             { id: 'all', label: `All (${notifications.length})` },
-            { id: 'marketplace', label: 'Marketplace' },
+            { id: 'marketplace', label: 'Book Exchange' },
             { id: 'social', label: 'Social' },
           ] as const
         ).map((tab) => {
