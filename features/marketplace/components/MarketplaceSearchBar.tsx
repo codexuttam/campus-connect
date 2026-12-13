@@ -5,8 +5,8 @@ import { Search, X, SlidersHorizontal, Clock } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { theme } from '../../../theme';
 
-const RECENT_SEARCHES_KEY = 'campusconnect.marketplace.recentSearches.v1';
-const DEFAULT_RECENT = ['Campbell Biology', 'iPad Pencil', 'Study Lamp'];
+const RECENT_SEARCHES_KEY = 'niuconnect.bookExchange.recentSearches.v2';
+const DEFAULT_RECENT = ['DBMS Korth', 'ML Andrew Ng', 'Scientific Calculator'];
 
 export interface MarketplaceSearchBarProps {
   value: string;
@@ -23,7 +23,7 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
   onClear,
   onFilterPress,
   hasActiveFilters = false,
-  placeholder = 'Search textbooks, electronics, dorm items...',
+  placeholder = 'Search textbooks, notes, calculators, hostel gear...',
 }) => {
   const [recentSearches, setRecentSearches] = useState<string[]>(DEFAULT_RECENT);
   const [isFocused, setIsFocused] = useState(false);
