@@ -115,10 +115,10 @@ export const MOCK_PROJECTS: Project[] = [
   },
   {
     id: 'proj_2',
-    title: 'Radcliffe Digital Archive OCR',
-    tagline: 'Specialized 17th-century manuscript paleography transcription.',
+    title: 'NIU Digital Library OCR',
+    tagline: 'Handwritten lecture notes & archive digitization with Vision-Language Models.',
     description:
-      'Digitizing and indexing uncataloged handwritten collections from the Bodleian Lower Reading Rooms using vision-language models with human-in-the-loop expert corrections.',
+      'Indexing handwritten engineering lab records and previous-year question papers for the NIU Central Library digital portal using vision-language models with student peer review.',
     thumbnail:
       'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80',
     creator: MOCK_USERS.elena,
