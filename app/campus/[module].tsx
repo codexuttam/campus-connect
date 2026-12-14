@@ -218,6 +218,11 @@ export default function CampusModuleScreen() {
   const [registeredIds, setRegisteredIds] = useState<string[]>(['hack-1']);
   const [invitedTeammateIds, setInvitedTeammateIds] = useState<string[]>([]);
   const [teamName, setTeamName] = useState('NIU Neural Mavericks');
+  const [teammateRoleFilter, setTeammateRoleFilter] = useState<'All' | 'AI/ML' | 'Frontend' | 'Backend' | 'IoT'>('All');
+  const [teammatesBoard, setTeammatesBoard] = useState(TEAMMATES_FINDER);
+  const [showRoleReqForm, setShowRoleReqForm] = useState(false);
+  const [roleReqSkills, setRoleReqSkills] = useState('');
+  const [roleReqNote, setRoleReqNote] = useState('');
 
   // Communities create state
   const [commSubTab, setCommSubTab] = useState<'list' | 'create'>('list');
@@ -513,14 +518,23 @@ export default function CampusModuleScreen() {
                 />
 
                 <AppText variant="captionMedium" color="secondary" style={{ marginTop: 8, marginBottom: 8 }}>
-                  ACTIVE SQUAD MEMBERS (3 / 4)
+                  ACTIVE SQUAD MEMBERS ({Math.min(4, 3 + invitedTeammateIds.length)} / 4)
                 </AppText>
                 {[
-                  { name: 'Uttamraj Singh (Lead)', role: 'AI/ML & Architecture · CSE 3rd Yr' },
-                  { name: 'Priya Sharma', role: 'LLM & Backend · CSE 3rd Yr' },
-                  { name: 'Rohan Verma', role: 'Full-Stack & UI · IT 2nd Yr' },
+                  { id: 'base-1', name: 'Uttamraj Singh (Lead)', role: 'AI/ML & Architecture · CSE 3rd Yr', badge: 'Confirmed', removable: false },
+                  { id: 'base-2', name: 'Priya Sharma', role: 'LLM & Backend · CSE 3rd Yr', badge: 'Confirmed', removable: false },
+                  { id: 'base-3', name: 'Rohan Verma', role: 'Full-Stack & UI · IT 2nd Yr', badge: 'Confirmed', removable: false },
+                  ...teammatesBoard
+                    .filter((tm) => invitedTeammateIds.includes(tm.id))
+                    .map((tm) => ({
+                      id: tm.id,
+                      name: tm.name,
+                      role: `${tm.skills.slice(0, 2).join(' · ')} · ${tm.branch}`,
+                      badge: 'Invited',
+                      removable: true,
+                    })),
                 ].map((m) => (
-                  <View key={m.name} style={styles.memberRow}>
+                  <View key={m.id} style={styles.memberRow}>
                     <AppAvatar name={m.name} size="sm" style={{ backgroundColor: theme.colors.maroon }} />
                     <View style={{ flex: 1 }}>
                       <AppText variant="bodySmallMedium" color="primary">
@@ -530,13 +544,31 @@ export default function CampusModuleScreen() {
                         {m.role}
                       </AppText>
                     </View>
-                    <AppBadge label="Confirmed" variant="olive" size="sm" />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <AppBadge
+                        label={m.badge}
+                        variant={m.removable ? 'maroon' : 'olive'}
+                        size="sm"
+                      />
+                      {m.removable && (
+                        <Pressable
+                          onPress={() =>
+                            setInvitedTeammateIds(invitedTeammateIds.filter((id) => id !== m.id))
+                          }
+                          hitSlop={6}
+                        >
+                          <AppText variant="caption" color="muted">
+                            Cancel
+                          </AppText>
+                        </Pressable>
+                      )}
+                    </View>
                   </View>
                 ))}
 
                 <View style={{ marginTop: 14, flexDirection: 'row', gap: 10 }}>
                   <AppButton
-                    title="Find 4th Teammate"
+                    title={invitedTeammateIds.length > 0 ? 'Browse More Teammates' : 'Find 4th Teammate'}
                     variant="primary"
                     size="sm"
                     onPress={() => setHackSubTab('teammates')}
@@ -547,7 +579,113 @@ export default function CampusModuleScreen() {
 
             {hackSubTab === 'teammates' && (
               <View style={styles.cardsStack}>
-                {TEAMMATES_FINDER.map((tm) => {
+                <View style={styles.featureCard}>
+                  <View style={styles.cardTopRow}>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="bodySmallMedium" color="primary">
+                        Filter by Skill Role
+                      </AppText>
+                      <AppText variant="caption" color="secondary">
+                        Find verified NIU peers open for {selectedHackathon.title}
+                      </AppText>
+                    </View>
+                    <AppButton
+                      title={showRoleReqForm ? 'Close Form' : '+ Post Request'}
+                      variant="outline"
+                      size="sm"
+                      onPress={() => setShowRoleReqForm((prev) => !prev)}
+                    />
+                  </View>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8, marginTop: 10 }}
+                  >
+                    {(['All', 'AI/ML', 'Frontend', 'Backend', 'IoT'] as const).map((role) => {
+                      const active = teammateRoleFilter === role;
+                      return (
+                        <Pressable
+                          key={role}
+                          onPress={() => setTeammateRoleFilter(role)}
+                          style={[styles.subTabChip, active && styles.subTabChipActive]}
+                        >
+                          <AppText
+                            variant="captionMedium"
+                            style={{ color: active ? '#FFFFFF' : theme.colors.textSecondary }}
+                          >
+                            {role}
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {showRoleReqForm && (
+                    <View style={{ marginTop: 12, gap: 8 }}>
+                      <TextInput
+                        style={styles.input}
+                        placeholder="Your skills (comma-separated, e.g. React Native, UI/UX)"
+                        placeholderTextColor={theme.colors.textMuted}
+                        value={roleReqSkills}
+                        onChangeText={setRoleReqSkills}
+                      />
+                      <TextInput
+                        style={styles.input}
+                        placeholder="What role or track are you looking for?"
+                        placeholderTextColor={theme.colors.textMuted}
+                        value={roleReqNote}
+                        onChangeText={setRoleReqNote}
+                      />
+                      <AppButton
+                        title="Publish Teammate Card"
+                        variant="primary"
+                        size="sm"
+                        onPress={() => {
+                          if (!roleReqNote.trim()) {
+                            showAlert('Add Details', 'Describe the track or teammate role you are looking for.');
+                            return;
+                          }
+                          const parsedSkills = roleReqSkills
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          setTeammatesBoard([
+                            {
+                              id: `tm-${Date.now()}`,
+                              name: 'Uttamraj Singh',
+                              branch: '3rd Year • CSE (AI/ML) • NIU-24-14789',
+                              skills: parsedSkills.length > 0 ? parsedSkills : ['AI/ML', 'React Native'],
+                              lookingFor: roleReqNote.trim(),
+                            },
+                            ...teammatesBoard,
+                          ]);
+                          setRoleReqSkills('');
+                          setRoleReqNote('');
+                          setShowRoleReqForm(false);
+                          showAlert('Published', 'Your teammate request is now live on the NIU Hackathon board.');
+                        }}
+                      />
+                    </View>
+                  )}
+                </View>
+
+                {teammatesBoard
+                  .filter((tm) => {
+                    if (teammateRoleFilter === 'All') return true;
+                    const haystack = `${tm.skills.join(' ')} ${tm.lookingFor}`.toLowerCase();
+                    if (teammateRoleFilter === 'AI/ML') {
+                      return haystack.includes('ai') || haystack.includes('ml') || haystack.includes('pytorch') || haystack.includes('llm');
+                    }
+                    if (teammateRoleFilter === 'Frontend') {
+                      return haystack.includes('react') || haystack.includes('frontend') || haystack.includes('ui');
+                    }
+                    if (teammateRoleFilter === 'Backend') {
+                      return haystack.includes('fastapi') || haystack.includes('python') || haystack.includes('docker') || haystack.includes('cloud');
+                    }
+                    return haystack.includes('iot') || haystack.includes('esp32') || haystack.includes('embedded');
+                  })
+                  .map((tm) => {
                   const isInvited = invitedTeammateIds.includes(tm.id);
                   return (
                     <View key={tm.id} style={styles.featureCard}>
@@ -1203,5 +1341,17 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
+  },
+  subTabChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  subTabChipActive: {
+    backgroundColor: theme.colors.maroon,
+    borderColor: theme.colors.maroon,
   },
 });
