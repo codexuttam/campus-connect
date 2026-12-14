@@ -5,6 +5,7 @@ import {
   ScrollView,
   Pressable,
   TextInput,
+  Modal,
   useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,6 +27,8 @@ import {
   ArrowLeft,
   Sparkles,
   UserPlus,
+  X,
+  Ticket,
 } from 'lucide-react-native';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { AppText } from '../../components/ui/AppText';
@@ -223,6 +226,8 @@ export default function CampusModuleScreen() {
   const [showRoleReqForm, setShowRoleReqForm] = useState(false);
   const [roleReqSkills, setRoleReqSkills] = useState('');
   const [roleReqNote, setRoleReqNote] = useState('');
+  const [selectedEventDate, setSelectedEventDate] = useState<'All' | '10 Dec' | '20 Dec' | '27 Dec'>('All');
+  const [activePassEvent, setActivePassEvent] = useState<(typeof EVENTS_LIST)[number] | null>(null);
 
   // Communities create state
   const [commSubTab, setCommSubTab] = useState<'list' | 'create'>('list');
@@ -734,7 +739,60 @@ export default function CampusModuleScreen() {
         {/* ================= 2. EVENTS CALENDAR & SESSION SCHEDULE ================= */}
         {activeModule === 'events' && (
           <View style={styles.cardsStack}>
-            {EVENTS_LIST.map((ev) => {
+            {/* Interactive Events Calendar Date Strip */}
+            <View style={styles.featureCard}>
+              <View style={styles.cardTopRow}>
+                <AppText variant="bodySmallMedium" color="primary">
+                  December 2025 Campus Calendar
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  {selectedEventDate === 'All' ? `${EVENTS_LIST.length} upcoming` : selectedEventDate}
+                </AppText>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8, marginTop: 10 }}
+              >
+                {(
+                  [
+                    { id: 'All', day: 'ALL', num: 'Dec' },
+                    { id: '10 Dec', day: 'WED', num: '10' },
+                    { id: '20 Dec', day: 'SAT', num: '20' },
+                    { id: '27 Dec', day: 'SAT', num: '27' },
+                  ] as const
+                ).map((d) => {
+                  const active = selectedEventDate === d.id;
+                  return (
+                    <Pressable
+                      key={d.id}
+                      onPress={() => setSelectedEventDate(d.id)}
+                      style={[styles.calendarDateTile, active && styles.calendarDateTileActive]}
+                    >
+                      <AppText
+                        variant="caption"
+                        style={{
+                          fontSize: 10,
+                          color: active ? '#E8E8EC' : theme.colors.textMuted,
+                        }}
+                      >
+                        {d.day}
+                      </AppText>
+                      <AppText
+                        variant="bodySmallMedium"
+                        style={{ color: active ? '#FFFFFF' : theme.colors.textPrimary }}
+                      >
+                        {d.num}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            {EVENTS_LIST.filter(
+              (ev) => selectedEventDate === 'All' || ev.date.includes(selectedEventDate)
+            ).map((ev) => {
               const isReg = registeredIds.includes(ev.id);
               return (
                 <View key={ev.id} style={styles.featureCard}>
@@ -769,12 +827,22 @@ export default function CampusModuleScreen() {
                     <AppText variant="caption" color="secondary">
                       Verified NIU Student Pass Included
                     </AppText>
-                    <AppButton
-                      title={isReg ? 'RSVP Confirmed ✓' : 'RSVP for Event'}
-                      variant={isReg ? 'secondary' : 'primary'}
-                      size="sm"
-                      onPress={() => toggleRegister(ev.id, ev.title)}
-                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      {isReg && (
+                        <AppButton
+                          title="View Pass"
+                          variant="outline"
+                          size="sm"
+                          onPress={() => setActivePassEvent(ev)}
+                        />
+                      )}
+                      <AppButton
+                        title={isReg ? 'RSVP Confirmed ✓' : 'RSVP for Event'}
+                        variant={isReg ? 'secondary' : 'primary'}
+                        size="sm"
+                        onPress={() => toggleRegister(ev.id, ev.title)}
+                      />
+                    </View>
                   </View>
                 </View>
               );
@@ -1159,6 +1227,109 @@ export default function CampusModuleScreen() {
           </View>
         )}
       </View>
+
+      {/* Digital NIU Event Pass Modal */}
+      <Modal
+        visible={Boolean(activePassEvent)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActivePassEvent(null)}
+      >
+        <View style={styles.passModalBackdrop}>
+          <View style={styles.passCard}>
+            <View style={styles.passHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ticket size={18} color="#FFFFFF" />
+                <View>
+                  <AppText variant="captionMedium" style={styles.passKicker}>
+                    NOIDA INTERNATIONAL UNIVERSITY
+                  </AppText>
+                  <AppText variant="h3" serif style={{ color: '#FFFFFF' }}>
+                    Digital Event Pass
+                  </AppText>
+                </View>
+              </View>
+              <Pressable
+                onPress={() => setActivePassEvent(null)}
+                style={styles.passCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close Event Pass"
+              >
+                <X size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            {activePassEvent && (
+              <View style={styles.passBody}>
+                <AppBadge label="RSVP CONFIRMED" variant="olive" size="sm" />
+                <AppText variant="h2" serif color="primary" style={{ marginTop: 8 }}>
+                  {activePassEvent.title}
+                </AppText>
+                <AppText variant="caption" color="secondary" style={{ marginTop: 4 }}>
+                  📅 {activePassEvent.date}  ·  📍 {activePassEvent.venue}
+                </AppText>
+
+                <View style={styles.passMetaGrid}>
+                  <View style={styles.passMetaCell}>
+                    <AppText variant="caption" color="muted">
+                      ATTENDEE
+                    </AppText>
+                    <AppText variant="bodySmallMedium" color="primary">
+                      Uttamraj Singh
+                    </AppText>
+                  </View>
+                  <View style={styles.passMetaCell}>
+                    <AppText variant="caption" color="muted">
+                      ERP ID
+                    </AppText>
+                    <AppText variant="bodySmallMedium" color="primary">
+                      NIU-24-14789
+                    </AppText>
+                  </View>
+                  <View style={styles.passMetaCell}>
+                    <AppText variant="caption" color="muted">
+                      PASS CODE
+                    </AppText>
+                    <AppText variant="bodySmallMedium" style={{ color: theme.colors.maroon }}>
+                      NIU-{activePassEvent.id.toUpperCase()}-2025
+                    </AppText>
+                  </View>
+                  <View style={styles.passMetaCell}>
+                    <AppText variant="caption" color="muted">
+                      ADMISSION
+                    </AppText>
+                    <AppText variant="bodySmallMedium" color="primary">
+                      Verified Student
+                    </AppText>
+                  </View>
+                </View>
+
+                <View style={styles.passBarcodeBox}>
+                  <View style={styles.passBarcodeStrip}>
+                    {[2, 4, 1, 3, 1, 2, 4, 1, 2, 3, 1, 4, 2, 1, 3, 1, 2, 4, 1, 2, 3, 1].map(
+                      (w, idx) => (
+                        <View
+                          key={idx}
+                          style={{
+                            width: w * 2,
+                            height: 28,
+                            backgroundColor: theme.colors.textPrimary,
+                            opacity: idx % 2 === 0 ? 0.85 : 0.45,
+                            borderRadius: 1,
+                          }}
+                        />
+                      )
+                    )}
+                  </View>
+                  <AppText variant="caption" color="muted" style={{ letterSpacing: 1.1, fontSize: 10 }}>
+                    PRESENT AT VENUE CHECK-IN DESK
+                  </AppText>
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -1353,5 +1524,90 @@ const styles = StyleSheet.create({
   subTabChipActive: {
     backgroundColor: theme.colors.maroon,
     borderColor: theme.colors.maroon,
+  },
+  calendarDateTile: {
+    minWidth: 56,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    alignItems: 'center',
+    gap: 2,
+  },
+  calendarDateTileActive: {
+    backgroundColor: theme.colors.maroon,
+    borderColor: theme.colors.maroon,
+  },
+  passModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(32, 32, 39, 0.56)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  passCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: 'hidden',
+  },
+  passHeader: {
+    backgroundColor: theme.colors.maroon,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  passKicker: {
+    color: '#E8E8EC',
+    fontSize: 10,
+    letterSpacing: 1.1,
+  },
+  passCloseBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  passBody: {
+    padding: 18,
+  },
+  passMetaGrid: {
+    marginTop: 14,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  passMetaCell: {
+    width: '47%',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 2,
+  },
+  passBarcodeBox: {
+    marginTop: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    alignItems: 'center',
+    gap: 6,
+  },
+  passBarcodeStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
   },
 });
