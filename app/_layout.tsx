@@ -18,6 +18,7 @@ import {
   Lora_700Bold,
 } from '@expo-google-fonts/lora';
 import { queryClient } from '../services/queryClient';
+import { CommandPalette } from '../components/common/CommandPalette';
 import { theme } from '../theme';
 
 // Keep splash screen visible while fonts load
@@ -92,6 +93,7 @@ export default function RootLayout() {
             options={{ presentation: 'modal', headerShown: false }}
           />
         </Stack>
+        <CommandPalette />
       </QueryClientProvider>
     </SafeAreaProvider>
   );
