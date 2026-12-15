@@ -228,6 +228,12 @@ export default function CampusModuleScreen() {
   const [roleReqNote, setRoleReqNote] = useState('');
   const [selectedEventDate, setSelectedEventDate] = useState<'All' | '10 Dec' | '20 Dec' | '27 Dec'>('All');
   const [activePassEvent, setActivePassEvent] = useState<(typeof EVENTS_LIST)[number] | null>(null);
+  const [activeWebinarQaId, setActiveWebinarQaId] = useState<string | null>(null);
+  const [webinarQuestionText, setWebinarQuestionText] = useState('');
+  const [webinarQuestions, setWebinarQuestions] = useState<Record<string, string[]>>({
+    'web-1': ['How do you evaluate hallucination rates in campus RAG agents?'],
+  });
+  const [appliedJobRoles, setAppliedJobRoles] = useState<string[]>([]);
 
   // Communities create state
   const [commSubTab, setCommSubTab] = useState<'list' | 'create'>('list');
@@ -257,6 +263,7 @@ export default function CampusModuleScreen() {
         if (typeof parsed.teamName === 'string') setTeamName(parsed.teamName);
         if (Array.isArray(parsed.joinedCommIds)) setJoinedCommIds(parsed.joinedCommIds);
         if (Array.isArray(parsed.lostFoundItems)) setLostFoundItems(parsed.lostFoundItems);
+        if (Array.isArray(parsed.appliedJobRoles)) setAppliedJobRoles(parsed.appliedJobRoles);
       })
       .catch(() => {})
       .finally(() => setModulesHydrated(true));
@@ -272,9 +279,10 @@ export default function CampusModuleScreen() {
         teamName,
         joinedCommIds,
         lostFoundItems,
+        appliedJobRoles,
       })
     ).catch(() => {});
-  }, [modulesHydrated, registeredIds, invitedTeammateIds, teamName, joinedCommIds, lostFoundItems]);
+  }, [modulesHydrated, registeredIds, invitedTeammateIds, teamName, joinedCommIds, lostFoundItems, appliedJobRoles]);
 
   const selectedHackathon = HACKATHONS.find((h) => h.id === selectedHackId) || HACKATHONS[0];
 
@@ -888,15 +896,64 @@ export default function CampusModuleScreen() {
                   </View>
                   <View style={[styles.cardFooterRow, { marginTop: 12 }]}>
                     <AppText variant="caption" color="secondary">
-                      Includes e-Certificate
+                      Includes e-Certificate · {(webinarQuestions[w.id] || []).length} Q&A
                     </AppText>
-                    <AppButton
-                      title={isReg ? 'Seat Reserved ✓' : 'Register for Webinar'}
-                      variant={isReg ? 'secondary' : 'primary'}
-                      size="sm"
-                      onPress={() => toggleRegister(w.id, w.title)}
-                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <AppButton
+                        title={activeWebinarQaId === w.id ? 'Close Q&A' : 'Ask Speaker'}
+                        variant="outline"
+                        size="sm"
+                        onPress={() => {
+                          setActiveWebinarQaId((prev) => (prev === w.id ? null : w.id));
+                          setWebinarQuestionText('');
+                        }}
+                      />
+                      <AppButton
+                        title={isReg ? 'Seat Reserved ✓' : 'Register for Webinar'}
+                        variant={isReg ? 'secondary' : 'primary'}
+                        size="sm"
+                        onPress={() => toggleRegister(w.id, w.title)}
+                      />
+                    </View>
                   </View>
+
+                  {activeWebinarQaId === w.id && (
+                    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle, gap: 8 }}>
+                      <AppText variant="captionMedium" color="secondary">
+                        PRE-SESSION QUESTIONS FOR {w.speaker.toUpperCase()}
+                      </AppText>
+                      {(webinarQuestions[w.id] || []).map((q, idx) => (
+                        <View key={idx} style={styles.scheduleSlot}>
+                          <AppText variant="caption" color="primary" style={{ flex: 1 }}>
+                            • {q}
+                          </AppText>
+                        </View>
+                      ))}
+                      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 4 }}>
+                        <TextInput
+                          style={[styles.input, { flex: 1, marginBottom: 0 }]}
+                          placeholder="Submit a question for the speaker..."
+                          placeholderTextColor={theme.colors.textMuted}
+                          value={webinarQuestionText}
+                          onChangeText={setWebinarQuestionText}
+                        />
+                        <AppButton
+                          title="Submit"
+                          variant="primary"
+                          size="sm"
+                          onPress={() => {
+                            const trimmed = webinarQuestionText.trim();
+                            if (!trimmed) return;
+                            setWebinarQuestions((prev) => ({
+                              ...prev,
+                              [w.id]: [trimmed, ...(prev[w.id] || [])],
+                            }));
+                            setWebinarQuestionText('');
+                          }}
+                        />
+                      </View>
+                    </View>
+                  )}
                 </View>
               );
             })}
@@ -1042,11 +1099,18 @@ export default function CampusModuleScreen() {
                 stipend: '₹55,000 / month',
                 deadline: 'Apply by 28 Dec 2025',
               },
-            ].map((job) => (
+            ].map((job) => {
+              const hasApplied = appliedJobRoles.includes(job.role);
+              return (
               <View key={job.role} style={styles.featureCard}>
-                <AppText variant="h3" serif color="primary">
-                  {job.role}
-                </AppText>
+                <View style={styles.cardTopRow}>
+                  <AppText variant="h3" serif color="primary" style={{ flex: 1 }}>
+                    {job.role}
+                  </AppText>
+                  {hasApplied && (
+                    <AppBadge label="Under Review" variant="olive" size="sm" />
+                  )}
+                </View>
                 <AppText variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
                   {job.company}
                 </AppText>
@@ -1055,19 +1119,22 @@ export default function CampusModuleScreen() {
                     {job.stipend} · {job.deadline}
                   </AppText>
                   <AppButton
-                    title="Apply with ERP Profile"
-                    variant="primary"
+                    title={hasApplied ? 'Applied ✓' : 'Apply with ERP Profile'}
+                    variant={hasApplied ? 'secondary' : 'primary'}
                     size="sm"
-                    onPress={() =>
+                    onPress={() => {
+                      if (hasApplied) return;
+                      setAppliedJobRoles([...appliedJobRoles, job.role]);
                       showAlert(
                         'Application Submitted',
                         `Your verified NIU ERP profile has been submitted for ${job.role}.`
-                      )
-                    }
+                      );
+                    }}
                   />
                 </View>
               </View>
-            ))}
+              );
+            })}
           </View>
         )}
 
