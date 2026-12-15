@@ -21,6 +21,8 @@ import {
   ExternalLink,
   Plus,
   X,
+  Search,
+  CheckCheck,
 } from 'lucide-react-native';
 import {
   AppText,
@@ -168,6 +170,7 @@ export default function ChatsScreen() {
     isTwoPanel ? INITIAL_THREADS[0].id : null
   );
   const [draftText, setDraftText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [hydrated, setHydrated] = useState(false);
   const [showNewChatPicker, setShowNewChatPicker] = useState(false);
 
@@ -270,10 +273,28 @@ export default function ChatsScreen() {
     [threads, activeThreadId, isTwoPanel]
   );
 
+  const totalUnreadCount = useMemo(
+    () => threads.reduce((sum, t) => sum + t.unreadCount, 0),
+    [threads]
+  );
+
+  const handleMarkAllRead = () => {
+    const next = threads.map((t) => ({ ...t, unreadCount: 0 }));
+    persistThreads(next);
+  };
+
   const filteredThreads = useMemo(() => {
-    if (filterTab === 'all') return threads;
-    return threads.filter((t) => t.category === filterTab);
-  }, [threads, filterTab]);
+    const q = searchQuery.trim().toLowerCase();
+    return threads.filter((t) => {
+      const matchesTab = filterTab === 'all' || t.category === filterTab;
+      if (!matchesTab) return false;
+      if (!q) return true;
+      const inPeer = t.peerName.toLowerCase().includes(q) || t.peerRole.toLowerCase().includes(q);
+      const inListing = t.listingContext?.listingTitle.toLowerCase().includes(q);
+      const inMessages = t.messages.some((m) => m.text.toLowerCase().includes(q));
+      return Boolean(inPeer || inListing || inMessages);
+    });
+  }, [threads, filterTab, searchQuery]);
 
   const handleOpenThread = (threadId: string) => {
     setActiveThreadId(threadId);
@@ -316,21 +337,54 @@ export default function ChatsScreen() {
             Messages
           </AppText>
         </View>
-        <Pressable
-          onPress={() => setShowNewChatPicker(!showNewChatPicker)}
-          style={styles.newChatBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Start new message"
-        >
-          {showNewChatPicker ? (
-            <X size={14} color="#FFFFFF" />
-          ) : (
-            <Plus size={14} color="#FFFFFF" strokeWidth={2.5} />
+        <View style={styles.headerActionsRow}>
+          {totalUnreadCount > 0 && (
+            <Pressable
+              onPress={handleMarkAllRead}
+              style={styles.markReadBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Mark all conversations read"
+            >
+              <CheckCheck size={13} color={theme.colors.maroon} />
+              <AppText variant="captionMedium" style={styles.markReadText}>
+                Mark read
+              </AppText>
+            </Pressable>
           )}
-          <AppText variant="captionMedium" style={styles.newChatBtnText}>
-            {showNewChatPicker ? 'Close' : 'New'}
-          </AppText>
-        </Pressable>
+          <Pressable
+            onPress={() => setShowNewChatPicker(!showNewChatPicker)}
+            style={styles.newChatBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Start new message"
+          >
+            {showNewChatPicker ? (
+              <X size={14} color="#FFFFFF" />
+            ) : (
+              <Plus size={14} color="#FFFFFF" strokeWidth={2.5} />
+            )}
+            <AppText variant="captionMedium" style={styles.newChatBtnText}>
+              {showNewChatPicker ? 'Close' : 'New'}
+            </AppText>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Live Inbox Search */}
+      <View style={styles.inboxSearchBox}>
+        <Search size={15} color={theme.colors.textMuted} />
+        <TextInput
+          style={styles.inboxSearchInput}
+          placeholder="Search peers, books, or messages..."
+          placeholderTextColor={theme.colors.textMuted}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCapitalize="none"
+        />
+        {searchQuery.length > 0 && (
+          <Pressable onPress={() => setSearchQuery('')} hitSlop={6}>
+            <X size={14} color={theme.colors.textSecondary} />
+          </Pressable>
+        )}
       </View>
 
       {showNewChatPicker && (
@@ -917,5 +971,42 @@ const styles = StyleSheet.create({
   },
   sendBtnDisabled: {
     opacity: 0.45,
+  },
+  headerActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  markReadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.maroonLight,
+  },
+  markReadText: {
+    color: theme.colors.maroon,
+    fontSize: 11.5,
+  },
+  inboxSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: theme.spacing.screenPadding,
+    marginBottom: 10,
+    paddingHorizontal: 12,
+    height: 38,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  inboxSearchInput: {
+    flex: 1,
+    fontSize: 13.5,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.fontFamilies.sans.regular,
   },
 });
