@@ -41,6 +41,7 @@ import { AppText } from '../../components/ui/AppText';
 import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppButton } from '../../components/ui/AppButton';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
+import { NiuBuddyModal } from '../../components/common/NiuBuddyModal';
 import {
   HomeHeader,
   StoryList,
@@ -112,6 +113,7 @@ export default function HomeScreen() {
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(true);
   const [quickPostText, setQuickPostText] = useState('');
   const [showPollComposer, setShowPollComposer] = useState(false);
+  const [showNiuBuddy, setShowNiuBuddy] = useState(false);
   const [pollDraftOptions, setPollDraftOptions] = useState<string[]>(['', '']);
   const [registeredEventIds, setRegisteredEventIds] = useState<string[]>([]);
 
@@ -366,6 +368,7 @@ export default function HomeScreen() {
                   { label: 'Event', icon: Calendar, route: '/campus/events' },
                   { label: 'Book', icon: BookOpen, route: '/marketplace' },
                   { label: 'Poll', icon: BarChart2, route: '/(tabs)/create' },
+                  { label: 'NIU Buddy', icon: Sparkles, route: 'buddy' },
                   { label: 'Q&A', icon: HelpCircle, route: '/campus/help' },
                 ].map((action) => {
                   const ActionIcon = action.icon;
@@ -375,6 +378,10 @@ export default function HomeScreen() {
                       onPress={() => {
                         if (action.label === 'Poll') {
                           setShowPollComposer(true);
+                          return;
+                        }
+                        if (action.route === 'buddy') {
+                          setShowNiuBuddy(true);
                           return;
                         }
                         router.push(action.route as any);
@@ -787,6 +794,11 @@ export default function HomeScreen() {
         initialIndex={activeStoryIndex ?? 0}
         onClose={() => setActiveStoryIndex(null)}
         onRecordView={(id) => storyViewMutation.mutate(id)}
+      />
+      {/* NIU Buddy In-App Campus Assistant */}
+      <NiuBuddyModal
+        visible={showNiuBuddy}
+        onClose={() => setShowNiuBuddy(false)}
       />
     </ScreenContainer>
   );
