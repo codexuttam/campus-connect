@@ -202,32 +202,49 @@ export default function PostDetailsScreen() {
         <AppCard variant="default" padding="lg" style={styles.postCard}>
           {/* Author Header */}
           <View style={styles.authorRow}>
-            <AppAvatar
-              name={post.author.fullName}
-              size="md"
-              style={{
-                backgroundColor:
-                  post.author.avatarPreset === 'olive'
-                    ? theme.colors.olive
-                    : theme.colors.maroon,
-              }}
-            />
-            <View style={styles.authorMeta}>
-              <View style={styles.nameRow}>
-                <AppText variant="bodyMedium" color="primary">
-                  {post.author.fullName}
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: '/student/[id]',
+                  params: {
+                    id: post.author.id,
+                    name: post.author.fullName,
+                    role: post.author.courseOrBranch,
+                    college: post.author.collegeName,
+                  },
+                })
+              }
+              style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+              accessibilityRole="button"
+              accessibilityLabel={`View ${post.author.fullName}'s profile`}
+            >
+              <AppAvatar
+                name={post.author.fullName}
+                size="md"
+                style={{
+                  backgroundColor:
+                    post.author.avatarPreset === 'olive'
+                      ? theme.colors.olive
+                      : theme.colors.maroon,
+                }}
+              />
+              <View style={styles.authorMeta}>
+                <View style={styles.nameRow}>
+                  <AppText variant="bodyMedium" color="primary">
+                    {post.author.fullName}
+                  </AppText>
+                  {post.author.isVerified ? (
+                    <ShieldCheck size={14} color={theme.colors.olive} />
+                  ) : null}
+                </View>
+                <AppText variant="caption" color="secondary">
+                  {post.author.courseOrBranch} · {post.author.collegeName}
                 </AppText>
-                {post.author.isVerified ? (
-                  <ShieldCheck size={14} color={theme.colors.olive} />
-                ) : null}
+                <AppText variant="caption" color="muted" style={styles.metaTime}>
+                  {post.createdAt} · {post.visibility.toUpperCase()}
+                </AppText>
               </View>
-              <AppText variant="caption" color="secondary">
-                {post.author.courseOrBranch} · {post.author.collegeName}
-              </AppText>
-              <AppText variant="caption" color="muted" style={styles.metaTime}>
-                {post.createdAt} · {post.visibility.toUpperCase()}
-              </AppText>
-            </View>
+            </Pressable>
 
             {post.category && post.category !== 'all' ? (
               <AppBadge

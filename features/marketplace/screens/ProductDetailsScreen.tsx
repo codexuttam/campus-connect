@@ -401,6 +401,17 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
             </AppText>
             <SellerInfoCard
               seller={listing.seller}
+              onPressProfile={() =>
+                router.push({
+                  pathname: '/student/[id]',
+                  params: {
+                    id: listing.seller.id,
+                    name: listing.seller.fullName,
+                    role: listing.seller.courseOrBranch || 'NIU Student',
+                    college: listing.seller.collegeName,
+                  },
+                })
+              }
               onBlockSeller={!isOwner ? handleBlockSeller : undefined}
             />
           </View>
