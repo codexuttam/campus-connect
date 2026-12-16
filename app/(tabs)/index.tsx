@@ -615,6 +615,17 @@ export default function HomeScreen() {
                       params: { id: item.id },
                     })
                   }
+                  onPressAuthor={() =>
+                    router.push({
+                      pathname: '/student/[id]',
+                      params: {
+                        id: item.author.id,
+                        name: item.author.fullName,
+                        role: item.author.courseOrBranch,
+                        college: item.author.collegeName,
+                      },
+                    })
+                  }
                   onLike={() => likeMutation.mutate(item.id)}
                   onSave={() => saveMutation.mutate(item.id)}
                   onDelete={() => deleteMutation.mutate(item.id)}

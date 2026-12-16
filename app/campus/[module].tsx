@@ -560,15 +560,32 @@ export default function CampusModuleScreen() {
                   return (
                     <View key={tm.id} style={styles.featureCard}>
                       <View style={styles.memberRow}>
-                        <AppAvatar name={tm.name} size="md" style={{ backgroundColor: theme.colors.maroon }} />
-                        <View style={{ flex: 1 }}>
-                          <AppText variant="bodyMedium" color="primary">
-                            {tm.name}
-                          </AppText>
-                          <AppText variant="caption" color="secondary">
-                            {tm.branch}
-                          </AppText>
-                        </View>
+                        <Pressable
+                          onPress={() =>
+                            router.push({
+                              pathname: '/student/[id]',
+                              params: {
+                                id: tm.id,
+                                name: tm.name,
+                                role: tm.branch,
+                                college: 'Noida International University',
+                              },
+                            })
+                          }
+                          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`View ${tm.name}'s profile`}
+                        >
+                          <AppAvatar name={tm.name} size="md" style={{ backgroundColor: theme.colors.maroon }} />
+                          <View style={{ flex: 1 }}>
+                            <AppText variant="bodyMedium" color="primary">
+                              {tm.name}
+                            </AppText>
+                            <AppText variant="caption" color="secondary">
+                              {tm.branch}
+                            </AppText>
+                          </View>
+                        </Pressable>
                         <AppButton
                           title={isInvited ? 'Invite Sent ✓' : 'Invite to Team'}
                           variant={isInvited ? 'secondary' : 'primary'}

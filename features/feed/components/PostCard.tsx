@@ -22,6 +22,7 @@ import { shareContent } from '../../../services/share';
 export interface PostCardProps {
   post: Post;
   onPress: () => void;
+  onPressAuthor?: () => void;
   onLike: () => void;
   onSave: () => void;
   onDelete?: () => void;
@@ -42,6 +43,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 export const PostCard: React.FC<PostCardProps> = ({
   post,
   onPress,
+  onPressAuthor,
   onLike,
   onSave,
   onDelete,
@@ -91,7 +93,7 @@ export const PostCard: React.FC<PostCardProps> = ({
     <AppCard variant="default" padding="md" style={styles.card}>
       {/* Header: Author Info & More Action */}
       <View style={styles.headerRow}>
-        <Pressable style={styles.authorGroup} onPress={onPress}>
+        <Pressable style={styles.authorGroup} onPress={onPressAuthor || onPress}>
           <AppAvatar
             name={post.author.fullName}
             size="md"

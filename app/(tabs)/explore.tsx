@@ -365,7 +365,17 @@ export default function ExploreScreen() {
                   <StudentDiscoveryCard
                     key={student.id}
                     student={student}
-                    onPress={() => setSelectedStudent(student)}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/student/[id]',
+                        params: {
+                          id: student.id,
+                          name: student.user.fullName,
+                          role: student.user.courseOrBranch,
+                          college: student.user.collegeName,
+                        },
+                      })
+                    }
                     onToggleConnect={() => connectMutation.mutate(student.id)}
                     onToggleFollow={() => followMutation.mutate(student.id)}
                   />
@@ -382,7 +392,17 @@ export default function ExploreScreen() {
                   <StudentDiscoveryCard
                     key={student.id}
                     student={student}
-                    onPress={() => setSelectedStudent(student)}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/student/[id]',
+                        params: {
+                          id: student.id,
+                          name: student.user.fullName,
+                          role: student.user.courseOrBranch,
+                          college: student.user.collegeName,
+                        },
+                      })
+                    }
                     onToggleConnect={() => connectMutation.mutate(student.id)}
                     onToggleFollow={() => followMutation.mutate(student.id)}
                     compact
