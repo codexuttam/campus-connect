@@ -6,12 +6,10 @@ import {
   Pressable,
   TextInput,
   Switch,
-  Platform,
   useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { shareContent } from '../services/share';
 import {
   LayoutDashboard,
   Users,
@@ -41,22 +39,14 @@ import { AppBadge } from '../components/ui/AppBadge';
 import { AppButton } from '../components/ui/AppButton';
 import { theme } from '../theme';
 import { showAlert } from '../services/dialog';
-
-type AdminSection =
-  | 'dashboard'
-  | 'users'
-  | 'verification'
-  | 'moderation'
-  | 'communities'
-  | 'hackathons'
-  | 'webinars'
-  | 'events'
-  | 'books'
-  | 'registrations'
-  | 'announcements'
-  | 'reports'
-  | 'roles'
-  | 'settings';
+import { AdminSection, AuditLogEntry } from '../features/admin/types';
+import {
+  INITIAL_USERS,
+  INITIAL_POST_MODERATION,
+  INITIAL_BOOK_MODERATION,
+  INITIAL_AUDIT_LOG,
+} from '../features/admin/data/adminSeedData';
+import { downloadOrShareCsv } from '../features/admin/utils/csvExport';
 
 const ADMIN_NAV: { id: AdminSection; label: string; icon: any }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -73,63 +63,6 @@ const ADMIN_NAV: { id: AdminSection; label: string; icon: any }[] = [
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'roles', label: 'Roles & Permissions', icon: KeyRound },
   { id: 'settings', label: 'Settings', icon: Settings },
-];
-
-const INITIAL_USERS = [
-  { id: '1', name: 'Aarav Mishra', erp: 'NIU-24-14789', branch: 'CSE', year: '3rd', role: 'Student', status: 'Active' },
-  { id: '2', name: 'Priya Sharma', erp: 'NIU-24-14803', branch: 'CSE (AI/ML)', year: '3rd', role: 'Organizer', status: 'Active' },
-  { id: '3', name: 'Rohan Verma', erp: 'NIU-25-15021', branch: 'IT', year: '2nd', role: 'Student', status: 'Active' },
-  { id: '4', name: 'Sneha Patil', erp: 'NIU-24-14876', branch: 'CSE (AI/ML)', year: '3rd', role: 'Student', status: 'Suspended' },
-  { id: '5', name: 'Karan Singh', erp: 'NIU-25-15043', branch: 'ECE', year: '3rd', role: 'Student', status: 'Active' },
-  { id: '6', name: 'Uttamraj Singh', erp: 'NIU-24-14701', branch: 'CSE (AI/ML)', year: '3rd', role: 'Admin', status: 'Active' },
-];
-
-const INITIAL_POST_MODERATION = [
-  {
-    id: 'pm-1',
-    author: 'Ankit Das',
-    time: '2h ago',
-    title: 'Looking for a partner for Smart India Hackathon 🚀',
-    body: 'Need teammates from CSE/IT, DM if interested!',
-    state: 'pending',
-  },
-  {
-    id: 'pm-2',
-    author: 'Neha Gupta',
-    time: '4h ago',
-    title: 'Selling: DBMS (Korth) – Like New',
-    body: 'Price: ₹350 | DM for details.',
-    state: 'pending',
-  },
-  {
-    id: 'pm-3',
-    author: 'Rishi Tomar',
-    time: '6h ago',
-    title: 'Event: Workshop on GenAI (Unofficial)',
-    body: 'Join this external workshop on Sunday...',
-    state: 'pending',
-  },
-];
-
-const INITIAL_BOOK_MODERATION = [
-  {
-    id: 'bm-1',
-    title: 'DBMS (Korth) – 7th Ed.',
-    seller: 'by Rohan Verma • ₹250',
-    state: 'pending',
-  },
-  {
-    id: 'bm-2',
-    title: 'ML by Andrew Ng',
-    seller: 'by Sneha Patil • ₹450',
-    state: 'pending',
-  },
-  {
-    id: 'bm-3',
-    title: 'Operating System Concepts (10th Ed)',
-    seller: 'by Aarav Mishra • ₹320',
-    state: 'pending',
-  },
 ];
 
 export default function AdminPortalScreen() {
@@ -204,22 +137,7 @@ export default function AdminPortalScreen() {
     { name: 'Tech Talk Series #3', reg: '356', cap: '400', status: 'Open' },
     { name: 'IEEE Week – Closing Session', reg: '921', cap: '1,200', status: 'Open' },
   ]);
-  const [auditLog, setAuditLog] = useState<
-    { id: string; action: string; target: string; time: string }[]
-  >([
-    {
-      id: 'log-1',
-      action: 'Approved Student Verification',
-      target: 'Aarav Mishra (NIU-24-14789)',
-      time: '12m ago',
-    },
-    {
-      id: 'log-2',
-      action: 'Published Campus Announcement',
-      target: 'Winter Break Academic Calendar',
-      time: '1h ago',
-    },
-  ]);
+  const [auditLog, setAuditLog] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOG);
   const [adminHydrated, setAdminHydrated] = useState(false);
 
   const appendAudit = (action: string, target: string) => {
@@ -233,33 +151,11 @@ export default function AdminPortalScreen() {
   };
 
   const exportCsvFile = async (filename: string, headers: string[], rows: string[][]) => {
-    const escapeCell = (val: string) => `"${String(val).replace(/"/g, '""')}"`;
-    const csv = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join('\n');
-
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      try {
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        appendAudit('Exported CSV Report', filename);
-        showAlert('CSV Downloaded', `Saved ${filename} (${rows.length} rows).`);
-        return;
-      } catch {
-        // Fallback to share below
-      }
+    const mode = await downloadOrShareCsv(filename, headers, rows);
+    appendAudit(mode === 'downloaded' ? 'Exported CSV Report' : 'Shared CSV Report', filename);
+    if (mode === 'downloaded') {
+      showAlert('CSV Downloaded', `Saved ${filename} (${rows.length} rows).`);
     }
-
-    appendAudit('Shared CSV Report', filename);
-    await shareContent({
-      title: filename,
-      message: csv,
-    });
   };
 
   // Hydrate persisted Admin Portal state on mount
