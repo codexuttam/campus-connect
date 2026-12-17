@@ -118,6 +118,15 @@ export default function ProfileScreen() {
   const gradYear = user?.graduationYear ? `Class of '${user.graduationYear.slice(-2)}` : "Class of '27";
   const isVerified = user?.collegeVerificationStatus === 'verified';
 
+  const profileMilestones = [
+    { label: 'Bio', done: bio.trim().length >= 20 },
+    { label: '3+ Skills', done: skills.length >= 3 },
+    { label: 'Clubs', done: joinedClubsCount > 0 },
+    { label: 'Activity', done: myActiveListings.length > 0 || totalSavedBookmarks > 0 },
+  ];
+  const completedMilestones = profileMilestones.filter((m) => m.done).length;
+  const profileCompletionPct = Math.round((completedMilestones / profileMilestones.length) * 100);
+
   const handleSignOut = async () => {
     await logout();
     router.replace('/(auth)/welcome');
@@ -206,6 +215,47 @@ export default function ProfileScreen() {
             </View>
             <ChevronRight size={15} color={theme.colors.maroon} />
           </Pressable>
+        </AppCard>
+
+        {/* Student Dossier Strength Meter */}
+        <AppCard variant="default" padding="md" style={styles.strengthCard}>
+          <View style={styles.strengthHeader}>
+            <View>
+              <AppText variant="captionMedium" color="secondary" style={{ letterSpacing: 0.7 }}>
+                DOSSIER STRENGTH
+              </AppText>
+              <AppText variant="bodySmallMedium" color="primary" style={{ marginTop: 2 }}>
+                {profileCompletionPct === 100
+                  ? 'Campus All-Star Profile ✓'
+                  : `${profileCompletionPct}% Complete · ${4 - completedMilestones} step left`}
+              </AppText>
+            </View>
+            <AppBadge
+              label={`${profileCompletionPct}%`}
+              variant={profileCompletionPct === 100 ? 'olive' : 'maroon'}
+              size="sm"
+            />
+          </View>
+          <View style={styles.strengthTrack}>
+            <View style={[styles.strengthFill, { width: `${profileCompletionPct}%` }]} />
+          </View>
+          <View style={styles.milestoneRow}>
+            {profileMilestones.map((m) => (
+              <View key={m.label} style={styles.milestonePill}>
+                <CheckCircle2
+                  size={12}
+                  color={m.done ? theme.colors.olive : theme.colors.textMuted}
+                />
+                <AppText
+                  variant="caption"
+                  color={m.done ? 'primary' : 'muted'}
+                  style={{ fontSize: 11 }}
+                >
+                  {m.label}
+                </AppText>
+              </View>
+            ))}
+          </View>
         </AppCard>
 
         {/* NIU Book Exchange Activity Hub */}
@@ -1077,5 +1127,41 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     paddingHorizontal: 10,
     paddingVertical: 5,
+  },
+  strengthCard: {
+    marginBottom: theme.spacing.md,
+    gap: 10,
+  },
+  strengthHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  strengthTrack: {
+    height: 7,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
+    overflow: 'hidden',
+  },
+  strengthFill: {
+    height: '100%',
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.maroon,
+  },
+  milestoneRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  milestonePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
 });
