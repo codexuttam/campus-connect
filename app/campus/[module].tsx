@@ -91,6 +91,11 @@ export default function CampusModuleScreen() {
     'web-1': ['How do you evaluate hallucination rates in campus RAG agents?'],
   });
   const [appliedJobRoles, setAppliedJobRoles] = useState<string[]>([]);
+  const [resourceFilter, setResourceFilter] = useState<'All' | 'PYQs' | 'Slides' | 'AI/ML' | 'Saved'>('All');
+  const [savedResourceTitles, setSavedResourceTitles] = useState<string[]>([
+    'CSE (AI/ML) 5th Sem – Complete PYQ & Solved Papers Archive',
+  ]);
+  const [claimedLostFoundIds, setClaimedLostFoundIds] = useState<string[]>([]);
 
   // Communities create state
   const [commSubTab, setCommSubTab] = useState<'list' | 'create'>('list');
@@ -121,6 +126,8 @@ export default function CampusModuleScreen() {
         if (Array.isArray(parsed.joinedCommIds)) setJoinedCommIds(parsed.joinedCommIds);
         if (Array.isArray(parsed.lostFoundItems)) setLostFoundItems(parsed.lostFoundItems);
         if (Array.isArray(parsed.appliedJobRoles)) setAppliedJobRoles(parsed.appliedJobRoles);
+        if (Array.isArray(parsed.savedResourceTitles)) setSavedResourceTitles(parsed.savedResourceTitles);
+        if (Array.isArray(parsed.claimedLostFoundIds)) setClaimedLostFoundIds(parsed.claimedLostFoundIds);
       })
       .catch(() => {})
       .finally(() => setModulesHydrated(true));
@@ -137,9 +144,21 @@ export default function CampusModuleScreen() {
         joinedCommIds,
         lostFoundItems,
         appliedJobRoles,
+        savedResourceTitles,
+        claimedLostFoundIds,
       })
     ).catch(() => {});
-  }, [modulesHydrated, registeredIds, invitedTeammateIds, teamName, joinedCommIds, lostFoundItems, appliedJobRoles]);
+  }, [
+    modulesHydrated,
+    registeredIds,
+    invitedTeammateIds,
+    teamName,
+    joinedCommIds,
+    lostFoundItems,
+    appliedJobRoles,
+    savedResourceTitles,
+    claimedLostFoundIds,
+  ]);
 
   const selectedHackathon = HACKATHONS.find((h) => h.id === selectedHackId) || HACKATHONS[0];
 
@@ -1015,28 +1034,106 @@ export default function CampusModuleScreen() {
         {/* ================= 6. ACADEMIC RESOURCES ================= */}
         {activeModule === 'resources' && (
           <View style={styles.cardsStack}>
-            {[
-              { title: 'CSE (AI/ML) 5th Sem – Complete PYQ & Solved Papers Archive', meta: 'PDF Bundle · 428 Downloads · Verified by Faculty' },
-              { title: 'DBMS (Korth) & Operating Systems Lecture Slides + Lab Manuals', meta: 'NIU SET Repository · Updated Nov 2025' },
-              { title: 'Deep Learning & Transformer Architectures – Lab Notebooks', meta: 'Jupyter / Colab Repository · AI/ML Study Group' },
-            ].map((res) => (
-              <View key={res.title} style={styles.featureCard}>
-                <AppText variant="h3" serif color="primary">
-                  {res.title}
+            <View style={styles.featureCard}>
+              <View style={styles.cardTopRow}>
+                <AppText variant="bodySmallMedium" color="primary">
+                  NIU Academic Repository
                 </AppText>
-                <AppText variant="caption" color="secondary" style={{ marginTop: 4, marginBottom: 12 }}>
-                  {res.meta}
+                <AppText variant="caption" color="secondary">
+                  {savedResourceTitles.length} saved
                 </AppText>
-                <AppButton
-                  title="Open Resource in Reader"
-                  variant="outline"
-                  size="sm"
-                  onPress={() =>
-                    showAlert('Resource Opened', `Loaded "${res.title}" in your NIU Academic Reader.`)
-                  }
-                />
               </View>
-            ))}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8, marginTop: 10 }}
+              >
+                {(['All', 'PYQs', 'Slides', 'AI/ML', 'Saved'] as const).map((cat) => {
+                  const active = resourceFilter === cat;
+                  return (
+                    <Pressable
+                      key={cat}
+                      onPress={() => setResourceFilter(cat)}
+                      style={[styles.subTabChip, active && styles.subTabChipActive]}
+                    >
+                      <AppText
+                        variant="captionMedium"
+                        style={{ color: active ? '#FFFFFF' : theme.colors.textSecondary }}
+                      >
+                        {cat}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            {[
+              {
+                title: 'CSE (AI/ML) 5th Sem – Complete PYQ & Solved Papers Archive',
+                meta: 'PDF Bundle · 428 Downloads · Verified by Faculty',
+                tag: 'PYQs' as const,
+              },
+              {
+                title: 'DBMS (Korth) & Operating Systems Lecture Slides + Lab Manuals',
+                meta: 'NIU SET Repository · Updated Nov 2025',
+                tag: 'Slides' as const,
+              },
+              {
+                title: 'Deep Learning & Transformer Architectures – Lab Notebooks',
+                meta: 'Jupyter / Colab Repository · AI/ML Study Group',
+                tag: 'AI/ML' as const,
+              },
+              {
+                title: 'Data Structures & Algorithms – Semester End PYQ Pack',
+                meta: 'PDF + Solutions · 312 Downloads · NIU Coding Club',
+                tag: 'PYQs' as const,
+              },
+            ]
+              .filter((res) => {
+                if (resourceFilter === 'All') return true;
+                if (resourceFilter === 'Saved') return savedResourceTitles.includes(res.title);
+                return res.tag === resourceFilter;
+              })
+              .map((res) => {
+                const isSaved = savedResourceTitles.includes(res.title);
+                return (
+                  <View key={res.title} style={styles.featureCard}>
+                    <View style={styles.cardTopRow}>
+                      <AppBadge label={res.tag} variant="maroon" size="sm" />
+                      {isSaved && <AppBadge label="Bookmarked" variant="olive" size="sm" />}
+                    </View>
+                    <AppText variant="h3" serif color="primary" style={{ marginTop: 6 }}>
+                      {res.title}
+                    </AppText>
+                    <AppText variant="caption" color="secondary" style={{ marginTop: 4, marginBottom: 12 }}>
+                      {res.meta}
+                    </AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <AppButton
+                        title="Open in Reader"
+                        variant="primary"
+                        size="sm"
+                        onPress={() =>
+                          showAlert('Resource Opened', `Loaded "${res.title}" in your NIU Academic Reader.`)
+                        }
+                      />
+                      <AppButton
+                        title={isSaved ? 'Saved ✓' : 'Bookmark'}
+                        variant={isSaved ? 'secondary' : 'outline'}
+                        size="sm"
+                        onPress={() =>
+                          setSavedResourceTitles((prev) =>
+                            prev.includes(res.title)
+                              ? prev.filter((t) => t !== res.title)
+                              : [...prev, res.title]
+                          )
+                        }
+                      />
+                    </View>
+                  </View>
+                );
+              })}
           </View>
         )}
 
@@ -1113,10 +1210,15 @@ export default function CampusModuleScreen() {
               </View>
             )}
 
-            {lostFoundItems.map((lf) => (
+            {lostFoundItems.map((lf) => {
+              const isClaimed = claimedLostFoundIds.includes(lf.id);
+              return (
               <View key={lf.id} style={styles.featureCard}>
                 <View style={styles.cardTopRow}>
-                  <AppBadge label={lf.status} variant={lf.status === 'Found' ? 'olive' : 'maroon'} size="sm" />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <AppBadge label={lf.status} variant={lf.status === 'Found' ? 'olive' : 'maroon'} size="sm" />
+                    {isClaimed && <AppBadge label="Claimed / Returned" variant="olive" size="sm" />}
+                  </View>
                   <AppText variant="caption" color="secondary">
                     {lf.loc}
                   </AppText>
@@ -1124,14 +1226,27 @@ export default function CampusModuleScreen() {
                 <AppText variant="h3" serif color="primary" style={{ marginVertical: 8 }}>
                   {lf.item}
                 </AppText>
-                <AppButton
-                  title="Contact Finder / Claim"
-                  variant="outline"
-                  size="sm"
-                  onPress={() => router.push('/(tabs)/chats')}
-                />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <AppButton
+                    title="Contact Finder / Claim"
+                    variant="outline"
+                    size="sm"
+                    onPress={() => router.push('/(tabs)/chats')}
+                  />
+                  <AppButton
+                    title={isClaimed ? 'Resolved ✓' : 'Mark Claimed'}
+                    variant={isClaimed ? 'secondary' : 'primary'}
+                    size="sm"
+                    onPress={() =>
+                      setClaimedLostFoundIds((prev) =>
+                        prev.includes(lf.id) ? prev.filter((id) => id !== lf.id) : [...prev, lf.id]
+                      )
+                    }
+                  />
+                </View>
               </View>
-            ))}
+              );
+            })}
           </View>
         )}
 
