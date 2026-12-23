@@ -1327,24 +1327,54 @@ export default function AdminPortalScreen() {
 
               {/* Live Admin Moderation Audit Log */}
               <View style={[styles.panelCard, { marginTop: 14 }]}>
-                <AppText variant="bodySmallMedium" color="primary" style={{ marginBottom: 10 }}>
-                  Live Moderation & Audit Log ({auditLog.length})
-                </AppText>
-                {auditLog.map((entry) => (
-                  <View key={entry.id} style={styles.tableRow}>
-                    <View style={{ flex: 1 }}>
+                <View style={[styles.cardTopRow, { marginBottom: 10 }]}>
+                  <AppText variant="bodySmallMedium" color="primary">
+                    Live Moderation & Audit Log ({auditLog.length})
+                  </AppText>
+                  {auditLog.length > 0 && (
+                    <Pressable
+                      onPress={() =>
+                        showAlert(
+                          'Clear Audit Log',
+                          'Remove all local moderation log entries from this session?',
+                          [
+                            { text: 'Cancel', style: 'cancel' },
+                            {
+                              text: 'Clear Log',
+                              style: 'destructive',
+                              onPress: () => setAuditLog([]),
+                            },
+                          ]
+                        )
+                      }
+                    >
                       <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
-                        {entry.action}
+                        Clear Log
                       </AppText>
-                      <AppText variant="caption" color="secondary">
-                        {entry.target}
+                    </Pressable>
+                  )}
+                </View>
+                {auditLog.length === 0 ? (
+                  <AppText variant="caption" color="muted">
+                    No moderation actions recorded yet.
+                  </AppText>
+                ) : (
+                  auditLog.map((entry) => (
+                    <View key={entry.id} style={styles.tableRow}>
+                      <View style={{ flex: 1 }}>
+                        <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                          {entry.action}
+                        </AppText>
+                        <AppText variant="caption" color="secondary">
+                          {entry.target}
+                        </AppText>
+                      </View>
+                      <AppText variant="caption" color="muted">
+                        {entry.time}
                       </AppText>
                     </View>
-                    <AppText variant="caption" color="muted">
-                      {entry.time}
-                    </AppText>
-                  </View>
-                ))}
+                  ))
+                )}
               </View>
             </View>
           )}
