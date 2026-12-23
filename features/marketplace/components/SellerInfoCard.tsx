@@ -72,7 +72,7 @@ export const SellerInfoCard: React.FC<SellerInfoCardProps> = ({
       <View style={styles.safetyNotice}>
         <ShieldCheck size={16} color={theme.colors.olive} strokeWidth={1.8} />
         <AppText variant="caption" color="secondary" style={styles.safetyText}>
-          Campus safety reminder: Meet in daylight at verified campus spots (Student Union, main library, or academic cafes).
+          NIU campus safety reminder: Meet in daylight at verified spots (NIU Central Library, SET Block B Atrium, or Main Cafeteria).
         </AppText>
       </View>
 
