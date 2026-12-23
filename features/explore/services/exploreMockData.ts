@@ -6,7 +6,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
   {
     id: 'stu_1',
     user: MOCK_USERS.amara,
-    bio: 'Economics & Management finalist at LMH. Focus on market design, public policy analytics, and macroprudential regulation.',
+    bio: 'School of Business Management finalist at NIU. Focus on market design, public policy analytics, and startup finance.',
     skills: ['Econometrics', 'Stata', 'Game Theory'],
     interests: ['Venture Capital', 'Energy Markets', 'Rowing'],
     mutualConnections: 14,
@@ -18,7 +18,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
   {
     id: 'stu_2',
     user: MOCK_USERS.leo,
-    bio: 'Fourth year engineer at St. John’s. Building distributed robotics controllers and high-throughput embedded telemetry.',
+    bio: 'Final-year B.Tech Robotics & ECE scholar at NIU SET. Building distributed drone controllers and high-throughput embedded telemetry.',
     skills: ['Rust', 'PyTorch', 'FPGA'],
     interests: ['Autonomous Flight', 'Robotics', 'Hardware'],
     mutualConnections: 22,
@@ -42,7 +42,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
   {
     id: 'stu_4',
     user: MOCK_USERS.tariq,
-    bio: 'Medical sciences candidate at Christ Church. Computational neuroscience and cardiovascular pharmacology researcher.',
+    bio: 'School of Sciences & Allied Health candidate at NIU. Computational neuroscience and biomedical data researcher.',
     skills: ['Bioinformatics', 'R', 'Clinical Trials'],
     interests: ['Neuroscience', 'Public Health', 'Tennis'],
     mutualConnections: 17,
@@ -56,7 +56,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     user: {
       id: 'usr_maya',
       fullName: 'Maya Lin',
-      collegeName: 'Wadham College',
+      collegeName: 'NIU School of Engineering & Technology',
       courseOrBranch: 'Mathematics & Computer Science',
       graduationYear: '2027',
       avatarPreset: 'espresso',
@@ -76,7 +76,7 @@ export const MOCK_STUDENTS: StudentProfile[] = [
     user: {
       id: 'usr_siddharth',
       fullName: 'Siddharth Rao',
-      collegeName: 'New College',
+      collegeName: 'NIU School of Fine Arts & Design',
       courseOrBranch: 'Fine Art & Digital Media',
       graduationYear: '2026',
       avatarPreset: 'crimson',
