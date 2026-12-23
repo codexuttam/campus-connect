@@ -23,16 +23,18 @@ A luxury-academic college social networking, collaboration, and book exchange pl
 - Interactive tabs for **Features**, **Communities Preview**, **Events Preview**, **About NIU Connect**, **Log In**, **Sign Up**, and **Forgot Password**
 
 ### 2. Student Experience (`/(tabs)` & `/campus/*`)
-- **Home Dashboard (`/(tabs)/index`)**: Responsive 3-column desktop layout (12-item Left Sidebar, maroon diamond welcome banner, inline post composer, 6 feed tabs, Right Sidebar widgets) and 5-tab mobile navigation.
-- **Explore & Discovery (`/(tabs)/explore`)**: 2×2 campus bento grid, trending projects, verified scholars, official societies (`CommunityDetailsModal`), and NIU Book Exchange.
-- **Create (`/(tabs)/create`)**: 3-way switcher for **Post**, **Launch Project**, and **Book / Sell**.
-- **Direct Messages (`/(tabs)/chats`)**: Responsive two-panel desktop messaging interface with Book Exchange listing preview banners, quick campus replies, and a `+ New` verified peer picker.
-- **NIU Book Exchange (`/marketplace`)**: 2-column responsive grid, ₹ pricing, multi-step listing form with camera/gallery picker & safe campus meetup spots, saved listings, drafts, seller blocking, and spam prevention.
-- **Campus Modules Hub (`/campus/[module]`)**: Hackathons (Listings, Details, Team Management, Find Teammates), Events & Session Schedules, Webinars & Speaker Cards, Communities & Create Community, Career Opportunities, Academic Resources, Lost & Found reporter, My College, and Help Center.
-- **Profile, Activity & Bookmarks (`/(tabs)/profile`, `/notifications`, `/saved-bookmarks`)**: Live counters, bio/safety settings modal, blocked sellers manager, and persisted activity center.
+- **Home Dashboard (`/(tabs)/index`)**: Responsive 3-column desktop layout (12-item Left Sidebar, maroon diamond welcome banner, inline post & **2–4 option Campus Poll** composer, **NIU Buddy** campus assistant, 6 feed tabs, Right Sidebar widgets) and 5-tab mobile navigation.
+- **Global Command Palette (`Cmd/Ctrl + K`)**: Instant keyboard navigation across all Student, Action, and Portal views on web.
+- **Explore & Discovery (`/(tabs)/explore`)**: 2×2 campus bento grid, trending projects, verified NIU scholars, official societies (`CommunityDetailsModal`), and NIU Book Exchange.
+- **Peer Student Dossiers (`/student/[id]`)**: Shareable verified student profiles linked from Feed, Post Details, Explore, Hackathons, and Book Exchange seller cards.
+- **Create (`/(tabs)/create`)**: 3-way switcher for **Post**, **Launch Project** (with one-tap NIU starter templates), and **Book / Sell**.
+- **Direct Messages (`/(tabs)/chats`)**: Responsive two-panel desktop messaging interface with live inbox search, filter tab counts, mark-all-read, Book Exchange listing preview banners, prefilled quick-inquiry drafts, and a `+ New` verified peer picker.
+- **NIU Book Exchange (`/marketplace`)**: 2-column responsive grid, `₹` pricing, `Under ₹500` quick filter, multi-step listing form with camera/gallery picker & verified NIU campus pickup zones, Seller Insights strip, saved availability summary, seller blocking, and spam prevention.
+- **Campus Modules Hub (`/campus/[module]`)**: Hackathons (Listings, Details, live Team Management roster, role-filtered Teammate Finder & role request composer), Events Calendar date strip & **Digital NIU Event Pass** modal, Webinars with **Ask Speaker (Q&A)** drawer, searchable Communities, ERP Career Application tracking, filterable/bookmarkable Academic Resources (PYQs), Lost & Found claim tracking, and NIU Campus Desks directory.
+- **Profile, Activity & Bookmarks (`/(tabs)/profile`, `/notifications`, `/saved-bookmarks`)**: **Verified NIU Digital Student ID Card** modal, Dossier Strength progress meter, editable Skills & Interests chips, unread-filterable Activity Center, and Saved Bookmarks with poll voting.
 
 ### 3. Admin Portal (`/admin`)
-- 14 interactive administrative sections: **Dashboard** (KPIs, activity chart, engagement donut), **User Management** (ERP search, live role switcher & status toggle), **Student ERP Verification**, **Post Moderation** & **Book Exchange Moderation** (`Pending / Approved / Rejected` queues), **Communities**, **Hackathons**, **Webinars**, **Events & Sessions**, **Registrations** (`Open / Closed` toggle & CSV export), **Announcements** (live broadcast publisher), **Reports**, **Roles & Permissions**, and **Settings** — all persisted locally via `AsyncStorage`.
+- 14 interactive administrative sections modularized under `features/admin/`: **Dashboard**, **User Management**, **Student ERP Verification** (including bulk Verify All Pending), **Post Moderation** & **Book Exchange Moderation**, **Communities**, **Hackathons**, **Webinars**, **Events & Sessions**, **Registrations**, **Announcements**, **Reports** (real `.csv` downloads + **Live Moderation & Audit Log**), **Roles & Permissions**, and **Settings** — all persisted locally via `AsyncStorage`.
 
 ---
 
@@ -49,10 +51,17 @@ A luxury-academic college social networking, collaboration, and book exchange pl
 npm install
 
 # Run TypeScript checks
-npx tsc --noEmit
+npm run typecheck
+
+# Run automated unit tests
+npm test
 
 # Start Expo dev server (Web, iOS, Android)
 npx expo start
 ```
+
+### CI & Release Builds
+- **GitHub Actions CI (`.github/workflows/ci.yml`)**: Automatically runs `npm run typecheck` and `npm test` on every push and pull request to `main`.
+- **EAS Build (`eas.json`)**: Preconfigured `development`, `preview` (Android APK), and `production` profiles via `npx eas-cli@latest build --profile preview`.
 
 Open `http://localhost:8081` in your browser for the responsive desktop/mobile web preview, or scan the QR code in Expo Go.
