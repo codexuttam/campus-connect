@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bookmark, FolderGit2, FileText } from 'lucide-react-native';
+import { Bookmark, FolderGit2, FileText, ShoppingBag } from 'lucide-react-native';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { AppHeader } from '../components/ui/AppHeader';
 import { AppText } from '../components/ui/AppText';
@@ -16,6 +16,7 @@ import {
   useSavePost,
   useDeletePost,
   useReportPost,
+  useVotePoll,
 } from '../features/feed/hooks/useFeed';
 import {
   useTrendingProjects,
@@ -38,6 +39,7 @@ export default function SavedBookmarksScreen() {
   const savePostMutation = useSavePost();
   const deleteMutation = useDeletePost();
   const reportMutation = useReportPost();
+  const votePollMutation = useVotePoll();
   const bookmarkProjectMutation = useToggleBookmarkProject();
 
   const savedPosts = (feedData?.posts || []).filter((p) => p.isSaved);
@@ -86,6 +88,16 @@ export default function SavedBookmarksScreen() {
             Projects ({bookmarkedProjects.length})
           </AppText>
         </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/marketplace/saved')}
+          style={styles.tabPill}
+        >
+          <ShoppingBag size={13} color={theme.colors.maroon} />
+          <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+            Saved Books →
+          </AppText>
+        </Pressable>
       </View>
 
       <View style={styles.content}>
@@ -114,10 +126,22 @@ export default function SavedBookmarksScreen() {
                 onPress={() =>
                   router.push({ pathname: '/post/[id]', params: { id: post.id } })
                 }
+                onPressAuthor={() =>
+                  router.push({
+                    pathname: '/student/[id]',
+                    params: {
+                      id: post.author.id,
+                      name: post.author.fullName,
+                      role: post.author.courseOrBranch,
+                      college: post.author.collegeName,
+                    },
+                  })
+                }
                 onLike={() => likeMutation.mutate(post.id)}
                 onSave={() => savePostMutation.mutate(post.id)}
                 onDelete={() => deleteMutation.mutate(post.id)}
                 onReport={(reason) => reportMutation.mutate({ postId: post.id, reason })}
+                onVotePoll={(optionId) => votePollMutation.mutate({ postId: post.id, optionId })}
               />
             ))
           )
