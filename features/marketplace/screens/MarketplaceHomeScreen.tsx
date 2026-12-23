@@ -244,6 +244,29 @@ export const MarketplaceHomeScreen: React.FC = () => {
             );
           })}
 
+          <Pressable
+            onPress={() =>
+              setFilters({
+                ...filters,
+                maxPrice: filters.maxPrice === 500 ? undefined : 500,
+              })
+            }
+            style={[
+              styles.quickSortChip,
+              filters.maxPrice === 500 && styles.quickSortChipActive,
+            ]}
+          >
+            <AppText
+              variant="caption"
+              style={[
+                styles.quickSortText,
+                filters.maxPrice === 500 && styles.quickSortTextActive,
+              ]}
+            >
+              Under ₹500
+            </AppText>
+          </Pressable>
+
           {filters.condition && (
             <Pressable
               onPress={() => setFilters({ ...filters, condition: undefined })}
