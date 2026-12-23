@@ -241,6 +241,33 @@ export default function PeerStudentProfileScreen() {
           </View>
         </AppCard>
 
+        {/* Active NIU Communities */}
+        <AppCard variant="default" padding="md" style={styles.card}>
+          <View style={styles.sectionHeaderRow}>
+            <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
+              NIU COMMUNITIES ({communitiesCount})
+            </AppText>
+            <Pressable onPress={() => router.push('/campus/communities')}>
+              <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                Explore Clubs →
+              </AppText>
+            </Pressable>
+          </View>
+          <View style={styles.chipsWrap}>
+            {['NIU Coding Club', 'AI/ML Study Group', 'SET Research Circle'].map((club) => (
+              <Pressable
+                key={club}
+                onPress={() => router.push('/campus/communities')}
+                style={styles.interestChip}
+              >
+                <AppText variant="captionMedium" color="primary">
+                  {club}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+        </AppCard>
+
         {/* Active NIU Book Exchange Listings by this Peer */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
