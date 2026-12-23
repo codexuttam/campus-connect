@@ -102,7 +102,7 @@ function renderTypeBadge(type: NotificationType) {
 export default function NotificationsScreen() {
   const router = useRouter();
   const [notifications, setNotifications] = useState<CampusNotification[]>(INITIAL_NOTIFICATIONS);
-  const [filter, setFilter] = useState<'all' | NotificationCategory>('all');
+  const [filter, setFilter] = useState<'all' | 'unread' | NotificationCategory>('all');
 
   useEffect(() => {
     AsyncStorage.getItem(NOTIFICATIONS_STORAGE_KEY)
@@ -129,6 +129,7 @@ export default function NotificationsScreen() {
 
   const filtered = useMemo(() => {
     if (filter === 'all') return notifications;
+    if (filter === 'unread') return notifications.filter((n) => !n.isRead);
     return notifications.filter((n) => n.category === filter);
   }, [notifications, filter]);
 
@@ -177,6 +178,7 @@ export default function NotificationsScreen() {
         {(
           [
             { id: 'all', label: `All (${notifications.length})` },
+            { id: 'unread', label: `Unread (${unreadCount})` },
             { id: 'marketplace', label: 'Book Exchange' },
             { id: 'social', label: 'Social' },
           ] as const
