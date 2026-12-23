@@ -585,12 +585,29 @@ export default function AdminPortalScreen() {
           {/* ================= 3. STUDENT VERIFICATION ================= */}
           {section === 'verification' && (
             <View>
-              <AppText variant="h1" serif color="primary">
-                Student ERP & ID Verification
-              </AppText>
-              <AppText variant="caption" color="secondary" style={{ marginBottom: 14 }}>
-                Review pending institutional ID uploads and ERP records
-              </AppText>
+              <View style={styles.cardTopRow}>
+                <View style={{ flex: 1 }}>
+                  <AppText variant="h1" serif color="primary">
+                    Student ERP & ID Verification
+                  </AppText>
+                  <AppText variant="caption" color="secondary" style={{ marginBottom: 14 }}>
+                    Review pending institutional ID uploads and ERP records
+                  </AppText>
+                </View>
+                {verifications.some((v) => v.state === 'pending') && (
+                  <AppButton
+                    title="Verify All Pending"
+                    variant="outline"
+                    size="sm"
+                    onPress={() => {
+                      const pendingCount = verifications.filter((v) => v.state === 'pending').length;
+                      setVerifications(verifications.map((item) => ({ ...item, state: 'verified' })));
+                      appendAudit('Bulk Verified ERP Records', `${pendingCount} pending NIU students`);
+                      showAlert('Bulk Verification Complete', `Verified ${pendingCount} pending NIU student records.`);
+                    }}
+                  />
+                )}
+              </View>
               <View style={styles.panelCard}>
                 {verifications.map((v) => (
                   <View key={v.erp} style={styles.tableRow}>
@@ -616,6 +633,7 @@ export default function AdminPortalScreen() {
                               item.erp === v.erp ? { ...item, state: 'verified' } : item
                             )
                           );
+                          appendAudit('Approved Student Verification', `${v.name} (${v.erp})`);
                           showAlert('Student Verified', `${v.name} (${v.erp}) has been granted a Verified NIU badge.`);
                         }}
                       />
