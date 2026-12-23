@@ -73,6 +73,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             <AppText variant="caption" color="muted" style={styles.desktopSearchText}>
               Search for students, events, communities, books...
             </AppText>
+            <View style={styles.kbdBadge}>
+              <AppText variant="caption" color="secondary" style={styles.kbdText}>
+                ⌘K
+              </AppText>
+            </View>
           </Pressable>
         )}
 
@@ -272,5 +277,17 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 3.5,
     backgroundColor: theme.colors.maroon,
+  },
+  kbdBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  kbdText: {
+    fontSize: 10.5,
+    fontWeight: '600',
   },
 });
