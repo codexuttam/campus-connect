@@ -1266,33 +1266,58 @@ export default function CampusModuleScreen() {
 
         {/* ================= 8. MY COLLEGE & 9. HELP CENTER ================= */}
         {(activeModule === 'college' || activeModule === 'help') && (
-          <View style={styles.featureCard}>
-            <AppText variant="captionMedium" style={{ color: theme.colors.maroon, marginBottom: 4 }}>
-              {activeModule === 'college' ? 'NOIDA INTERNATIONAL UNIVERSITY' : 'NIU CONNECT HELP CENTER'}
-            </AppText>
-            <AppText variant="h2" serif color="primary" style={{ marginBottom: 8 }}>
-              {activeModule === 'college'
-                ? 'School of Engineering & Technology (SET)'
-                : 'Student Support & Verification Desk'}
-            </AppText>
-            <AppText variant="bodySmall" color="secondary" style={{ lineHeight: 20, marginBottom: 16 }}>
-              {activeModule === 'college'
-                ? 'Yamuna Expressway, Sector 17A, Greater Noida, Uttar Pradesh 203201. Official campus portal for 4,862+ verified students, 128 societies, and faculty mentors.'
-                : 'Need assistance with ERP ID verification, hackathon registration, or reporting a marketplace listing? Our student moderation council responds within 2 hours.'}
-            </AppText>
-            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-              <AppButton
-                title="Open Book Exchange"
-                variant="primary"
-                size="sm"
-                onPress={() => router.push('/marketplace')}
-              />
-              <AppButton
-                title="Message Campus Support"
-                variant="outline"
-                size="sm"
-                onPress={() => router.push('/(tabs)/chats')}
-              />
+          <View style={styles.cardsStack}>
+            <View style={styles.featureCard}>
+              <AppText variant="captionMedium" style={{ color: theme.colors.maroon, marginBottom: 4 }}>
+                {activeModule === 'college' ? 'NOIDA INTERNATIONAL UNIVERSITY' : 'NIU CONNECT HELP CENTER'}
+              </AppText>
+              <AppText variant="h2" serif color="primary" style={{ marginBottom: 8 }}>
+                {activeModule === 'college'
+                  ? 'School of Engineering & Technology (SET)'
+                  : 'Student Support & Verification Desk'}
+              </AppText>
+              <AppText variant="bodySmall" color="secondary" style={{ lineHeight: 20, marginBottom: 16 }}>
+                {activeModule === 'college'
+                  ? 'Yamuna Expressway, Sector 17A, Greater Noida, Uttar Pradesh 203201. Official campus portal for 4,862+ verified students, 128 societies, and faculty mentors.'
+                  : 'Need assistance with ERP ID verification, hackathon registration, or reporting a marketplace listing? Our student moderation council responds within 2 hours.'}
+              </AppText>
+              <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+                <AppButton
+                  title="Open Book Exchange"
+                  variant="primary"
+                  size="sm"
+                  onPress={() => router.push('/marketplace')}
+                />
+                <AppButton
+                  title="Message Campus Support"
+                  variant="outline"
+                  size="sm"
+                  onPress={() => router.push('/(tabs)/chats')}
+                />
+              </View>
+            </View>
+
+            <View style={styles.featureCard}>
+              <AppText variant="captionMedium" color="secondary" style={{ marginBottom: 8 }}>
+                NIU CAMPUS DESKS & ESSENTIAL CONTACTS
+              </AppText>
+              {[
+                { desk: 'NIU Central Library Desk', info: '8:00 AM – 11:00 PM · library@niu.edu.in' },
+                { desk: 'Training & Placement Cell', info: 'SET Block B, Floor 2 · placements@niu.edu.in' },
+                { desk: 'IT & ERP Verification Support', info: 'Admin Block Room 104 · erp.help@niu.edu.in' },
+                { desk: 'Campus Safety & Student Council', info: '24/7 Duty Desk · safety@niu.edu.in' },
+              ].map((item) => (
+                <View key={item.desk} style={styles.scheduleSlot}>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="bodySmallMedium" color="primary">
+                      {item.desk}
+                    </AppText>
+                    <AppText variant="caption" color="secondary">
+                      {item.info}
+                    </AppText>
+                  </View>
+                </View>
+              ))}
             </View>
           </View>
         )}
