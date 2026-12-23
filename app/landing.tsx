@@ -218,6 +218,16 @@ export default function PublicLandingScreen() {
                     For Organizers & Admins
                   </AppText>
                 </Pressable>
+
+                <Pressable
+                  onPress={() => router.push('/marketplace')}
+                  style={styles.organizerBtn}
+                >
+                  <BookOpen size={15} color={theme.colors.maroon} />
+                  <AppText variant="button" style={{ color: theme.colors.maroon }}>
+                    Book Exchange
+                  </AppText>
+                </Pressable>
               </View>
 
               <View style={styles.heroStatsStrip}>
@@ -245,6 +255,15 @@ export default function PublicLandingScreen() {
                   </AppText>
                   <AppText variant="caption" color="secondary">
                     Events & Hackathons
+                  </AppText>
+                </View>
+                <View style={styles.statDivider} />
+                <View>
+                  <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
+                    ₹3L+
+                  </AppText>
+                  <AppText variant="caption" color="secondary">
+                    Prize Pools
                   </AppText>
                 </View>
               </View>
