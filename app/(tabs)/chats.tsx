@@ -422,9 +422,15 @@ export default function ChatsScreen() {
       <View style={styles.filterTabsRow}>
         {(
           [
-            { id: 'all', label: 'All' },
-            { id: 'marketplace', label: 'Book Exchange' },
-            { id: 'academic', label: 'Clubs & Teams' },
+            { id: 'all', label: `All (${threads.length})` },
+            {
+              id: 'marketplace',
+              label: `Book Exchange (${threads.filter((t) => t.category === 'marketplace').length})`,
+            },
+            {
+              id: 'academic',
+              label: `Clubs & Teams (${threads.filter((t) => t.category === 'academic').length})`,
+            },
           ] as const
         ).map((tab) => {
           const isSelected = filterTab === tab.id;
