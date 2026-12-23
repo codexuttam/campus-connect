@@ -6,8 +6,12 @@ import {
   formatPrice,
   getCategoryLabel,
   getConditionLabel,
+  getStatusLabel,
 } from '../features/marketplace/utils/formatters';
-import { validateListingInput } from '../features/marketplace/utils/validation';
+import {
+  validateListingInput,
+  MAX_LISTING_PRICE,
+} from '../features/marketplace/utils/validation';
 import {
   HACKATHONS,
   EVENTS_LIST,
@@ -33,10 +37,13 @@ describe('NIU Book Exchange Formatters', () => {
     assert.equal(formatPrice(100, '₹', 'exchange'), 'Swap / Exchange');
   });
 
-  it('resolves category and condition labels', () => {
+  it('resolves category, condition, and status labels', () => {
     assert.equal(getCategoryLabel('books'), 'Books');
     assert.equal(getCategoryLabel('hostel_essentials'), 'Hostel Essentials');
     assert.equal(getConditionLabel('like_new'), 'Like New');
+    assert.equal(getStatusLabel('active'), 'Available');
+    assert.equal(getStatusLabel('sold'), 'Sold');
+    assert.equal(getStatusLabel('reserved'), 'Reserved');
   });
 });
 
@@ -78,6 +85,47 @@ describe('NIU Book Exchange Validation & Campus Safety', () => {
       listingType: 'sell',
       price: 0,
       images: ['https://example.com/calc.jpg'],
+    });
+    assert.equal(result.isValid, false);
+    assert.ok(result.errors.price);
+  });
+
+  it('accepts free giveaways with zero price', () => {
+    const result = validateListingInput({
+      title: 'Classmate A4 Notebooks Pack',
+      description: 'Giving away 3 unused grid notebooks at NIU Central Library.',
+      category: 'stationery',
+      condition: 'new',
+      listingType: 'free',
+      price: 0,
+      images: ['https://example.com/notebooks.jpg'],
+    });
+    assert.equal(result.isValid, true);
+  });
+
+  it('accepts valid exchange listings with desired swap item', () => {
+    const result = validateListingInput({
+      title: 'Operating Systems (Silberschatz) 10th Ed',
+      description: 'Clean copy looking to swap for Computer Networks.',
+      category: 'books',
+      condition: 'good',
+      listingType: 'exchange',
+      price: 0,
+      exchangeFor: 'Computer Networks (Tanenbaum)',
+      images: ['https://example.com/os-book.jpg'],
+    });
+    assert.equal(result.isValid, true);
+  });
+
+  it('rejects sell listings exceeding the campus maximum price cap', () => {
+    const result = validateListingInput({
+      title: 'Gaming Laptop Workstation',
+      description: 'High spec laptop for sale on campus.',
+      category: 'electronics',
+      condition: 'like_new',
+      listingType: 'sell',
+      price: MAX_LISTING_PRICE + 500,
+      images: ['https://example.com/laptop.jpg'],
     });
     assert.equal(result.isValid, false);
     assert.ok(result.errors.price);
