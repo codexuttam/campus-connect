@@ -180,9 +180,61 @@ export default function CreateScreen() {
             <AppText variant="h1" serif color="primary" style={styles.title}>
               Launch a Student Project
             </AppText>
-            <AppText variant="bodySmall" color="secondary" style={{ marginBottom: 16 }}>
+            <AppText variant="bodySmall" color="secondary" style={{ marginBottom: 12 }}>
               Recruit verified NIU teammates for hackathons, research labs, or capstone builds.
             </AppText>
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {[
+                {
+                  label: '⚡ CodeSprint AI Agent',
+                  title: 'NIU Campus RAG Study Copilot',
+                  tagline: 'Instant semester PYQ & syllabus Q&A assistant for NIU students',
+                  desc: 'Building a retrieval-augmented study assistant trained on NIU SET syllabi and previous-year question papers for NIU CodeSprint 2026.',
+                  cat: 'AI / ML' as ProjectCategory,
+                  skills: 'Python, LangChain, FastAPI, React Native',
+                },
+                {
+                  label: '🤖 SIH Smart Campus',
+                  title: 'Smart Energy & Classroom Telemetry',
+                  tagline: 'IoT occupancy & power optimization across NIU academic blocks',
+                  desc: 'Designing low-cost ESP32 sensor nodes and a real-time analytics dashboard for Smart India Hackathon 2026.',
+                  cat: 'Robotics' as ProjectCategory,
+                  skills: 'ESP32, Embedded C, TypeScript, MQTT',
+                },
+                {
+                  label: '🎨 Open Source UI Kit',
+                  title: 'NIU Student Design System',
+                  tagline: 'Accessible React Native & Web components for student clubs',
+                  desc: 'Creating an open-source component library and Figma kit so every NIU society can ship event microsites in hours.',
+                  cat: 'Design' as ProjectCategory,
+                  skills: 'Figma, React Native, TypeScript',
+                },
+              ].map((tpl) => (
+                <Pressable
+                  key={tpl.label}
+                  onPress={() => {
+                    setProjTitle(tpl.title);
+                    setProjTagline(tpl.tagline);
+                    setProjDesc(tpl.desc);
+                    setProjCategory(tpl.cat);
+                    setProjSkills(tpl.skills);
+                  }}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    borderRadius: theme.radius.full,
+                    backgroundColor: theme.colors.surface,
+                    borderWidth: 1,
+                    borderColor: theme.colors.border,
+                  }}
+                >
+                  <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                    {tpl.label}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
 
             <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
               PROJECT TITLE *
