@@ -99,6 +99,7 @@ export default function CampusModuleScreen() {
 
   // Communities create state
   const [commSubTab, setCommSubTab] = useState<'list' | 'create'>('list');
+  const [commSearch, setCommSearch] = useState('');
   const [newCommName, setNewCommName] = useState('');
   const [newCommDesc, setNewCommDesc] = useState('');
   const [joinedCommIds, setJoinedCommIds] = useState<string[]>(['NIU Coding Club', 'AI/ML Study Group']);
@@ -883,13 +884,26 @@ export default function CampusModuleScreen() {
 
             {commSubTab === 'list' ? (
               <View style={styles.cardsStack}>
+                <TextInput
+                  style={[styles.input, { marginBottom: 4, backgroundColor: '#FFFFFF' }]}
+                  placeholder="Search NIU clubs, societies, or study groups..."
+                  placeholderTextColor={theme.colors.textMuted}
+                  value={commSearch}
+                  onChangeText={setCommSearch}
+                />
                 {[
                   { name: 'NIU Coding Club', members: '1,242', posts: '3,890', desc: 'Competitive coding, hackathons, and open-source development at NIU.' },
                   { name: 'AI/ML Study Group', members: '846', posts: '2,114', desc: 'Deep learning reading group, LLM fine-tuning sprints, and research papers.' },
                   { name: 'Cricket @ NIU', members: '642', posts: '1,376', desc: 'Official university cricket squad updates, trials, and inter-school fixtures.' },
                   { name: 'Books & Resources', members: '510', posts: '980', desc: 'Semester book exchange, handwritten notes, and exam preparation circles.' },
                   { name: 'Design & Creative', members: '398', posts: '601', desc: 'UI/UX design critiques, Figma workshops, and campus photography.' },
-                ].map((c) => {
+                ]
+                  .filter((c) => {
+                    const q = commSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+                  })
+                  .map((c) => {
                   const isJoined = joinedCommIds.includes(c.name);
                   return (
                     <View key={c.name} style={styles.featureCard}>
