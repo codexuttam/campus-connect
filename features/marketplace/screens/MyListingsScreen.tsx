@@ -23,7 +23,7 @@ import {
   useDeleteListing,
 } from '../hooks/useMarketplace';
 import { MarketplaceListing, MarketplaceStatus } from '../types';
-import { formatPrice, formatListingDate } from '../utils/formatters';
+import { formatPrice, formatListingDate, formatAmount } from '../utils/formatters';
 import { theme } from '../../../theme';
 import { showAlert } from '../../../services/dialog';
 
@@ -42,6 +42,12 @@ export const MyListingsScreen: React.FC = () => {
 
   const markStatusMutation = useMarkListingStatus();
   const deleteMutation = useDeleteListing();
+
+  const totalViews = listings.reduce((sum, item) => sum + (item.viewsCount || 0), 0);
+  const totalValue = listings.reduce(
+    (sum, item) => sum + (item.listingType === 'sell' ? Number(item.price) || 0 : 0),
+    0
+  );
 
   const handleToggleSold = (listing: MarketplaceListing) => {
     const nextStatus: MarketplaceStatus = listing.status === 'sold' ? 'active' : 'sold';
@@ -230,6 +236,35 @@ export const MyListingsScreen: React.FC = () => {
         </Pressable>
       </View>
 
+      {listings.length > 0 && (
+        <View style={styles.insightsStrip}>
+          <View style={styles.insightCell}>
+            <AppText variant="caption" color="secondary">
+              ITEMS
+            </AppText>
+            <AppText variant="bodySmallMedium" color="primary">
+              {listings.length}
+            </AppText>
+          </View>
+          <View style={styles.insightCell}>
+            <AppText variant="caption" color="secondary">
+              TOTAL VIEWS
+            </AppText>
+            <AppText variant="bodySmallMedium" color="primary">
+              {totalViews}
+            </AppText>
+          </View>
+          <View style={styles.insightCell}>
+            <AppText variant="caption" color="secondary">
+              LISTED VALUE
+            </AppText>
+            <AppText variant="bodySmallMedium" style={{ color: theme.colors.maroon }}>
+              {formatAmount(totalValue)}
+            </AppText>
+          </View>
+        </View>
+      )}
+
       {/* Listings List */}
       {isLoading ? (
         <View style={styles.loadingContainer}>
@@ -413,5 +448,21 @@ const styles = StyleSheet.create({
     maxWidth: 290,
     lineHeight: 18,
     marginBottom: theme.spacing.lg,
+  },
+  insightsStrip: {
+    flexDirection: 'row',
+    marginHorizontal: theme.spacing.screenPadding,
+    marginTop: theme.spacing.sm,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  insightCell: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
   },
 });
