@@ -41,6 +41,8 @@ const QUICK_PROMPTS = [
   'Books under ₹400',
   'Upcoming hackathons',
   'December events',
+  'Internships & placements',
+  'PYQs & study notes',
   'Safe pickup zones',
 ];
 
@@ -133,6 +135,36 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
       };
     }
 
+    if (q.includes('career') || q.includes('intern') || q.includes('placement') || q.includes('job')) {
+      return {
+        id: `buddy-${Date.now()}`,
+        sender: 'buddy',
+        text: 'NIU Placement Cell currently lists 3 verified campus opportunities (Microsoft R&D, NIU Applied AI Lab, and Razorpay NCR Drive) with 1-tap ERP profile applications:',
+        links: [
+          {
+            label: 'Careers & Placement Cell',
+            meta: 'Stipends up to ₹80,000/month · Apply with ERP',
+            route: '/campus/careers',
+          },
+        ],
+      };
+    }
+
+    if (q.includes('pyq') || q.includes('resource') || q.includes('slide') || q.includes('syllabus') || q.includes('exam')) {
+      return {
+        id: `buddy-${Date.now()}`,
+        sender: 'buddy',
+        text: 'You can browse and bookmark semester PYQs, DBMS/OS lab manuals, and AI/ML Jupyter notebooks inside Academic Resources:',
+        links: [
+          {
+            label: 'NIU Academic Repository',
+            meta: 'PYQs, Lecture Slides & Lab Manuals',
+            route: '/campus/resources',
+          },
+        ],
+      };
+    }
+
     if (q.includes('pickup') || q.includes('safe') || q.includes('spot') || q.includes('meet')) {
       return {
         id: `buddy-${Date.now()}`,
@@ -197,14 +229,28 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
                 </AppText>
               </View>
             </View>
-            <Pressable
-              onPress={onClose}
-              style={styles.closeBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Close NIU Buddy"
-            >
-              <X size={16} color="#FFFFFF" />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {messages.length > 1 && (
+                <Pressable
+                  onPress={() => setMessages(messages.slice(0, 1))}
+                  style={styles.clearBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset NIU Buddy conversation"
+                >
+                  <AppText variant="caption" style={{ color: '#FFFFFF', fontSize: 11 }}>
+                    Clear
+                  </AppText>
+                </Pressable>
+              )}
+              <Pressable
+                onPress={onClose}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close NIU Buddy"
+              >
+                <X size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
           </View>
 
           {/* Quick Prompt Pills */}
@@ -350,6 +396,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  clearBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   quickPromptsWrap: {
     maxHeight: 48,
