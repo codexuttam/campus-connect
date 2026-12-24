@@ -261,13 +261,46 @@ export default function GlobalSearchScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {!hasQuery ? (
-          // When no search entered: Display Search History & Suggested searches
-          <SearchHistory
-            history={searchHistory}
-            onSelectTerm={handleSelectTerm}
-            onRemoveTerm={() => {}}
-            onClearHistory={() => clearHistoryMutation.mutate()}
-          />
+          // When no search entered: Display Quick Module Shortcuts + Search History
+          <View>
+            <View style={{ paddingHorizontal: theme.spacing.screenPadding, paddingTop: theme.spacing.sm, paddingBottom: 6 }}>
+              <AppText variant="captionMedium" color="secondary" style={{ letterSpacing: 0.7, marginBottom: 8 }}>
+                JUMP TO NIU MODULES
+              </AppText>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[
+                  { label: 'Book Exchange', route: '/marketplace' },
+                  { label: 'Hackathons', route: '/campus/hackathons' },
+                  { label: 'Events Calendar', route: '/campus/events' },
+                  { label: 'Webinars', route: '/campus/webinars' },
+                  { label: 'Academic PYQs', route: '/campus/resources' },
+                ].map((mod) => (
+                  <Pressable
+                    key={mod.label}
+                    onPress={() => router.push(mod.route as any)}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: theme.radius.full,
+                      backgroundColor: theme.colors.maroonLight,
+                      borderWidth: 1,
+                      borderColor: theme.colors.border,
+                    }}
+                  >
+                    <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                      {mod.label} →
+                    </AppText>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+            <SearchHistory
+              history={searchHistory}
+              onSelectTerm={handleSelectTerm}
+              onRemoveTerm={() => {}}
+              onClearHistory={() => clearHistoryMutation.mutate()}
+            />
+          </View>
         ) : isSearchLoading ? (
           <View style={styles.loadingBox}>
             <LoadingIndicator size="small" label={`Searching campus directory for "${query}"...`} />
@@ -298,7 +331,17 @@ export default function GlobalSearchScreen() {
                       key={student.id}
                       type="student"
                       data={student}
-                      onPress={() => setSelectedStudent(student)}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/student/[id]',
+                          params: {
+                            id: student.id,
+                            name: student.user.fullName,
+                            role: student.user.courseOrBranch,
+                            college: student.user.collegeName,
+                          },
+                        })
+                      }
                     />
                   ))}
                 </View>
