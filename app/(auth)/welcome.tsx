@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowRight, LogIn } from 'lucide-react-native';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
@@ -82,6 +82,22 @@ export default function WelcomeScreen() {
             }
             onPress={() => router.push('/(auth)/login')}
           />
+
+          <View style={styles.previewLinksRow}>
+            <Pressable onPress={() => router.push('/landing')} hitSlop={8}>
+              <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                Public Website →
+              </AppText>
+            </Pressable>
+            <AppText variant="caption" color="muted">
+              ·
+            </AppText>
+            <Pressable onPress={() => router.push('/(tabs)')} hitSlop={8}>
+              <AppText variant="captionMedium" color="secondary">
+                Preview Student Demo
+              </AppText>
+            </Pressable>
+          </View>
         </View>
       </View>
     </ScreenContainer>
@@ -144,6 +160,13 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginBottom: theme.spacing.md,
+  },
+  previewLinksRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 14,
   },
 });
 
