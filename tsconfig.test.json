@@ -19,6 +19,7 @@
     "features/campus/data/**/*.ts",
     "features/campus/types/**/*.ts",
     "features/admin/data/**/*.ts",
-    "features/admin/types/**/*.ts"
+    "features/admin/types/**/*.ts",
+    "features/admin/utils/csvFormat.ts"
   ]
 }

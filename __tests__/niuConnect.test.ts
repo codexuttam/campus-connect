@@ -23,6 +23,7 @@ import {
   INITIAL_POST_MODERATION,
   INITIAL_BOOK_MODERATION,
 } from '../features/admin/data/adminSeedData';
+import { buildCsvString } from '../features/admin/utils/csvFormat';
 
 describe('NIU Book Exchange Formatters', () => {
   it('uses INR rupee symbol as the default currency', () => {
@@ -146,5 +147,18 @@ describe('NIU Connect Seed Datasets Integrity', () => {
     assert.ok(INITIAL_USERS.every((u) => u.erp.startsWith('NIU-')));
     assert.ok(INITIAL_POST_MODERATION.length >= 3);
     assert.ok(INITIAL_BOOK_MODERATION.length >= 3);
+  });
+});
+
+describe('NIU Admin CSV Export Formatter', () => {
+  it('formats headers and rows with RFC-4180 quote escaping', () => {
+    const csv = buildCsvString(
+      ['Event', 'Registered', 'Notes'],
+      [["NIU CodeSprint '26", '412', 'Venue: "Auditorium, Block A"']]
+    );
+    assert.equal(
+      csv,
+      '"Event","Registered","Notes"\n"NIU CodeSprint \'26","412","Venue: ""Auditorium, Block A"""'
+    );
   });
 });
