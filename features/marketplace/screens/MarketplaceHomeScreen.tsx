@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -19,6 +19,7 @@ import {
   PageTransitionView,
   ScalePressable,
   SlidingSegmentedControl,
+  ScrollTopButton,
 } from '../../../components/motion';
 import {
   MarketplaceHeader,
@@ -60,6 +61,8 @@ export const MarketplaceHomeScreen: React.FC = () => {
   const [filters, setFilters] = useState<MarketplaceFilters>({
     sortBy: 'newest',
   });
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const listRef = useRef<FlatList<MarketplaceListing> | null>(null);
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -289,6 +292,7 @@ export const MarketplaceHomeScreen: React.FC = () => {
       ) : (
         <PageTransitionView transitionKey={`${activeTab}-${selectedCategory}`} style={{ flex: 1 }}>
         <FlatList
+          ref={listRef}
           data={displayedListings}
           renderItem={renderProductItem}
           keyExtractor={(item) => item.id}
@@ -296,6 +300,12 @@ export const MarketplaceHomeScreen: React.FC = () => {
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            const y = e.nativeEvent.contentOffset.y;
+            if (y > 360 && !showScrollTop) setShowScrollTop(true);
+            else if (y <= 360 && showScrollTop) setShowScrollTop(false);
+          }}
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
@@ -340,6 +350,13 @@ export const MarketplaceHomeScreen: React.FC = () => {
         />
         </PageTransitionView>
       )}
+
+      {/* Floating Scroll-to-Top Pill above List Item FAB */}
+      <ScrollTopButton
+        visible={showScrollTop}
+        onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+        style={{ bottom: 78, right: theme.spacing.screenPadding }}
+      />
 
       {/* Floating Sell Action Pill */}
       <ScalePressable

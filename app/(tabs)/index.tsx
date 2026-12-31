@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -49,6 +49,7 @@ import {
   ArchitecturalGridBackdrop,
   HolographicSheen,
   KineticPulseDot,
+  ScrollTopButton,
 } from '../../components/motion';
 import {
   HomeHeader,
@@ -125,6 +126,8 @@ export default function HomeScreen() {
   const [showNiuBuddy, setShowNiuBuddy] = useState(false);
   const [pollDraftOptions, setPollDraftOptions] = useState<string[]>(['', '']);
   const [registeredEventIds, setRegisteredEventIds] = useState<string[]>([]);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const feedScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -331,9 +334,16 @@ export default function HomeScreen() {
 
         {/* ================= CENTER FEED COLUMN ================= */}
         <ScrollView
+          ref={feedScrollRef}
           style={styles.centerColumn}
           contentContainerStyle={styles.centerScrollContent}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            const y = e.nativeEvent.contentOffset.y;
+            if (y > 380 && !showScrollTop) setShowScrollTop(true);
+            else if (y <= 380 && showScrollTop) setShowScrollTop(false);
+          }}
           refreshControl={
             <RefreshControl
               refreshing={isFeedRefetching}
@@ -821,6 +831,13 @@ export default function HomeScreen() {
       <NiuBuddyModal
         visible={showNiuBuddy}
         onClose={() => setShowNiuBuddy(false)}
+      />
+
+      {/* Spring Scroll-to-Top Floating Pill */}
+      <ScrollTopButton
+        visible={showScrollTop}
+        onPress={() => feedScrollRef.current?.scrollTo({ y: 0, animated: true })}
+        style={isDesktop ? { right: 320, bottom: 28 } : { bottom: 20 }}
       />
     </ScreenContainer>
   );
