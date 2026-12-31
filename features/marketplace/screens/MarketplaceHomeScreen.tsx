@@ -14,7 +14,12 @@ import { ScreenContainer } from '../../../components/common/ScreenContainer';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
-import { Reveal, PageTransitionView, ScalePressable } from '../../../components/motion';
+import {
+  Reveal,
+  PageTransitionView,
+  ScalePressable,
+  SlidingSegmentedControl,
+} from '../../../components/motion';
 import {
   MarketplaceHeader,
   MarketplaceSearchBar,
@@ -153,54 +158,24 @@ export const MarketplaceHomeScreen: React.FC = () => {
         }}
       />
 
-      {/* Progressive Disclosure Section Pills (Recent, Recommended, Free Items) */}
+      {/* Animated Sliding Section Control (Recent, Recommended, Free Items) */}
       <View style={styles.sectionTabsWrapper}>
-        <View style={styles.sectionTabs}>
-          <Pressable
-            onPress={() => {
-              setActiveTab('recent');
-              if (selectedCategory === 'free_items') setSelectedCategory('all');
-            }}
-            style={[styles.sectionTab, activeTab === 'recent' && styles.sectionTabActive]}
-          >
-            <AppText
-              variant="captionMedium"
-              style={[styles.sectionTabText, activeTab === 'recent' && styles.sectionTabTextActive]}
-            >
-              Recent Listings
-            </AppText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              setActiveTab('recommended');
-              if (selectedCategory === 'free_items') setSelectedCategory('all');
-            }}
-            style={[styles.sectionTab, activeTab === 'recommended' && styles.sectionTabActive]}
-          >
-            <AppText
-              variant="captionMedium"
-              style={[styles.sectionTabText, activeTab === 'recommended' && styles.sectionTabTextActive]}
-            >
-              Recommended
-            </AppText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              setActiveTab('free');
+        <SlidingSegmentedControl
+          selectedId={activeTab}
+          onSelect={(next) => {
+            setActiveTab(next);
+            if (next === 'free') {
               setSelectedCategory('free_items');
-            }}
-            style={[styles.sectionTab, activeTab === 'free' && styles.sectionTabActive]}
-          >
-            <AppText
-              variant="captionMedium"
-              style={[styles.sectionTabText, activeTab === 'free' && styles.sectionTabTextActive]}
-            >
-              Free Items
-            </AppText>
-          </Pressable>
-        </View>
+            } else if (selectedCategory === 'free_items') {
+              setSelectedCategory('all');
+            }
+          }}
+          options={[
+            { id: 'recent', label: 'Recent Listings' },
+            { id: 'recommended', label: 'Recommended' },
+            { id: 'free', label: 'Free Items' },
+          ]}
+        />
       </View>
 
       {/* Active Filter Chips, Quick Sort & Live Count Summary Bar */}

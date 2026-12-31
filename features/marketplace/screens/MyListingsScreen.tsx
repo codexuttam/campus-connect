@@ -15,7 +15,11 @@ import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppCard } from '../../../components/ui/AppCard';
-import { Reveal, PageTransitionView } from '../../../components/motion';
+import {
+  Reveal,
+  PageTransitionView,
+  SlidingSegmentedControl,
+} from '../../../components/motion';
 import { ProductConditionBadge } from '../components/ProductConditionBadge';
 import { ProductStatusBadge } from '../components/ProductStatusBadge';
 import {
@@ -200,43 +204,18 @@ export const MyListingsScreen: React.FC = () => {
         }
       />
 
-      {/* Tabs: Active, Sold, Drafts */}
+      {/* Animated Sliding Tabs: Active, Sold, Drafts */}
       <View style={styles.tabsContainer}>
-        <Pressable
-          onPress={() => setActiveTab('active')}
-          style={[styles.tab, activeTab === 'active' && styles.tabActive]}
-        >
-          <AppText
-            variant="buttonSmall"
-            style={[styles.tabText, activeTab === 'active' && styles.tabTextActive]}
-          >
-            Active
-          </AppText>
-        </Pressable>
-
-        <Pressable
-          onPress={() => setActiveTab('sold')}
-          style={[styles.tab, activeTab === 'sold' && styles.tabActive]}
-        >
-          <AppText
-            variant="buttonSmall"
-            style={[styles.tabText, activeTab === 'sold' && styles.tabTextActive]}
-          >
-            Sold
-          </AppText>
-        </Pressable>
-
-        <Pressable
-          onPress={() => setActiveTab('draft')}
-          style={[styles.tab, activeTab === 'draft' && styles.tabActive]}
-        >
-          <AppText
-            variant="buttonSmall"
-            style={[styles.tabText, activeTab === 'draft' && styles.tabTextActive]}
-          >
-            Drafts
-          </AppText>
-        </Pressable>
+        <SlidingSegmentedControl
+          selectedId={activeTab}
+          onSelect={(next) => setActiveTab(next)}
+          options={[
+            { id: 'active', label: 'Active' },
+            { id: 'sold', label: 'Sold' },
+            { id: 'draft', label: 'Drafts' },
+          ]}
+          style={{ flex: 1 }}
+        />
       </View>
 
       {listings.length > 0 && (

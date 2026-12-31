@@ -6,7 +6,12 @@ import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
-import { Reveal, ScalePressable, PageTransitionView } from '../../components/motion';
+import {
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+  SlidingSegmentedControl,
+} from '../../components/motion';
 import { CreatePostForm } from '../../features/feed/components/CreatePostForm';
 import { useCreatePost } from '../../features/feed/hooks/useFeed';
 import { useCreateProject } from '../../features/explore/hooks/useExplore';
@@ -83,50 +88,50 @@ export default function CreateScreen() {
       />
 
       <View style={styles.content}>
-        {/* 3-Way Segmented Switcher: Discussion | Project | Book Exchange */}
-        <View style={styles.modeSwitcher}>
-          <Pressable
-            onPress={() => setMode('discussion')}
-            style={[styles.modeTab, mode === 'discussion' && styles.modeTabActive]}
-          >
-            <PenSquare
-              size={13}
-              color={mode === 'discussion' ? theme.colors.maroon : theme.colors.textSecondary}
-            />
-            <AppText
-              variant="captionMedium"
-              style={mode === 'discussion' ? styles.modeTabTextActive : styles.modeTabText}
-            >
-              Post
-            </AppText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setMode('project')}
-            style={[styles.modeTab, mode === 'project' && styles.modeTabActive]}
-          >
-            <FolderGit2
-              size={13}
-              color={mode === 'project' ? theme.colors.maroon : theme.colors.textSecondary}
-            />
-            <AppText
-              variant="captionMedium"
-              style={mode === 'project' ? styles.modeTabTextActive : styles.modeTabText}
-            >
-              Project
-            </AppText>
-          </Pressable>
-
-          <Pressable
-            onPress={() => router.push('/marketplace/create')}
-            style={styles.modeTab}
-          >
-            <ShoppingBag size={13} color={theme.colors.textSecondary} />
-            <AppText variant="captionMedium" style={styles.modeTabText}>
-              Book / Sell
-            </AppText>
-          </Pressable>
-        </View>
+        {/* 3-Way Sliding Segmented Switcher: Post | Project | Book / Sell */}
+        <SlidingSegmentedControl
+          selectedId={mode}
+          onSelect={(next) => {
+            if (next === 'book') {
+              router.push('/marketplace/create');
+              return;
+            }
+            setMode(next);
+          }}
+          options={[
+            {
+              id: 'discussion',
+              label: 'Post',
+              renderIcon: (active) => (
+                <PenSquare
+                  size={13}
+                  color={active ? theme.colors.maroon : theme.colors.textSecondary}
+                />
+              ),
+            },
+            {
+              id: 'project',
+              label: 'Project',
+              renderIcon: (active) => (
+                <FolderGit2
+                  size={13}
+                  color={active ? theme.colors.maroon : theme.colors.textSecondary}
+                />
+              ),
+            },
+            {
+              id: 'book',
+              label: 'Book / Sell',
+              renderIcon: (active) => (
+                <ShoppingBag
+                  size={13}
+                  color={active ? theme.colors.maroon : theme.colors.textSecondary}
+                />
+              ),
+            },
+          ]}
+          style={{ marginBottom: theme.spacing.md }}
+        />
 
         <PageTransitionView transitionKey={mode}>
         {mode === 'discussion' ? (
