@@ -37,6 +37,15 @@ import { AppText } from '../components/ui/AppText';
 import { AppAvatar } from '../components/ui/AppAvatar';
 import { AppBadge } from '../components/ui/AppBadge';
 import { AppButton } from '../components/ui/AppButton';
+import {
+  NiuCrestMark,
+  KineticPulseDot,
+  PageTransitionView,
+  Reveal,
+  AnimatedCounter,
+  AnimatedBarColumn,
+  AnimatedDonutGauge,
+} from '../components/motion';
 import { theme } from '../theme';
 import { showAlert } from '../services/dialog';
 import { AdminSection, AuditLogEntry } from '../features/admin/types';
@@ -278,13 +287,14 @@ export default function AdminPortalScreen() {
           <Pressable onPress={() => router.push('/(tabs)')} style={{ padding: 4 }}>
             <ArrowLeft size={19} color={theme.colors.textPrimary} />
           </Pressable>
-          <View style={styles.diamondOuter}>
-            <View style={styles.diamondInner} />
-          </View>
+          <NiuCrestMark size={26} />
           <View>
-            <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
-              NIU Connect
-            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
+                NIU Connect
+              </AppText>
+              <KineticPulseDot size={6} color={theme.colors.success} />
+            </View>
             <AppText variant="caption" color="secondary">
               Admin Portal · Noida International University
             </AppText>
@@ -377,6 +387,7 @@ export default function AdminPortalScreen() {
           contentContainerStyle={styles.mainScrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <PageTransitionView transitionKey={section}>
           {/* ================= 1. ADMIN DASHBOARD ================= */}
           {section === 'dashboard' && (
             <View>
@@ -386,41 +397,45 @@ export default function AdminPortalScreen() {
                     Admin Dashboard
                   </AppText>
                   <AppText variant="caption" color="secondary">
-                    Overview of platform activity and campus engagement · Last 30 Days
+                    Live campus activity & engagement · Last 30 Days
                   </AppText>
                 </View>
               </View>
 
-              {/* 4 KPI Cards */}
+              {/* 4 KPI Cards with Animated Count-Up */}
               <View style={styles.kpiRow}>
                 {[
-                  { label: 'Total Students', value: '4,862', delta: '+ 12.4%' },
-                  { label: 'Active Communities', value: '128', delta: '+ 6.1%' },
-                  { label: 'Events & Sessions', value: '36', delta: '+ 20.0%' },
-                  { label: 'Hackathons', value: '12', delta: '+ 33.3%' },
-                ].map((kpi) => (
-                  <View key={kpi.label} style={styles.kpiCard}>
-                    <AppText variant="h1" serif style={{ color: theme.colors.maroon }}>
-                      {kpi.value}
-                    </AppText>
+                  { label: 'Total Students', value: 4862, delta: '+ 12.4%' },
+                  { label: 'Active Communities', value: 128, delta: '+ 6.1%' },
+                  { label: 'Events & Sessions', value: 36, delta: '+ 20.0%' },
+                  { label: 'Hackathons', value: 12, delta: '+ 33.3%' },
+                ].map((kpi, idx) => (
+                  <Reveal key={kpi.label} index={idx} delay={40 + idx * 50} style={styles.kpiCard}>
+                    <AnimatedCounter
+                      value={kpi.value}
+                      variant="h1"
+                      delay={80 + idx * 60}
+                      style={{ color: theme.colors.maroon }}
+                    />
                     <AppText variant="captionMedium" color="secondary" style={{ marginTop: 2 }}>
                       {kpi.label}
                     </AppText>
                     <AppText variant="captionMedium" style={styles.deltaGreen}>
                       {kpi.delta}
                     </AppText>
-                  </View>
+                  </Reveal>
                 ))}
               </View>
 
               {/* Platform Activity & Engagement Cards */}
               <View style={styles.chartsRow}>
-                <View style={[styles.panelCard, { flex: 1.5 }]}>
+                <Reveal delay={140} distance={10} style={[styles.panelCard, { flex: 1.5 }]}>
                   <View style={styles.cardTopRow}>
                     <AppText variant="h3" serif color="primary">
                       Platform Activity
                     </AppText>
-                    <View style={styles.activeUsersPill}>
+                    <View style={[styles.activeUsersPill, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+                      <KineticPulseDot size={5} color={theme.colors.maroon} />
                       <AppText variant="bodySmallMedium" style={{ color: theme.colors.maroon }}>
                         3,842 Active Users
                       </AppText>
@@ -435,30 +450,33 @@ export default function AdminPortalScreen() {
                       { date: 'Nov 9', pct: 58 },
                       { date: 'Nov 13', pct: 82 },
                       { date: 'Nov 17', pct: 95 },
-                    ].map((pt) => (
+                    ].map((pt, idx) => (
                       <View key={pt.date} style={styles.barCol}>
-                        <View style={styles.barTrack}>
-                          <View style={[styles.barFill, { height: `${pt.pct}%` }]} />
-                        </View>
+                        <AnimatedBarColumn
+                          percent={pt.pct}
+                          index={idx}
+                          fillColor={idx === 6 ? theme.colors.maroon : theme.colors.burgundy}
+                        />
                         <AppText variant="caption" color="muted" style={{ fontSize: 10 }}>
                           {pt.date}
                         </AppText>
                       </View>
                     ))}
                   </View>
-                </View>
+                </Reveal>
 
-                <View style={[styles.panelCard, { flex: 1 }]}>
+                <Reveal delay={200} distance={10} style={[styles.panelCard, { flex: 1 }]}>
                   <AppText variant="h3" serif color="primary">
                     Engagement
                   </AppText>
-                  <View style={styles.donutCircle}>
-                    <AppText variant="h1" serif style={{ color: theme.colors.maroon }}>
-                      86%
-                    </AppText>
-                    <AppText variant="caption" color="secondary">
-                      Active
-                    </AppText>
+                  <View style={{ alignItems: 'center', marginVertical: 14 }}>
+                    <AnimatedDonutGauge
+                      percent={86}
+                      size={126}
+                      strokeWidth={10}
+                      label="86%"
+                      sublabel="Active"
+                    />
                   </View>
                   <View style={{ gap: 6 }}>
                     {[
@@ -480,7 +498,7 @@ export default function AdminPortalScreen() {
                       </View>
                     ))}
                   </View>
-                </View>
+                </Reveal>
               </View>
             </View>
           )}
@@ -1430,6 +1448,7 @@ export default function AdminPortalScreen() {
               </View>
             </View>
           )}
+          </PageTransitionView>
         </ScrollView>
       </View>
     </ScreenContainer>

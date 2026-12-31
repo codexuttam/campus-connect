@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenContainer } from '../../../components/common/ScreenContainer';
 import { AppHeader } from '../../../components/ui/AppHeader';
+import { Reveal } from '../../../components/motion';
 import { ListingForm } from '../components/ListingForm';
 import { useCreateListing } from '../hooks/useMarketplace';
 import { CreateListingInput } from '../types';
@@ -33,11 +34,13 @@ export const CreateListingScreen: React.FC = () => {
         showBack
         onBack={() => router.back()}
       />
-      <ListingForm
-        onSubmit={handlePublish}
-        isLoading={createMutation.isPending}
-        submitButtonText="Publish to Campus"
-      />
+      <Reveal delay={40} distance={10} style={{ flex: 1 }}>
+        <ListingForm
+          onSubmit={handlePublish}
+          isLoading={createMutation.isPending}
+          submitButtonText="Publish to Campus"
+        />
+      </Reveal>
     </ScreenContainer>
   );
 };

@@ -8,8 +8,9 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Sparkles, X, Send, ArrowUpRight } from 'lucide-react-native';
+import { X, Send, ArrowUpRight } from 'lucide-react-native';
 import { AppText } from '../ui/AppText';
+import { NiuCrestMark, KineticPulseDot, Reveal, ScalePressable } from '../motion';
 import { useMarketplaceListings } from '../../features/marketplace/hooks/useMarketplace';
 import {
   HACKATHONS,
@@ -54,7 +55,7 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
     {
       id: 'welcome',
       sender: 'buddy',
-      text: 'Hi! I’m NIU Buddy — your Noida International University campus assistant. Ask me about Book Exchange listings, hackathons, December events, webinars, or safe campus pickup spots.',
+      text: 'NIU Campus Index ready. Ask for books under budget, hackathons, events, placements, or PYQs.',
     },
   ]);
 
@@ -218,14 +219,17 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <View style={styles.sparkleCircle}>
-                <Sparkles size={16} color="#FFFFFF" />
+                <NiuCrestMark size={20} inverted />
               </View>
               <View>
-                <AppText variant="h3" serif style={{ color: '#FFFFFF' }}>
-                  NIU Buddy
-                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AppText variant="h3" serif style={{ color: '#FFFFFF' }}>
+                    NIU Buddy
+                  </AppText>
+                  <KineticPulseDot color="#86EFAC" size={6} />
+                </View>
                 <AppText variant="caption" style={{ color: '#E8E8EC' }}>
-                  Campus AI Assistant · Noida International University
+                  Campus Index · Noida International University
                 </AppText>
               </View>
             </View>
@@ -276,8 +280,10 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
           {/* Messages Feed */}
           <ScrollView style={styles.messagesScroll} contentContainerStyle={styles.messagesContent}>
             {messages.map((msg) => (
-              <View
+              <Reveal
                 key={msg.id}
+                distance={6}
+                duration={240}
                 style={[
                   styles.bubble,
                   msg.sender === 'user' ? styles.userBubble : styles.buddyBubble,
@@ -295,10 +301,10 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
                 {msg.links && msg.links.length > 0 && (
                   <View style={styles.linksStack}>
                     {msg.links.map((link, idx) => (
-                      <Pressable
+                      <ScalePressable
                         key={`${link.label}-${idx}`}
                         onPress={() => handleNavigate(link)}
-                        style={styles.linkCard}
+                        contentStyle={styles.linkCard}
                       >
                         <View style={{ flex: 1 }}>
                           <AppText variant="captionMedium" color="primary" numberOfLines={1}>
@@ -309,11 +315,11 @@ export const NiuBuddyModal: React.FC<NiuBuddyModalProps> = ({ visible, onClose }
                           </AppText>
                         </View>
                         <ArrowUpRight size={15} color={theme.colors.maroon} />
-                      </Pressable>
+                      </ScalePressable>
                     ))}
                   </View>
                 )}
-              </View>
+              </Reveal>
             ))}
           </ScrollView>
 

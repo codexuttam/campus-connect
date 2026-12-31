@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
+  Animated,
   TextInput,
   TextInputProps,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
   Pressable,
 } from 'react-native';
 import { theme } from '../../theme';
+import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
 import { AppText } from './AppText';
 
 export interface AppInputProps extends Omit<TextInputProps, 'style'> {
@@ -37,8 +39,18 @@ export const AppInput: React.FC<AppInputProps> = ({
   ...rest
 }) => {
   const [isFocused, setIsFocused] = useState(false);
+  const focusBar = useRef(new Animated.Value(0)).current;
 
   const hasError = Boolean(error);
+
+  useEffect(() => {
+    Animated.timing(focusBar, {
+      toValue: isFocused ? 1 : 0,
+      duration: MOTION_DURATION.micro,
+      easing: MOTION_EASING.architectural,
+      useNativeDriver: false,
+    }).start();
+  }, [isFocused, focusBar]);
 
   const getBorderColor = () => {
     if (hasError) return theme.colors.error;
@@ -46,10 +58,19 @@ export const AppInput: React.FC<AppInputProps> = ({
     return theme.colors.border;
   };
 
+  const accentWidth = focusBar.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
+
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? (
-        <AppText variant="captionMedium" color="secondary" style={styles.label}>
+        <AppText
+          variant="captionMedium"
+          color={isFocused ? 'maroon' : 'secondary'}
+          style={styles.label}
+        >
           {label}
         </AppText>
       ) : null}
@@ -65,10 +86,7 @@ export const AppInput: React.FC<AppInputProps> = ({
         {leadingIcon ? <View style={styles.leadingIcon}>{leadingIcon}</View> : null}
 
         <TextInput
-          style={[
-            styles.textInput,
-            inputStyle,
-          ]}
+          style={[styles.textInput, inputStyle]}
           placeholderTextColor={theme.colors.textMuted}
           selectionColor={theme.colors.maroon}
           onFocus={(e) => {
@@ -95,6 +113,18 @@ export const AppInput: React.FC<AppInputProps> = ({
             <View style={styles.trailingIcon}>{trailingIcon}</View>
           )
         ) : null}
+
+        {/* Precision bottom hairline sweep on focus */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.focusLine,
+            {
+              width: accentWidth,
+              backgroundColor: hasError ? theme.colors.error : theme.colors.maroon,
+            },
+          ]}
+        />
       </View>
 
       {hasError ? (
@@ -113,10 +143,13 @@ export const AppInput: React.FC<AppInputProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
+    marginBottom: theme.spacing.sm,
   },
   label: {
     marginBottom: theme.spacing.xs + 2,
     textTransform: 'uppercase',
+    letterSpacing: 0.7,
+    fontSize: 11,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -126,12 +159,21 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     minHeight: 48,
     paddingHorizontal: theme.spacing.md,
+    position: 'relative',
+    overflow: 'hidden',
   },
   inputFocused: {
-    borderWidth: 1.5,
+    borderWidth: 1.4,
+    backgroundColor: '#FFFFFF',
   },
   inputError: {
     backgroundColor: theme.colors.errorLight,
+  },
+  focusLine: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    height: 2,
   },
   textInput: {
     flex: 1,

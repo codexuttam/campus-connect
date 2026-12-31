@@ -28,6 +28,7 @@ import { AppText } from '../components/ui/AppText';
 import { AppBadge } from '../components/ui/AppBadge';
 import { IconButton } from '../components/ui/IconButton';
 import { LoadingIndicator } from '../components/ui/LoadingIndicator';
+import { Reveal, ScalePressable, PageTransitionView } from '../components/motion';
 import { MarketplaceProductCard } from '../features/marketplace/components/MarketplaceProductCard';
 import {
   useMarketplaceListings,
@@ -274,23 +275,25 @@ export default function GlobalSearchScreen() {
                   { label: 'Events Calendar', route: '/campus/events' },
                   { label: 'Webinars', route: '/campus/webinars' },
                   { label: 'Academic PYQs', route: '/campus/resources' },
-                ].map((mod) => (
-                  <Pressable
-                    key={mod.label}
-                    onPress={() => router.push(mod.route as any)}
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: theme.radius.full,
-                      backgroundColor: theme.colors.maroonLight,
-                      borderWidth: 1,
-                      borderColor: theme.colors.border,
-                    }}
-                  >
-                    <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
-                      {mod.label} →
-                    </AppText>
-                  </Pressable>
+                ].map((mod, idx) => (
+                  <Reveal key={mod.label} index={idx} delay={30 + idx * 35} distance={6}>
+                    <ScalePressable
+                      pressedScale={0.95}
+                      onPress={() => router.push(mod.route as any)}
+                      contentStyle={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: theme.radius.full,
+                        backgroundColor: theme.colors.maroonLight,
+                        borderWidth: 1,
+                        borderColor: theme.colors.border,
+                      }}
+                    >
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {mod.label} →
+                      </AppText>
+                    </ScalePressable>
+                  </Reveal>
                 ))}
               </View>
             </View>
@@ -315,7 +318,7 @@ export default function GlobalSearchScreen() {
           />
         ) : (
           // Categorized Search Results
-          <View style={styles.resultsContainer}>
+          <PageTransitionView transitionKey={selectedTab} style={styles.resultsContainer}>
             {/* 1. Students / People */}
             {(selectedTab === 'all' || selectedTab === 'students') &&
               students.length > 0 && (
@@ -443,7 +446,7 @@ export default function GlobalSearchScreen() {
                   </View>
                 </View>
               )}
-          </View>
+          </PageTransitionView>
         )}
       </ScrollView>
 

@@ -32,6 +32,7 @@ import { AppBadge } from '../../components/ui/AppBadge';
 import { AppCard } from '../../components/ui/AppCard';
 import { IconButton } from '../../components/ui/IconButton';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
+import { Reveal, AnimatedProgressBar } from '../../components/motion';
 import { CommentItem } from '../../features/feed/components/CommentItem';
 import {
   usePostDetails,
@@ -199,6 +200,7 @@ export default function PostDetailsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Post Container Card */}
+        <Reveal delay={30} distance={10}>
         <AppCard variant="default" padding="lg" style={styles.postCard}>
           {/* Author Header */}
           <View style={styles.authorRow}>
@@ -302,17 +304,20 @@ export default function PostDetailsScreen() {
                     accessibilityLabel={`Vote for ${option.label}`}
                   >
                     {hasVoted && (
-                      <View
-                        style={[
-                          styles.pollFillBar,
-                          {
-                            width: `${pct}%`,
-                            backgroundColor: isSelected
+                      <View style={styles.pollFillWrap} pointerEvents="none">
+                        <AnimatedProgressBar
+                          percent={pct}
+                          height={44}
+                          borderRadius={0}
+                          trackColor="transparent"
+                          fillColor={
+                            isSelected
                               ? 'rgba(100, 20, 38, 0.14)'
-                              : 'rgba(130, 121, 107, 0.10)',
-                          },
-                        ]}
-                      />
+                              : 'rgba(130, 121, 107, 0.09)'
+                          }
+                          delay={30}
+                        />
+                      </View>
                     )}
                     <View style={styles.pollOptionContent}>
                       <View style={styles.pollLabelRow}>
@@ -396,6 +401,7 @@ export default function PostDetailsScreen() {
             </View>
           </View>
         </AppCard>
+        </Reveal>
 
         {/* Comments Section */}
         <View style={styles.commentsSection}>
@@ -435,15 +441,16 @@ export default function PostDetailsScreen() {
               </AppText>
             </View>
           ) : (
-            sortedComments.map((comment) => (
-              <CommentItem
-                key={comment.id}
-                comment={comment}
-                onReply={handleReplyTo}
-                onDelete={() =>
-                  deleteCommentMutation.mutate({ postId: post.id, commentId: comment.id })
-                }
-              />
+            sortedComments.map((comment, idx) => (
+              <Reveal key={comment.id} index={idx} distance={6}>
+                <CommentItem
+                  comment={comment}
+                  onReply={handleReplyTo}
+                  onDelete={() =>
+                    deleteCommentMutation.mutate({ postId: post.id, commentId: comment.id })
+                  }
+                />
+              </Reveal>
             ))
           )}
         </View>
@@ -684,11 +691,13 @@ const styles = StyleSheet.create({
   pollOptionSelected: {
     borderColor: theme.colors.maroon,
   },
-  pollFillBar: {
+  pollFillWrap: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
+    right: 0,
+    justifyContent: 'center',
   },
   pollOptionContent: {
     flexDirection: 'row',

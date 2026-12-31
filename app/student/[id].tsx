@@ -18,6 +18,7 @@ import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { AppButton } from '../../components/ui/AppButton';
 import { Divider } from '../../components/ui/Divider';
+import { Reveal, AnimatedCounter } from '../../components/motion';
 import { MOCK_STUDENTS } from '../../features/explore/services/exploreMockData';
 import { useMarketplaceListings } from '../../features/marketplace/hooks/useMarketplace';
 import { MarketplaceProductCard } from '../../features/marketplace/components/MarketplaceProductCard';
@@ -107,6 +108,7 @@ export default function PeerStudentProfileScreen() {
 
       <View style={styles.content}>
         {/* Identity Dossier Card */}
+        <Reveal delay={30} distance={10} scaleIn>
         <AppCard variant="default" padding="lg" style={styles.card}>
           <View style={styles.topRow}>
             <AppAvatar
@@ -179,36 +181,46 @@ export default function PeerStudentProfileScreen() {
             />
           </View>
         </AppCard>
+        </Reveal>
 
         {/* Stats Strip */}
-        <View style={styles.statsRow}>
+        <Reveal delay={100} distance={10} style={styles.statsRow}>
           <AppCard variant="default" padding="md" style={styles.statBox}>
             <AppText variant="caption" color="secondary">
               MUTUALS
             </AppText>
-            <AppText variant="h2" serif color="maroon">
-              {mutualConnections}
-            </AppText>
+            <AnimatedCounter
+              value={mutualConnections}
+              variant="h2"
+              style={{ color: theme.colors.maroon }}
+            />
           </AppCard>
           <AppCard variant="default" padding="md" style={styles.statBox}>
             <AppText variant="caption" color="secondary">
               PROJECTS
             </AppText>
-            <AppText variant="h2" serif color="olive">
-              {projectsCount}
-            </AppText>
+            <AnimatedCounter
+              value={projectsCount}
+              variant="h2"
+              delay={140}
+              style={{ color: theme.colors.olive }}
+            />
           </AppCard>
           <AppCard variant="default" padding="md" style={styles.statBox}>
             <AppText variant="caption" color="secondary">
               CLUBS
             </AppText>
-            <AppText variant="h2" serif color="primary">
-              {communitiesCount}
-            </AppText>
+            <AnimatedCounter
+              value={communitiesCount}
+              variant="h2"
+              delay={200}
+              style={{ color: theme.colors.textPrimary }}
+            />
           </AppCard>
-        </View>
+        </Reveal>
 
         {/* Skills & Academic Interests */}
+        <Reveal delay={160} distance={10}>
         <AppCard variant="default" padding="md" style={styles.card}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
             SKILLS & EXPERTISE
@@ -240,8 +252,10 @@ export default function PeerStudentProfileScreen() {
             ))}
           </View>
         </AppCard>
+        </Reveal>
 
         {/* Active NIU Communities */}
+        <Reveal delay={220} distance={10}>
         <AppCard variant="default" padding="md" style={styles.card}>
           <View style={styles.sectionHeaderRow}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
@@ -267,6 +281,7 @@ export default function PeerStudentProfileScreen() {
             ))}
           </View>
         </AppCard>
+        </Reveal>
 
         {/* Active NIU Book Exchange Listings by this Peer */}
         <View style={styles.sectionBlock}>

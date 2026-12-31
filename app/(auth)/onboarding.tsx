@@ -20,6 +20,7 @@ import { AppCard } from '../../components/ui/AppCard';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { AppAvatar } from '../../components/ui/AppAvatar';
 import { CollegeSearchModal } from '../../components/auth/CollegeSearchModal';
+import { Reveal, AnimatedProgressBar } from '../../components/motion';
 import { CollegeInfo } from '../../types/auth';
 import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
@@ -149,18 +150,28 @@ export default function StudentOnboardingScreen() {
       />
 
       <View style={styles.content}>
+        {/* Architectural Step Progress */}
+        <Reveal delay={20} distance={6} style={{ marginBottom: theme.spacing.md }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+            <AppText variant="captionMedium" style={{ color: theme.colors.maroon, letterSpacing: 1 }}>
+              STEP 01 OF 02
+            </AppText>
+            <AppText variant="caption" color="muted">
+              Academic Profile
+            </AppText>
+          </View>
+          <AnimatedProgressBar percent={50} height={3} />
+        </Reveal>
+
         {/* Editorial Heading */}
-        <View style={styles.headingSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            ACADEMIC CREDENTIALS
-          </AppText>
+        <Reveal delay={70} distance={8} style={styles.headingSection}>
           <AppText variant="h1" serif color="primary" style={styles.title}>
             Your College Profile
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Connect with peers from your course, cohort, and institution.
+            Match with your NIU school, branch, and graduating cohort.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* Error notification banner */}
         {(generalError || authError) && (
@@ -173,7 +184,7 @@ export default function StudentOnboardingScreen() {
         )}
 
         {/* Section 1: Optional Avatar & Identity Accent */}
-        <View style={styles.section}>
+        <Reveal delay={140} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
             STUDENT MONOGRAM & AVATAR
           </AppText>
@@ -222,10 +233,10 @@ export default function StudentOnboardingScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </Reveal>
 
         {/* Section 2: College / University Selection (Searchable) */}
-        <View style={styles.section}>
+        <Reveal delay={210} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
             COLLEGE OR UNIVERSITY
           </AppText>
@@ -293,7 +304,7 @@ export default function StudentOnboardingScreen() {
               </View>
               <AppInput
                 label="Institutional Student Email"
-                placeholder={`student@${selectedCollege.domain || 'university.edu'}`}
+                placeholder={`student@${selectedCollege.domain || 'niu.edu.in'}`}
                 value={institutionalEmail}
                 onChangeText={(text) => {
                   setInstitutionalEmail(text);
@@ -321,10 +332,10 @@ export default function StudentOnboardingScreen() {
               </AppText>
             </View>
           ) : null}
-        </View>
+        </Reveal>
 
         {/* Section 3: Course / Branch of Study */}
-        <View style={styles.section}>
+        <Reveal delay={270} distance={10} style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
               COURSE / MAJOR / BRANCH
@@ -380,10 +391,10 @@ export default function StudentOnboardingScreen() {
               })}
             </View>
           )}
-        </View>
+        </Reveal>
 
         {/* Section 4: Graduation Year */}
-        <View style={styles.section}>
+        <Reveal delay={330} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
             EXPECTED GRADUATION YEAR
           </AppText>
@@ -413,7 +424,7 @@ export default function StudentOnboardingScreen() {
               );
             })}
           </View>
-        </View>
+        </Reveal>
 
         {/* Primary CTA */}
         <AppButton

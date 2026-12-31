@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ShoppingBag, PenSquare, FolderGit2, ChevronRight } from 'lucide-react-native';
+import { ShoppingBag, PenSquare, FolderGit2, ChevronRight, Cpu, Radio, Layers } from 'lucide-react-native';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { AppHeader } from '../../components/ui/AppHeader';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
+import { Reveal, ScalePressable, PageTransitionView } from '../../components/motion';
 import { CreatePostForm } from '../../features/feed/components/CreatePostForm';
 import { useCreatePost } from '../../features/feed/hooks/useFeed';
 import { useCreateProject } from '../../features/explore/hooks/useExplore';
@@ -127,26 +128,22 @@ export default function CreateScreen() {
           </Pressable>
         </View>
 
+        <PageTransitionView transitionKey={mode}>
         {mode === 'discussion' ? (
           <>
-            <View style={styles.kickerSection}>
+            <Reveal delay={30} distance={8} style={styles.kickerSection}>
               <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-                NIU CAMPUS DISCOURSE
+                NIU DISCOURSE
               </AppText>
               <AppText variant="h1" serif color="primary" style={styles.title}>
-                Publish to NIU Connect
+                Publish to Campus
               </AppText>
-              <AppText variant="bodySmall" color="secondary">
-                Share research notes, hackathon updates, or student announcements.
-              </AppText>
-            </View>
+            </Reveal>
 
-            <Pressable
+            <Reveal delay={80} distance={8}>
+            <ScalePressable
               onPress={() => router.push('/marketplace/create')}
-              style={({ pressed }) => [
-                styles.marketplaceBanner,
-                pressed && styles.marketplaceBannerPressed,
-              ]}
+              contentStyle={styles.marketplaceBanner}
               accessibilityRole="button"
               accessibilityLabel="Sell on NIU Book Exchange"
             >
@@ -156,21 +153,24 @@ export default function CreateScreen() {
                 </View>
                 <View>
                   <AppText variant="captionMedium" color="primary">
-                    Selling textbooks, notes, or hostel gear?
+                    Listing textbooks or lab gear?
                   </AppText>
                   <AppText variant="caption" color="secondary">
-                    List on NIU Book Exchange (₹)
+                    Open NIU Book Exchange (₹)
                   </AppText>
                 </View>
               </View>
               <ChevronRight size={16} color={theme.colors.textSecondary} />
-            </Pressable>
+            </ScalePressable>
+            </Reveal>
 
+            <Reveal delay={130} distance={10}>
             <CreatePostForm
               onPublish={handlePublishPost}
               isLoading={createPostMutation.isPending}
               onCancel={() => router.back()}
             />
+            </Reveal>
           </>
         ) : (
           <View style={styles.projectFormCard}>
@@ -178,16 +178,17 @@ export default function CreateScreen() {
               NIU COLLABORATION HUB
             </AppText>
             <AppText variant="h1" serif color="primary" style={styles.title}>
-              Launch a Student Project
+              Launch a Project
             </AppText>
-            <AppText variant="bodySmall" color="secondary" style={{ marginBottom: 12 }}>
-              Recruit verified NIU teammates for hackathons, research labs, or capstone builds.
+            <AppText variant="bodySmall" color="secondary" style={{ marginBottom: 14 }}>
+              Recruit verified NIU teammates for labs and hackathons.
             </AppText>
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
               {[
                 {
-                  label: '⚡ CodeSprint AI Agent',
+                  label: 'CodeSprint AI Agent',
+                  icon: Cpu,
                   title: 'NIU Campus RAG Study Copilot',
                   tagline: 'Instant semester PYQ & syllabus Q&A assistant for NIU students',
                   desc: 'Building a retrieval-augmented study assistant trained on NIU SET syllabi and previous-year question papers for NIU CodeSprint 2026.',
@@ -195,7 +196,8 @@ export default function CreateScreen() {
                   skills: 'Python, LangChain, FastAPI, React Native',
                 },
                 {
-                  label: '🤖 SIH Smart Campus',
+                  label: 'SIH Smart Campus',
+                  icon: Radio,
                   title: 'Smart Energy & Classroom Telemetry',
                   tagline: 'IoT occupancy & power optimization across NIU academic blocks',
                   desc: 'Designing low-cost ESP32 sensor nodes and a real-time analytics dashboard for Smart India Hackathon 2026.',
@@ -203,37 +205,46 @@ export default function CreateScreen() {
                   skills: 'ESP32, Embedded C, TypeScript, MQTT',
                 },
                 {
-                  label: '🎨 Open Source UI Kit',
+                  label: 'NIU Design Kit',
+                  icon: Layers,
                   title: 'NIU Student Design System',
                   tagline: 'Accessible React Native & Web components for student clubs',
                   desc: 'Creating an open-source component library and Figma kit so every NIU society can ship event microsites in hours.',
                   cat: 'Design' as ProjectCategory,
                   skills: 'Figma, React Native, TypeScript',
                 },
-              ].map((tpl) => (
-                <Pressable
-                  key={tpl.label}
-                  onPress={() => {
-                    setProjTitle(tpl.title);
-                    setProjTagline(tpl.tagline);
-                    setProjDesc(tpl.desc);
-                    setProjCategory(tpl.cat);
-                    setProjSkills(tpl.skills);
-                  }}
-                  style={{
-                    paddingHorizontal: 10,
-                    paddingVertical: 6,
-                    borderRadius: theme.radius.full,
-                    backgroundColor: theme.colors.surface,
-                    borderWidth: 1,
-                    borderColor: theme.colors.border,
-                  }}
-                >
-                  <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
-                    {tpl.label}
-                  </AppText>
-                </Pressable>
-              ))}
+              ].map((tpl) => {
+                const TplIcon = tpl.icon;
+                return (
+                  <ScalePressable
+                    key={tpl.label}
+                    pressedScale={0.95}
+                    onPress={() => {
+                      setProjTitle(tpl.title);
+                      setProjTagline(tpl.tagline);
+                      setProjDesc(tpl.desc);
+                      setProjCategory(tpl.cat);
+                      setProjSkills(tpl.skills);
+                    }}
+                    contentStyle={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 6,
+                      paddingHorizontal: 11,
+                      paddingVertical: 6,
+                      borderRadius: theme.radius.full,
+                      backgroundColor: theme.colors.surface,
+                      borderWidth: 1,
+                      borderColor: theme.colors.border,
+                    }}
+                  >
+                    <TplIcon size={12} color={theme.colors.maroon} />
+                    <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                      {tpl.label}
+                    </AppText>
+                  </ScalePressable>
+                );
+              })}
             </View>
 
             <AppText variant="captionMedium" color="secondary" style={styles.fieldLabel}>
@@ -314,6 +325,7 @@ export default function CreateScreen() {
             />
           </View>
         )}
+        </PageTransitionView>
       </View>
     </ScreenContainer>
   );

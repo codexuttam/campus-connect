@@ -112,7 +112,7 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
                 community.isJoined ? (
                   <Check size={16} color={theme.colors.textPrimary} strokeWidth={2.4} />
                 ) : (
-                  <Plus size={16} color="#FBF7EF" strokeWidth={2.4} />
+                  <Plus size={16} color="#FFFFFF" strokeWidth={2.4} />
                 )
               }
               onPress={onToggleJoin}

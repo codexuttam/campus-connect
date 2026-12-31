@@ -5,6 +5,7 @@ import { ScreenContainer } from '../components/common/ScreenContainer';
 import { AppHeader } from '../components/ui/AppHeader';
 import { AppText } from '../components/ui/AppText';
 import { CreatePostForm } from '../features/feed/components/CreatePostForm';
+import { Reveal } from '../components/motion';
 import { useCreatePost } from '../features/feed/hooks/useFeed';
 import { PostCategory, PostVisibility } from '../features/feed/types';
 import { theme } from '../theme';
@@ -37,10 +38,10 @@ export default function CreatePostModalScreen() {
         borderBottom={false}
       />
 
-      <View style={styles.content}>
+      <Reveal delay={40} distance={10} style={styles.content}>
         <View style={styles.kickerSection}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            CAMPUS DISCOURSE
+            NIU DISCOURSE
           </AppText>
           <AppText variant="h2" serif color="primary" style={styles.title}>
             Share an Update
@@ -52,7 +53,7 @@ export default function CreatePostModalScreen() {
           isLoading={createPostMutation.isPending}
           onCancel={() => router.back()}
         />
-      </View>
+      </Reveal>
     </ScreenContainer>
   );
 }

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
+import { ScalePressable } from '../../../components/motion';
 import { Story } from '../types';
 import { theme } from '../../../theme';
 
@@ -12,12 +13,12 @@ export interface StoryItemProps {
 
 export const StoryItem: React.FC<StoryItemProps> = ({ story, onPress }) => {
   const isViewed = story.isViewed;
-  const isClub = story.type === 'club' || story.type === 'society';
 
   return (
-    <Pressable
+    <ScalePressable
       onPress={onPress}
-      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      pressedScale={0.93}
+      contentStyle={styles.container}
       accessibilityRole="button"
       accessibilityLabel={`View story from ${story.author.fullName}`}
     >
@@ -40,9 +41,9 @@ export const StoryItem: React.FC<StoryItemProps> = ({ story, onPress }) => {
         align="center"
         style={styles.authorName}
       >
-        {isClub ? story.author.fullName.split(' ')[0] : story.author.fullName.split(' ')[0]}
+        {story.author.fullName.split(' ')[0]}
       </AppText>
-    </Pressable>
+    </ScalePressable>
   );
 };
 
@@ -51,18 +52,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 66,
   },
-  pressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
   avatarRing: {
-    width: 52,
-    height: 52,
+    width: 54,
+    height: 54,
     borderRadius: theme.radius.full,
-    padding: 2,
+    padding: 2.5,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.card,
   },
   avatarRingUnviewed: {
     borderWidth: 2,
@@ -71,12 +68,12 @@ const styles = StyleSheet.create({
   avatarRingViewed: {
     borderWidth: 1.5,
     borderColor: theme.colors.border,
-    opacity: 0.8,
+    opacity: 0.78,
   },
   authorName: {
-    marginTop: 4,
+    marginTop: 5,
     width: '100%',
-    fontSize: 10,
+    fontSize: 10.5,
     fontFamily: theme.fontFamilies.sans.medium,
   },
 });

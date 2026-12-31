@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
+  Animated,
   StyleSheet,
   Pressable,
   Image,
-  Dimensions,
   StyleProp,
   ViewStyle,
 } from 'react-native';
 import { Bookmark, Sparkles, CheckCircle2 } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
+import { ScalePressable } from '../../../components/motion';
 import { ProductConditionBadge } from './ProductConditionBadge';
 import { MarketplaceListing } from '../types';
 import { formatPrice, formatListingDate } from '../utils/formatters';
 import { theme } from '../../../theme';
+import { MOTION_SPRING } from '../../../theme/motion';
 
 export interface MarketplaceProductCardProps {
   listing: MarketplaceListing;
@@ -31,6 +33,19 @@ export const MarketplaceProductCard: React.FC<MarketplaceProductCardProps> = ({
   width,
 }) => {
   const [imageError, setImageError] = useState(false);
+  const saveScale = useRef(new Animated.Value(1)).current;
+  const prevSaved = useRef(listing.isSaved);
+
+  useEffect(() => {
+    if (listing.isSaved && !prevSaved.current) {
+      saveScale.setValue(0.72);
+      Animated.spring(saveScale, {
+        toValue: 1,
+        ...MOTION_SPRING.pop,
+      }).start();
+    }
+    prevSaved.current = listing.isSaved;
+  }, [listing.isSaved, saveScale]);
 
   const coverImage =
     listing.images.find((img) => img.isCover)?.imageUrl ||
@@ -47,22 +62,19 @@ export const MarketplaceProductCard: React.FC<MarketplaceProductCardProps> = ({
   );
 
   return (
-    <View
+    <ScalePressable
+      onPress={onPress}
+      pressedScale={0.978}
       style={[
         styles.card,
         width ? { width } : styles.defaultWidth,
         style,
       ]}
+      contentStyle={styles.mainPressable}
+      accessibilityRole="button"
+      accessibilityLabel={`${listing.title}, ${formattedPrice}`}
     >
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.mainPressable,
-          pressed && styles.pressed,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel={`${listing.title}, ${formattedPrice}`}
-      >
+      <View style={styles.mainPressable}>
         {/* 1:1 Aspect Ratio Product Thumbnail Container */}
         <View style={styles.imageContainer}>
           {imageError ? (
@@ -155,7 +167,7 @@ export const MarketplaceProductCard: React.FC<MarketplaceProductCardProps> = ({
             )}
           </View>
         </View>
-      </Pressable>
+      </View>
 
       {/* Bookmark Icon Button: Positioned as sibling overlay on top of card */}
       {onToggleSave && (
@@ -170,15 +182,17 @@ export const MarketplaceProductCard: React.FC<MarketplaceProductCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel={listing.isSaved ? 'Unsave listing' : 'Save listing'}
         >
-          <Bookmark
-            size={15}
-            color={listing.isSaved ? theme.colors.maroon : theme.colors.textPrimary}
-            fill={listing.isSaved ? theme.colors.maroon : 'transparent'}
-            strokeWidth={2}
-          />
+          <Animated.View style={{ transform: [{ scale: saveScale }] }}>
+            <Bookmark
+              size={15}
+              color={listing.isSaved ? theme.colors.maroon : theme.colors.textPrimary}
+              fill={listing.isSaved ? theme.colors.maroon : 'transparent'}
+              strokeWidth={2}
+            />
+          </Animated.View>
         </Pressable>
       )}
-    </View>
+    </ScalePressable>
   );
 };
 
@@ -220,12 +234,12 @@ const styles = StyleSheet.create({
   },
   soldOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(48, 43, 40, 0.6)',
+    backgroundColor: 'rgba(32, 32, 39, 0.62)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   soldPill: {
-    backgroundColor: '#302B28',
+    backgroundColor: '#202027',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.xs,
@@ -233,14 +247,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   soldText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 11,
     letterSpacing: 0.8,
   },
   reservedOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(243, 235, 221, 0.5)',
+    backgroundColor: 'rgba(247, 247, 249, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -262,13 +276,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 7,
     left: 7,
-    backgroundColor: 'rgba(48, 43, 40, 0.72)',
+    backgroundColor: 'rgba(32, 32, 39, 0.78)',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: theme.radius.xs,
   },
   cornerPillText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontSize: 9.5,
     fontWeight: '700',
     letterSpacing: 0.4,
@@ -281,7 +295,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(251, 247, 239, 0.9)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,

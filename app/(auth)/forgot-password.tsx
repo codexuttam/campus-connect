@@ -8,6 +8,7 @@ import { AppText } from '../../components/ui/AppText';
 import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppCard } from '../../components/ui/AppCard';
+import { Reveal, NiuCrestMark } from '../../components/motion';
 import { validateEmail } from '../../features/auth/validation';
 import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
@@ -66,17 +67,20 @@ export default function ForgotPasswordScreen() {
 
       <View style={styles.content}>
         {/* Editorial Heading */}
-        <View style={styles.headingSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            NIU CONNECT · ACCOUNT RECOVERY
-          </AppText>
+        <Reveal delay={40} distance={8} style={styles.headingSection}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <NiuCrestMark size={22} />
+            <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
+              NIU CONNECT · RECOVERY
+            </AppText>
+          </View>
           <AppText variant="h1" serif color="primary" style={styles.title}>
             Reset Password
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Enter your @niu.edu.in or registered email address to receive password reset instructions.
+            Enter your @niu.edu.in address for a recovery link.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* Error notification banner */}
         {(generalError || authError) && (
@@ -90,6 +94,7 @@ export default function ForgotPasswordScreen() {
 
         {/* Success Card */}
         {successMessage ? (
+          <Reveal delay={60} distance={10} scaleIn>
           <AppCard variant="default" padding="lg" style={styles.successCard}>
             <View style={styles.successIconBox}>
               <CheckCircle2 size={32} color={theme.colors.success} />
@@ -110,11 +115,12 @@ export default function ForgotPasswordScreen() {
               style={styles.returnButton}
             />
           </AppCard>
+          </Reveal>
         ) : (
-          <View style={styles.form}>
+          <Reveal delay={130} distance={10} style={styles.form}>
             <AppInput
-              label="Email Address"
-              placeholder="student@university.edu"
+              label="NIU Institutional Email"
+              placeholder="student@niu.edu.in"
               value={email}
               onChangeText={(text) => {
                 setEmail(text);
@@ -162,7 +168,7 @@ export default function ForgotPasswordScreen() {
                 </AppText>
               </Pressable>
             </View>
-          </View>
+          </Reveal>
         )}
       </View>
     </ScreenContainer>

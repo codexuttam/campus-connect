@@ -8,6 +8,7 @@ import { AppText } from '../../components/ui/AppText';
 import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { Divider } from '../../components/ui/Divider';
+import { Reveal, NiuCrestMark } from '../../components/motion';
 import { validateEmail } from '../../features/auth/validation';
 import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
@@ -86,17 +87,20 @@ export default function LoginScreen() {
 
       <View style={styles.content}>
         {/* Editorial Heading */}
-        <View style={styles.headingSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            NIU CONNECT · WELCOME BACK
-          </AppText>
+        <Reveal delay={40} distance={8} style={styles.headingSection}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <NiuCrestMark size={22} />
+            <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
+              NIU CONNECT · SIGN IN
+            </AppText>
+          </View>
           <AppText variant="h1" serif color="primary" style={styles.title}>
-            Sign in to NIU Connect
+            Welcome back
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Sign in with your Noida International University email or ERP account.
+            Use your @niu.edu.in email or ERP credentials.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* Error notification banner */}
         {(generalError || authError) && (
@@ -109,7 +113,7 @@ export default function LoginScreen() {
         )}
 
         {/* Input Fields */}
-        <View style={styles.form}>
+        <Reveal delay={130} distance={10} style={styles.form}>
           <AppInput
             label="NIU Institutional Email"
             placeholder="student@niu.edu.in"
@@ -203,7 +207,7 @@ export default function LoginScreen() {
             onPress={handleGoogleLogin}
             style={styles.googleButton}
           />
-        </View>
+        </Reveal>
 
         {/* Footer Link to Registration */}
         <View style={styles.footerRow}>

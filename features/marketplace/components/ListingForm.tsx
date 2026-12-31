@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
   stepNumActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   stepLine: {
     width: 32,
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   chipLabelActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   input: {
     backgroundColor: theme.colors.surface,

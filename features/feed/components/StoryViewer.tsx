@@ -1,20 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Modal,
   View,
+  Animated,
   StyleSheet,
   Pressable,
   Dimensions,
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { IconButton } from '../../../components/ui/IconButton';
+import {
+  NiuCrestMark,
+  ArchitecturalGridBackdrop,
+  PageTransitionView,
+} from '../../../components/motion';
 import { Story } from '../types';
 import { theme } from '../../../theme';
+import { MOTION_EASING } from '../../../theme/motion';
 
 export interface StoryViewerProps {
   visible: boolean;
@@ -25,6 +32,7 @@ export interface StoryViewerProps {
 }
 
 const { width } = Dimensions.get('window');
+const STORY_DURATION_MS = 6500;
 
 export const StoryViewer: React.FC<StoryViewerProps> = ({
   visible,
@@ -35,6 +43,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     setCurrentIndex(initialIndex);
@@ -43,10 +52,26 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   const currentStory = stories[currentIndex];
 
   useEffect(() => {
-    if (visible && currentStory) {
-      onRecordView?.(currentStory.id);
-    }
-  }, [visible, currentIndex, currentStory, onRecordView]);
+    if (!visible || !currentStory) return;
+    onRecordView?.(currentStory.id);
+
+    progress.setValue(0);
+    const anim = Animated.timing(progress, {
+      toValue: 100,
+      duration: STORY_DURATION_MS,
+      easing: MOTION_EASING.linear,
+      useNativeDriver: false,
+    });
+    anim.start(({ finished }) => {
+      if (!finished) return;
+      if (currentIndex < stories.length - 1) {
+        setCurrentIndex((prev) => prev + 1);
+      } else {
+        onClose();
+      }
+    });
+    return () => anim.stop();
+  }, [visible, currentIndex, currentStory, stories.length, onClose, onRecordView, progress]);
 
   if (!visible || !currentStory) return null;
 
@@ -64,6 +89,11 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     }
   };
 
+  const activeBarWidth = progress.interpolate({
+    inputRange: [0, 100],
+    outputRange: ['0%', '100%'],
+  });
+
   return (
     <Modal
       visible={visible}
@@ -80,23 +110,17 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           },
         ]}
       >
-        {/* Top Progress Bars */}
+        {/* Top Live-Sweeping Progress Bars */}
         <View style={styles.progressRow}>
           {stories.map((s, idx) => (
             <View key={s.id} style={styles.progressBarBg}>
-              <View
-                style={[
-                  styles.progressBarFill,
-                  {
-                    width:
-                      idx < currentIndex
-                        ? '100%'
-                        : idx === currentIndex
-                        ? '100%'
-                        : '0%',
-                  },
-                ]}
-              />
+              {idx < currentIndex ? (
+                <View style={[styles.progressBarFill, { width: '100%' }]} />
+              ) : idx === currentIndex ? (
+                <Animated.View
+                  style={[styles.progressBarFill, { width: activeBarWidth }]}
+                />
+              ) : null}
             </View>
           ))}
         </View>
@@ -109,7 +133,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               size="sm"
               style={{ backgroundColor: currentStory.bgColor || theme.colors.maroon }}
             />
-            <View style={styles.authorInfo}>
+            <View>
               <View style={styles.nameBadgeRow}>
                 <AppText variant="bodySmallMedium" style={styles.authorName}>
                   {currentStory.author.fullName}
@@ -135,24 +159,31 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           />
         </View>
 
-        {/* Story Central Card */}
-        <View style={styles.storyCard}>
-          <View style={styles.emblemContainer}>
-            <Sparkles size={20} color={theme.colors.maroon} />
-          </View>
+        {/* Story Central Editorial Card */}
+        <PageTransitionView
+          transitionKey={currentStory.id}
+          direction="left"
+          style={styles.storyCardOuter}
+        >
+          <View style={styles.storyCard}>
+            <ArchitecturalGridBackdrop opacity={0.055} />
+            <View style={styles.emblemContainer}>
+              <NiuCrestMark size={28} />
+            </View>
 
-          {currentStory.title ? (
-            <AppText variant="h2" serif color="primary" align="center" style={styles.storyTitle}>
-              {currentStory.title}
+            {currentStory.title ? (
+              <AppText variant="h2" serif color="primary" align="center" style={styles.storyTitle}>
+                {currentStory.title}
+              </AppText>
+            ) : null}
+
+            <AppText variant="bodyLarge" color="primary" align="center" style={styles.storyContent}>
+              {currentStory.textSnippet}
             </AppText>
-          ) : null}
+          </View>
+        </PageTransitionView>
 
-          <AppText variant="bodyLarge" color="primary" align="center" style={styles.storyContent}>
-            {currentStory.textSnippet}
-          </AppText>
-        </View>
-
-        {/* Left & Right Invisible Tap Handlers */}
+        {/* Left & Right Tap Navigation Zones */}
         <Pressable
           style={styles.leftTapArea}
           onPress={handlePrev}
@@ -171,13 +202,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1E1A18EE',
+    backgroundColor: 'rgba(24, 24, 30, 0.94)',
     paddingHorizontal: theme.spacing.screenPadding,
     justifyContent: 'space-between',
   },
   progressRow: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 5,
     width: '100%',
     height: 3,
     marginBottom: theme.spacing.sm,
@@ -186,12 +217,12 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 3,
     borderRadius: theme.radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.24)',
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: theme.colors.textInverse,
+    backgroundColor: '#FFFFFF',
   },
   header: {
     flexDirection: 'row',
@@ -204,7 +235,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
   },
-  authorInfo: {},
   nameBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -217,6 +247,10 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.7)',
     fontSize: 11,
   },
+  storyCardOuter: {
+    zIndex: 5,
+    marginVertical: 'auto',
+  },
   storyCard: {
     backgroundColor: theme.colors.card,
     borderRadius: theme.radius.card,
@@ -226,16 +260,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 280,
-    zIndex: 5,
-    marginVertical: 'auto',
+    overflow: 'hidden',
+    position: 'relative',
   },
   emblemContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.maroonLight,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: theme.spacing.md,
   },
   storyTitle: {
@@ -244,6 +272,7 @@ const styles = StyleSheet.create({
   },
   storyContent: {
     lineHeight: 24,
+    maxWidth: 320,
   },
   leftTapArea: {
     position: 'absolute',

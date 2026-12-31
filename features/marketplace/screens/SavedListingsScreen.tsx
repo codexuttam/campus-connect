@@ -13,6 +13,7 @@ import { AppHeader } from '../../../components/ui/AppHeader';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { Reveal } from '../../../components/motion';
 import { MarketplaceProductCard } from '../components/MarketplaceProductCard';
 import { MarketplaceProductSkeletonGrid } from '../components/MarketplaceProductSkeleton';
 import { useSavedListings, useToggleSaveListing } from '../hooks/useMarketplace';
@@ -38,18 +39,20 @@ export const SavedListingsScreen: React.FC = () => {
   const availableCount = savedListings.filter((l) => l.status === 'active').length;
   const soldCount = savedListings.filter((l) => l.status === 'sold').length;
 
-  const renderItem = ({ item }: { item: MarketplaceListing }) => (
-    <MarketplaceProductCard
-      listing={item}
-      width={cardWidth}
-      onPress={() =>
-        router.push({
-          pathname: '/marketplace/[id]',
-          params: { id: item.id },
-        })
-      }
-      onToggleSave={() => toggleSaveMutation.mutate(item.id)}
-    />
+  const renderItem = ({ item, index }: { item: MarketplaceListing; index: number }) => (
+    <Reveal index={index} distance={10}>
+      <MarketplaceProductCard
+        listing={item}
+        width={cardWidth}
+        onPress={() =>
+          router.push({
+            pathname: '/marketplace/[id]',
+            params: { id: item.id },
+          })
+        }
+        onToggleSave={() => toggleSaveMutation.mutate(item.id)}
+      />
+    </Reveal>
   );
 
   return (

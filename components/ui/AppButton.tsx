@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Animated,
   Pressable,
   ActivityIndicator,
   StyleSheet,
@@ -10,6 +11,12 @@ import {
   PressableProps,
 } from 'react-native';
 import { theme } from '../../theme';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  USE_NATIVE_DRIVER,
+} from '../../theme/motion';
 import { AppText } from './AppText';
 import { ButtonVariant, ButtonSize } from '../../types/theme';
 
@@ -39,57 +46,89 @@ export const AppButton: React.FC<AppButtonProps> = ({
   style,
   textStyle,
   onPress,
+  onPressIn,
+  onPressOut,
   ...rest
 }) => {
   const isInteractive = !disabled && !loading;
+  const scale = useRef(new Animated.Value(1)).current;
 
   const sizeStyle = sizeStyles[size];
   const variantConfig = getVariantStyle(variant, disabled);
 
+  const handlePressIn: PressableProps['onPressIn'] = (e) => {
+    if (isInteractive) {
+      Animated.timing(scale, {
+        toValue: 0.972,
+        duration: MOTION_DURATION.instant,
+        easing: MOTION_EASING.tactile,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start();
+    }
+    onPressIn?.(e);
+  };
+
+  const handlePressOut: PressableProps['onPressOut'] = (e) => {
+    Animated.spring(scale, {
+      toValue: 1,
+      ...MOTION_SPRING.tactile,
+    }).start();
+    onPressOut?.(e);
+  };
+
   return (
-    <Pressable
-      onPress={isInteractive ? onPress : undefined}
-      disabled={!isInteractive}
-      style={({ pressed }) => [
-        styles.base,
-        sizeStyle.container,
-        variantConfig.container,
+    <Animated.View
+      style={[
         fullWidth && styles.fullWidth,
-        pressed && isInteractive && variantConfig.pressed,
-        disabled && styles.disabled,
+        { transform: [{ scale }] },
         style,
       ]}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !isInteractive, busy: loading }}
-      {...rest}
     >
-      {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variantConfig.loaderColor}
-          style={styles.loader}
-        />
-      ) : (
-        <View style={styles.contentRow}>
-          {leadingIcon ? <View style={styles.leadingIcon}>{leadingIcon}</View> : null}
-          <AppText
-            variant={size === 'sm' ? 'buttonSmall' : 'button'}
-            style={[
-              styles.text,
-              { color: variantConfig.textColor },
-              textStyle,
-            ]}
-          >
-            {title}
-          </AppText>
-          {trailingIcon ? <View style={styles.trailingIcon}>{trailingIcon}</View> : null}
-        </View>
-      )}
-    </Pressable>
+      <Pressable
+        onPress={isInteractive ? onPress : undefined}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        disabled={!isInteractive}
+        style={({ pressed }) => [
+          styles.base,
+          sizeStyle.container,
+          variantConfig.container,
+          fullWidth && styles.fullWidth,
+          pressed && isInteractive && variantConfig.pressed,
+          disabled && styles.disabled,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !isInteractive, busy: loading }}
+        {...rest}
+      >
+        {loading ? (
+          <ActivityIndicator
+            size="small"
+            color={variantConfig.loaderColor}
+            style={styles.loader}
+          />
+        ) : (
+          <View style={styles.contentRow}>
+            {leadingIcon ? <View style={styles.leadingIcon}>{leadingIcon}</View> : null}
+            <AppText
+              variant={size === 'sm' ? 'buttonSmall' : 'button'}
+              style={[
+                styles.text,
+                { color: variantConfig.textColor },
+                textStyle,
+              ]}
+            >
+              {title}
+            </AppText>
+            {trailingIcon ? <View style={styles.trailingIcon}>{trailingIcon}</View> : null}
+          </View>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 };
 
-const getVariantStyle = (variant: ButtonVariant, disabled: boolean) => {
+const getVariantStyle = (variant: ButtonVariant, _disabled: boolean) => {
   switch (variant) {
     case 'secondary':
       return {

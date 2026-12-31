@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   reasonChipTextSelected: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   reasonHint: {
     marginBottom: theme.spacing.md,

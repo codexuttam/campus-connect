@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   View,
+  Animated,
   Pressable,
   StyleSheet,
   ViewStyle,
@@ -8,6 +9,12 @@ import {
   PressableProps,
 } from 'react-native';
 import { theme } from '../../theme';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  USE_NATIVE_DRIVER,
+} from '../../theme/motion';
 import { CardVariant } from '../../types/theme';
 
 export interface AppCardProps extends Omit<PressableProps, 'style'> {
@@ -24,28 +31,53 @@ export const AppCard: React.FC<AppCardProps> = ({
   children,
   style,
   onPress,
+  onPressIn,
+  onPressOut,
   ...rest
 }) => {
   const isPressable = typeof onPress === 'function';
   const paddingStyle = paddingStyles[padding];
   const variantStyle = getVariantStyle(variant);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn: PressableProps['onPressIn'] = (e) => {
+    Animated.timing(scale, {
+      toValue: 0.986,
+      duration: MOTION_DURATION.instant,
+      easing: MOTION_EASING.tactile,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+    onPressIn?.(e);
+  };
+
+  const handlePressOut: PressableProps['onPressOut'] = (e) => {
+    Animated.spring(scale, {
+      toValue: 1,
+      ...MOTION_SPRING.tactile,
+    }).start();
+    onPressOut?.(e);
+  };
 
   if (isPressable) {
     return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.base,
-          variantStyle.container,
-          paddingStyle,
-          pressed && variantStyle.pressed,
-          style,
-        ]}
-        accessibilityRole="button"
-        {...rest}
-      >
-        {children}
-      </Pressable>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Pressable
+          onPress={onPress}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          style={({ pressed }) => [
+            styles.base,
+            variantStyle.container,
+            paddingStyle,
+            pressed && variantStyle.pressed,
+            style,
+          ]}
+          accessibilityRole="button"
+          {...rest}
+        >
+          {children}
+        </Pressable>
+      </Animated.View>
     );
   }
 
@@ -88,7 +120,7 @@ const getVariantStyle = (variant: CardVariant) => {
           borderWidth: 1,
         },
         pressed: {
-          opacity: 0.9,
+          opacity: 0.92,
         },
       };
     case 'olive':
@@ -99,7 +131,7 @@ const getVariantStyle = (variant: CardVariant) => {
           borderWidth: 1,
         },
         pressed: {
-          opacity: 0.9,
+          opacity: 0.92,
         },
       };
     case 'default':

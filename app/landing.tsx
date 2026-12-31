@@ -18,15 +18,20 @@ import {
   Bell,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
-  CheckCircle2,
-  Lock,
-  Mail,
-  User,
 } from 'lucide-react-native';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { AppText } from '../components/ui/AppText';
 import { AppButton } from '../components/ui/AppButton';
+import {
+  NiuCrestMark,
+  ArchitecturalGridBackdrop,
+  HolographicSheen,
+  KineticPulseDot,
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+  AnimatedCounter,
+} from '../components/motion';
 import { theme } from '../theme';
 import { showAlert } from '../services/dialog';
 
@@ -44,42 +49,42 @@ const FEATURE_TILES = [
   {
     id: 'events',
     label: 'Events & Sessions',
-    desc: 'Campus fests, IEEE talks, seminars & cultural nights with 1-tap RSVP.',
+    desc: 'Fests, talks & 1-tap digital passes.',
     icon: Calendar,
     route: '/campus/events',
   },
   {
     id: 'hackathons',
     label: 'Hackathons',
-    desc: 'NIU CodeSprint, SIH internal rounds, prize pools & team formation.',
+    desc: 'CodeSprint, SIH rounds & squad builder.',
     icon: Code2,
     route: '/campus/hackathons',
   },
   {
     id: 'books',
     label: 'Book Exchange',
-    desc: 'Buy, sell, or swap engineering textbooks & handwritten notes in ₹.',
+    desc: 'Peer textbooks & notes in ₹.',
     icon: BookOpen,
     route: '/marketplace',
   },
   {
     id: 'webinars',
     label: 'Webinars',
-    desc: 'Live sessions with industry mentors, alumni & research professors.',
+    desc: 'Live mentor sessions & speaker Q&A.',
     icon: Video,
     route: '/campus/webinars',
   },
   {
     id: 'communities',
     label: 'Communities',
-    desc: '128+ verified student clubs including NIU Coding Club & AI/ML Group.',
+    desc: '128 verified technical & cultural clubs.',
     icon: Users,
     route: '/campus/communities',
   },
   {
     id: 'announcements',
     label: 'Announcements',
-    desc: 'Official university circulars, exam schedules & library notices.',
+    desc: 'Circulars, exam notices & library hours.',
     icon: Bell,
     route: '/(tabs)',
   },
@@ -104,9 +109,7 @@ export default function PublicLandingScreen() {
           onPress={() => setActivePage('landing')}
           style={styles.brandRow}
         >
-          <View style={styles.diamondOuter}>
-            <View style={styles.diamondInner} />
-          </View>
+          <NiuCrestMark size={28} />
           <AppText variant="h2" serif style={styles.brandTitle}>
             NIU Connect
           </AppText>
@@ -173,104 +176,131 @@ export default function PublicLandingScreen() {
       </View>
 
       {/* ================= HERO SECTION (ALWAYS VISIBLE ON LANDING) ================= */}
+      <PageTransitionView transitionKey={activePage}>
       {activePage === 'landing' && (
         <View style={styles.pageContent}>
           <View style={[styles.heroCard, isWide && styles.heroCardWide]}>
-            {/* Geometric Diamond Accents */}
+            <ArchitecturalGridBackdrop opacity={0.055} />
             <View style={styles.diamondBgTop} />
             <View style={styles.diamondBgBottom} />
 
             <View style={[styles.heroLeft, isWide && { flex: 1.15 }]}>
-              <View style={styles.uniBadge}>
-                <View style={styles.miniDiamond} />
-                <AppText variant="captionMedium" color="primary">
-                  Noida International University
+              <Reveal delay={40} distance={8}>
+                <View style={styles.uniBadge}>
+                  <KineticPulseDot size={6} color={theme.colors.maroon} />
+                  <AppText variant="captionMedium" color="primary">
+                    Noida International University · ERP Verified
+                  </AppText>
+                </View>
+              </Reveal>
+
+              <Reveal delay={110} distance={10}>
+                <AppText variant="h1" serif style={styles.heroHeading}>
+                  NIU Connect
                 </AppText>
-              </View>
+                <AppText variant="h2" serif style={styles.heroSubheading}>
+                  Your Campus. Your Community.
+                </AppText>
+              </Reveal>
 
-              <AppText variant="h1" serif style={styles.heroHeading}>
-                NIU Connect ✦
-              </AppText>
-              <AppText variant="h2" serif style={styles.heroSubheading}>
-                Your Campus. Your Community.
-              </AppText>
+              <Reveal delay={170} distance={8}>
+                <AppText variant="body" color="secondary" style={styles.heroDescription}>
+                  Hackathons, verified societies, academic resources, and peer book exchange in one institutional space.
+                </AppText>
+              </Reveal>
 
-              <AppText variant="body" color="secondary" style={styles.heroDescription}>
-                A student-first platform to collaborate, learn, participate in hackathons, attend webinars, exchange books and stay updated with every college event.
-              </AppText>
+              <Reveal delay={230} distance={8}>
+                <View style={styles.heroCtaRow}>
+                  <ScalePressable
+                    onPress={() => router.push('/(tabs)')}
+                    contentStyle={styles.joinBtn}
+                  >
+                    <AppText variant="button" style={styles.joinBtnText}>
+                      Enter NIU Connect
+                    </AppText>
+                    <ArrowRight size={16} color="#FFFFFF" />
+                  </ScalePressable>
 
-              <View style={styles.heroCtaRow}>
-                <Pressable
-                  onPress={() => router.push('/(tabs)')}
-                  style={styles.joinBtn}
-                >
-                  <AppText variant="button" style={styles.joinBtnText}>
-                    Join NIU Connect
-                  </AppText>
-                  <ArrowRight size={16} color="#FFFFFF" />
-                </Pressable>
+                  <ScalePressable
+                    onPress={() => router.push('/admin')}
+                    contentStyle={styles.organizerBtn}
+                  >
+                    <AppText variant="button" color="primary">
+                      Admin Portal
+                    </AppText>
+                  </ScalePressable>
 
-                <Pressable
-                  onPress={() => router.push('/admin')}
-                  style={styles.organizerBtn}
-                >
-                  <AppText variant="button" color="primary">
-                    For Organizers & Admins
-                  </AppText>
-                </Pressable>
-
-                <Pressable
-                  onPress={() => router.push('/marketplace')}
-                  style={styles.organizerBtn}
-                >
-                  <BookOpen size={15} color={theme.colors.maroon} />
-                  <AppText variant="button" style={{ color: theme.colors.maroon }}>
-                    Book Exchange
-                  </AppText>
-                </Pressable>
-              </View>
-
-              <View style={styles.heroStatsStrip}>
-                <View>
-                  <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
-                    4,862+
-                  </AppText>
-                  <AppText variant="caption" color="secondary">
-                    Verified Students
-                  </AppText>
+                  <ScalePressable
+                    onPress={() => router.push('/marketplace')}
+                    contentStyle={[styles.organizerBtn, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
+                  >
+                    <BookOpen size={15} color={theme.colors.maroon} />
+                    <AppText variant="button" style={{ color: theme.colors.maroon }}>
+                      Book Exchange
+                    </AppText>
+                  </ScalePressable>
                 </View>
-                <View style={styles.statDivider} />
-                <View>
-                  <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
-                    128
-                  </AppText>
-                  <AppText variant="caption" color="secondary">
-                    Active Communities
-                  </AppText>
+              </Reveal>
+
+              <Reveal delay={290} distance={8}>
+                <View style={styles.heroStatsStrip}>
+                  <View>
+                    <AnimatedCounter
+                      value={4862}
+                      suffix="+"
+                      variant="h3"
+                      style={{ color: theme.colors.maroon }}
+                    />
+                    <AppText variant="caption" color="secondary">
+                      Verified Students
+                    </AppText>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View>
+                    <AnimatedCounter
+                      value={128}
+                      variant="h3"
+                      delay={140}
+                      style={{ color: theme.colors.maroon }}
+                    />
+                    <AppText variant="caption" color="secondary">
+                      Societies
+                    </AppText>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View>
+                    <AnimatedCounter
+                      value={36}
+                      suffix="+"
+                      variant="h3"
+                      delay={200}
+                      style={{ color: theme.colors.maroon }}
+                    />
+                    <AppText variant="caption" color="secondary">
+                      Campus Events
+                    </AppText>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View>
+                    <AnimatedCounter
+                      value={3}
+                      prefix="₹"
+                      suffix="L+"
+                      formatCommas={false}
+                      variant="h3"
+                      delay={260}
+                      style={{ color: theme.colors.maroon }}
+                    />
+                    <AppText variant="caption" color="secondary">
+                      Prize Pools
+                    </AppText>
+                  </View>
                 </View>
-                <View style={styles.statDivider} />
-                <View>
-                  <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
-                    36+
-                  </AppText>
-                  <AppText variant="caption" color="secondary">
-                    Events & Hackathons
-                  </AppText>
-                </View>
-                <View style={styles.statDivider} />
-                <View>
-                  <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
-                    ₹3L+
-                  </AppText>
-                  <AppText variant="caption" color="secondary">
-                    Prize Pools
-                  </AppText>
-                </View>
-              </View>
+              </Reveal>
             </View>
 
             {/* Right: NIU Campus Dome Visual Card */}
-            <View style={[styles.heroRight, isWide && { flex: 0.95 }]}>
+            <Reveal delay={180} distance={12} scaleIn style={[styles.heroRight, isWide && { flex: 0.95 }]}>
               <View style={styles.campusPhotoFrame}>
                 <Image
                   source={{
@@ -279,41 +309,46 @@ export default function PublicLandingScreen() {
                   style={styles.campusPhoto}
                   resizeMode="cover"
                 />
+                <HolographicSheen tint="rgba(255, 255, 255, 0.2)" />
                 <View style={styles.campusOverlayBadge}>
                   <ShieldCheck size={15} color={theme.colors.maroon} />
-                  <AppText variant="captionMedium" color="primary">
+                  <AppText variant="captionMedium" color="primary" style={{ flex: 1 }}>
                     NIU Greater Noida Campus · Verified ERP Network
                   </AppText>
+                  <KineticPulseDot size={6} color={theme.colors.success} />
                 </View>
               </View>
-            </View>
+            </Reveal>
           </View>
 
-          {/* 6 Feature Cards Strip (Matching Bottom of Hero in Reference Image) */}
+          {/* 6 Feature Cards Strip */}
           <View style={styles.featureTilesRow}>
-            {FEATURE_TILES.map((tile) => {
+            {FEATURE_TILES.map((tile, idx) => {
               const Icon = tile.icon;
               return (
-                <Pressable
+                <Reveal
                   key={tile.id}
-                  onPress={() => router.push(tile.route as any)}
-                  style={[
-                    styles.featureTile,
-                    isWide ? { width: '15.5%' } : { width: '48%' },
-                  ]}
+                  index={idx}
+                  delay={180 + idx * 45}
+                  style={isWide ? { width: '15.5%' } : { width: '48%' }}
                 >
-                  <View style={styles.featureTileIcon}>
-                    <Icon size={20} color={theme.colors.maroon} />
-                  </View>
-                  <AppText
-                    variant="captionMedium"
-                    color="primary"
-                    align="center"
-                    style={styles.featureTileLabel}
+                  <ScalePressable
+                    onPress={() => router.push(tile.route as any)}
+                    contentStyle={styles.featureTile}
                   >
-                    {tile.label}
-                  </AppText>
-                </Pressable>
+                    <View style={styles.featureTileIcon}>
+                      <Icon size={20} color={theme.colors.maroon} />
+                    </View>
+                    <AppText
+                      variant="captionMedium"
+                      color="primary"
+                      align="center"
+                      style={styles.featureTileLabel}
+                    >
+                      {tile.label}
+                    </AppText>
+                  </ScalePressable>
+                </Reveal>
               );
             })}
           </View>
@@ -328,10 +363,10 @@ export default function PublicLandingScreen() {
               PLATFORM CAPABILITIES
             </AppText>
             <AppText variant="h1" serif color="primary">
-              Everything Built for NIU Scholars
+              Built for NIU Scholars
             </AppText>
-            <AppText variant="body" color="secondary" style={{ marginTop: 4 }}>
-              One unified luxury-academic network replacing fragmented WhatsApp groups and noticeboards.
+            <AppText variant="bodySmall" color="secondary" style={{ marginTop: 4 }}>
+              One institutional network across all campus schools.
             </AppText>
           </View>
 
@@ -480,7 +515,7 @@ export default function PublicLandingScreen() {
               Built for Noida International University
             </AppText>
             <AppText variant="body" color="secondary" style={{ lineHeight: 22, marginBottom: 16 }}>
-              NIU Connect unites students across the School of Engineering & Technology (SET), School of Sciences, Business, Law, and Medical Sciences into a verified, distraction-free campus ecosystem. Every account is tied to an official NIU ERP ID and institutional email.
+              Verified ERP-backed network connecting Engineering, Sciences, Business, Law, and Medical cohorts at Noida International University.
             </AppText>
             <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
               <AppButton
@@ -505,9 +540,7 @@ export default function PublicLandingScreen() {
         <View style={styles.authPreviewWrapper}>
           <View style={styles.authCard}>
             <View style={styles.brandRow}>
-              <View style={styles.diamondOuter}>
-                <View style={styles.diamondInner} />
-              </View>
+              <NiuCrestMark size={26} />
               <AppText variant="h2" serif style={styles.brandTitle}>
                 NIU Connect
               </AppText>
@@ -625,6 +658,7 @@ export default function PublicLandingScreen() {
           </View>
         </View>
       )}
+      </PageTransitionView>
     </ScreenContainer>
   );
 }

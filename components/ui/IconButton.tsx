@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Animated,
   Pressable,
   StyleSheet,
   ViewStyle,
@@ -7,6 +8,12 @@ import {
   PressableProps,
 } from 'react-native';
 import { theme } from '../../theme';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  USE_NATIVE_DRIVER,
+} from '../../theme/motion';
 
 export interface IconButtonProps extends Omit<PressableProps, 'style'> {
   icon: React.ReactNode;
@@ -27,9 +34,12 @@ export const IconButton: React.FC<IconButtonProps> = ({
   disabled = false,
   style,
   onPress,
+  onPressIn,
+  onPressOut,
   accessibilityLabel,
   ...rest
 }) => {
+  const scale = useRef(new Animated.Value(1)).current;
   const sizeConfig = sizes[size];
   const variantConfig = getVariantConfig(variant);
 
@@ -38,29 +48,52 @@ export const IconButton: React.FC<IconButtonProps> = ({
       ? sizeConfig.dimension / 2
       : theme.radius.md;
 
+  const handlePressIn: PressableProps['onPressIn'] = (e) => {
+    if (!disabled) {
+      Animated.timing(scale, {
+        toValue: 0.91,
+        duration: MOTION_DURATION.instant,
+        easing: MOTION_EASING.tactile,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start();
+    }
+    onPressIn?.(e);
+  };
+
+  const handlePressOut: PressableProps['onPressOut'] = (e) => {
+    Animated.spring(scale, {
+      toValue: 1,
+      ...MOTION_SPRING.tactile,
+    }).start();
+    onPressOut?.(e);
+  };
+
   return (
-    <Pressable
-      onPress={!disabled ? onPress : undefined}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          width: sizeConfig.dimension,
-          height: sizeConfig.dimension,
-          borderRadius,
-        },
-        variantConfig.container,
-        pressed && !disabled && variantConfig.pressed,
-        disabled && styles.disabled,
-        style,
-      ]}
-      hitSlop={8}
-      {...rest}
-    >
-      {icon}
-    </Pressable>
+    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+      <Pressable
+        onPress={!disabled ? onPress : undefined}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={({ pressed }) => [
+          styles.base,
+          {
+            width: sizeConfig.dimension,
+            height: sizeConfig.dimension,
+            borderRadius,
+          },
+          variantConfig.container,
+          pressed && !disabled && variantConfig.pressed,
+          disabled && styles.disabled,
+        ]}
+        hitSlop={8}
+        {...rest}
+      >
+        {icon}
+      </Pressable>
+    </Animated.View>
   );
 };
 

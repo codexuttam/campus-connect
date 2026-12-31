@@ -14,6 +14,7 @@ import { ScreenContainer } from '../../../components/common/ScreenContainer';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { Reveal, PageTransitionView, ScalePressable } from '../../../components/motion';
 import {
   MarketplaceHeader,
   MarketplaceSearchBar,
@@ -106,18 +107,20 @@ export const MarketplaceHomeScreen: React.FC = () => {
     setFilters({ sortBy: 'newest' });
   };
 
-  const renderProductItem = ({ item }: { item: MarketplaceListing }) => (
-    <MarketplaceProductCard
-      listing={item}
-      width={cardWidth}
-      onPress={() =>
-        router.push({
-          pathname: '/marketplace/[id]',
-          params: { id: item.id },
-        })
-      }
-      onToggleSave={() => toggleSaveMutation.mutate(item.id)}
-    />
+  const renderProductItem = ({ item, index }: { item: MarketplaceListing; index: number }) => (
+    <Reveal index={index} distance={10}>
+      <MarketplaceProductCard
+        listing={item}
+        width={cardWidth}
+        onPress={() =>
+          router.push({
+            pathname: '/marketplace/[id]',
+            params: { id: item.id },
+          })
+        }
+        onToggleSave={() => toggleSaveMutation.mutate(item.id)}
+      />
+    </Reveal>
   );
 
   return (
@@ -309,6 +312,7 @@ export const MarketplaceHomeScreen: React.FC = () => {
       {isLoading ? (
         <MarketplaceProductSkeletonGrid cardWidth={cardWidth} count={6} />
       ) : (
+        <PageTransitionView transitionKey={`${activeTab}-${selectedCategory}`} style={{ flex: 1 }}>
         <FlatList
           data={displayedListings}
           renderItem={renderProductItem}
@@ -359,20 +363,23 @@ export const MarketplaceHomeScreen: React.FC = () => {
             </View>
           }
         />
+        </PageTransitionView>
       )}
 
       {/* Floating Sell Action Pill */}
-      <Pressable
+      <ScalePressable
         onPress={() => router.push('/marketplace/create')}
-        style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
+        pressedScale={0.94}
+        style={styles.fabWrap}
+        contentStyle={styles.fab}
         accessibilityRole="button"
         accessibilityLabel="Create a new marketplace listing"
       >
-        <Plus size={18} color="#FBF7EF" strokeWidth={2.5} />
+        <Plus size={18} color="#FFFFFF" strokeWidth={2.5} />
         <AppText variant="buttonSmall" style={styles.fabText}>
           List Item
         </AppText>
-      </Pressable>
+      </ScalePressable>
 
       {/* Filter Bottom Sheet Modal */}
       <MarketplaceFilterSheet
@@ -461,7 +468,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   quickSortTextActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontWeight: '600',
   },
   activeFilterTag: {
@@ -523,10 +530,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  fab: {
+  fabWrap: {
     position: 'absolute',
     bottom: 24,
     right: theme.spacing.screenPadding,
+    zIndex: 20,
+  },
+  fab: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -536,13 +546,13 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
     borderWidth: 1,
     borderColor: theme.colors.maroonDark,
+    ...theme.shadows.modal,
   },
   fabPressed: {
     opacity: 0.9,
-    transform: [{ scale: 0.97 }],
   },
   fabText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 13,
   },

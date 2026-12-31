@@ -3,7 +3,7 @@ import { View, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Bookmark, Plus, Tag } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
-import { IconButton } from '../../../components/ui/IconButton';
+import { ScalePressable } from '../../../components/motion';
 import { theme } from '../../../theme';
 
 export interface MarketplaceHeaderProps {
@@ -79,17 +79,18 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
           </Pressable>
 
           {/* Sell / Create Listing CTA */}
-          <Pressable
+          <ScalePressable
             onPress={() => router.push('/marketplace/create')}
-            style={({ pressed }) => [styles.sellButton, pressed && styles.sellButtonPressed]}
+            pressedScale={0.94}
+            contentStyle={styles.sellButton}
             accessibilityRole="button"
             accessibilityLabel="Sell an item"
           >
-            <Plus size={16} color="#FBF7EF" strokeWidth={2.4} style={{ marginRight: 4 }} />
+            <Plus size={16} color="#FFFFFF" strokeWidth={2.4} style={{ marginRight: 4 }} />
             <AppText variant="buttonSmall" style={styles.sellText}>
               Sell
             </AppText>
-          </Pressable>
+          </ScalePressable>
         </View>
       )}
     </View>
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   badgeText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontSize: 9,
     fontWeight: '700',
   },
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }],
   },
   sellText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 13,
   },

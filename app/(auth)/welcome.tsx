@@ -6,52 +6,53 @@ import { ScreenContainer } from '../../components/common/ScreenContainer';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
 import { CollaborationMark } from '../../components/auth/CollaborationMark';
+import {
+  NiuCrestMark,
+  ArchitecturalGridBackdrop,
+  Reveal,
+} from '../../components/motion';
 import { theme } from '../../theme';
 
 /**
- * Welcome Screen (B)
+ * Welcome Screen
  *
- * Requirements:
- * - CampusConnect logo & identity
- * - Tagline: "Your Campus. Your People."
- * - Subtle visual representing student collaboration
- * - Primary CTA: Get Started
- * - Secondary CTA: Login
- * - Keep the screen spacious and uncluttered
+ * Gallery-grade editorial composition: bespoke kinetic orbital mark,
+ * restrained serif statement, and clean dual CTAs.
  */
 export default function WelcomeScreen() {
   const router = useRouter();
 
   return (
     <ScreenContainer safeTop safeBottom padded style={styles.container}>
+      <ArchitecturalGridBackdrop opacity={0.045} />
+
       <View style={styles.content}>
-        {/* Top Header / Branding */}
-        <View style={styles.brandHeader}>
-          <View style={styles.diamondOuter}>
-            <View style={styles.diamondInner} />
-          </View>
-          <AppText variant="captionMedium" style={styles.kicker}>
-            NIU CONNECT · NOIDA INTERNATIONAL UNIVERSITY
+        {/* Top Institutional Identity */}
+        <Reveal delay={40} distance={8} style={styles.brandHeader}>
+          <NiuCrestMark size={34} />
+          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
+            NIU CONNECT · GREATER NOIDA
           </AppText>
-        </View>
+        </Reveal>
 
-        {/* Hero Visual Area: Subtle Student Collaboration Nexus */}
-        <View style={styles.visualContainer}>
-          <CollaborationMark size={190} />
-        </View>
+        {/* Centerpiece: Kinetic Student Collaboration Orbital Diagram */}
+        <Reveal delay={130} distance={10} scaleIn style={styles.visualContainer}>
+          <CollaborationMark size={206} />
+        </Reveal>
 
-        {/* Tagline & Headline */}
-        <View style={styles.textContainer}>
+        {/* Editorial Headline — crisp, scannable, non-verbose */}
+        <Reveal delay={220} distance={10} style={styles.textContainer}>
           <AppText variant="display" serif color="primary" align="center" style={styles.title}>
             Your Campus.{'\n'}Your Community.
           </AppText>
+          <View style={styles.editorialRule} />
           <AppText variant="bodySmall" color="secondary" align="center" style={styles.subtitle}>
-            The official Noida International University network for hackathons, book exchange, webinars, societies, and verified student collaboration.
+            Verified student network for hackathons, societies, and book exchange.
           </AppText>
-        </View>
+        </Reveal>
 
-        {/* Action CTAs */}
-        <View style={styles.actionContainer}>
+        {/* Primary & Secondary Actions */}
+        <Reveal delay={310} distance={10} style={styles.actionContainer}>
           <AppButton
             title="Get Started"
             variant="primary"
@@ -94,11 +95,11 @@ export default function WelcomeScreen() {
             </AppText>
             <Pressable onPress={() => router.push('/(tabs)')} hitSlop={8}>
               <AppText variant="captionMedium" color="secondary">
-                Preview Student Demo
+                Student Demo
               </AppText>
             </Pressable>
           </View>
-        </View>
+        </Reveal>
       </View>
     </ScreenContainer>
   );
@@ -118,40 +119,32 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.xs,
     gap: 10,
   },
-  diamondOuter: {
-    width: 34,
-    height: 34,
-    borderRadius: 7,
-    backgroundColor: theme.colors.maroon,
-    transform: [{ rotate: '45deg' }],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  diamondInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 2.5,
-    backgroundColor: '#FFFFFF',
-  },
   kicker: {
-    letterSpacing: theme.letterSpacing.wider,
-    fontSize: 11,
+    letterSpacing: 1.6,
+    fontSize: 10.5,
   },
   visualContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
   },
   textContainer: {
     paddingHorizontal: theme.spacing.md,
     alignItems: 'center',
   },
   title: {
-    marginBottom: theme.spacing.sm,
-    lineHeight: 34,
+    lineHeight: 35,
+    letterSpacing: -0.5,
+  },
+  editorialRule: {
+    width: 28,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: theme.colors.maroon,
+    marginVertical: theme.spacing.md,
   },
   subtitle: {
-    maxWidth: 290,
+    maxWidth: 270,
     lineHeight: 19,
   },
   actionContainer: {
@@ -169,4 +162,3 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
 });
-

@@ -8,6 +8,7 @@ import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { OtpInput } from '../../components/auth/OtpInput';
+import { Reveal, AnimatedProgressBar, KineticPulseDot } from '../../components/motion';
 import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
 
@@ -105,11 +106,11 @@ export default function VerifyEmailScreen() {
       />
 
       <View style={styles.content}>
-        {/* Editorial Heading */}
-        <View style={styles.headingSection}>
+        {/* Architectural Step Progress */}
+        <Reveal delay={20} distance={6} style={{ marginBottom: theme.spacing.md }}>
           <View style={styles.kickerRow}>
-            <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-              STEP 02 OF ONBOARDING
+            <AppText variant="captionMedium" style={[styles.kicker, { color: theme.colors.maroon }]}>
+              STEP 02 OF 02
             </AppText>
             <AppBadge
               label={isInstitutional ? 'Institutional Domain' : 'Account Security'}
@@ -117,16 +118,21 @@ export default function VerifyEmailScreen() {
               size="sm"
             />
           </View>
+          <AnimatedProgressBar percent={verificationSuccess ? 100 : 88} height={3} />
+        </Reveal>
+
+        {/* Editorial Heading */}
+        <Reveal delay={80} distance={8} style={styles.headingSection}>
           <AppText variant="h1" serif color="primary" style={styles.title}>
             Verify Your Email
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Enter the 6-digit verification code sent to your academic mailbox:
+            Enter the 6-digit code sent to your campus mailbox.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* Target Email Box */}
-        <View style={styles.emailCard}>
+        <Reveal delay={140} distance={8} style={styles.emailCard}>
           <View style={styles.emailIconBox}>
             <Mail size={18} color={theme.colors.maroon} />
           </View>
@@ -135,10 +141,11 @@ export default function VerifyEmailScreen() {
               {targetEmail}
             </AppText>
             <AppText variant="caption" color="secondary">
-              Affiliated with {collegeName}
+              {collegeName}
             </AppText>
           </View>
-        </View>
+          <KineticPulseDot size={6} color={theme.colors.success} />
+        </Reveal>
 
         {/* Development Mode Notice: Transparent test code indicator */}
         <View style={styles.devNotice}>

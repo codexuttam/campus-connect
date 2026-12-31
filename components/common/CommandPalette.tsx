@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
+  Animated,
   StyleSheet,
   Modal,
   TextInput,
@@ -29,7 +30,9 @@ import {
   CornerDownLeft,
 } from 'lucide-react-native';
 import { AppText } from '../ui/AppText';
+import { NiuCrestMark } from '../motion';
 import { theme } from '../../theme';
+import { MOTION_SPRING, USE_NATIVE_DRIVER } from '../../theme/motion';
 
 interface CommandItem {
   id: string;
@@ -219,6 +222,25 @@ export const CommandPalette: React.FC = () => {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
+  const dialogScale = useRef(new Animated.Value(0.96)).current;
+  const dialogOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!visible) return;
+    dialogScale.setValue(0.96);
+    dialogOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(dialogScale, {
+        toValue: 1,
+        ...MOTION_SPRING.sheet,
+      }),
+      Animated.timing(dialogOpacity, {
+        toValue: 1,
+        duration: 180,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
+  }, [visible, dialogScale, dialogOpacity]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
@@ -264,7 +286,15 @@ export const CommandPalette: React.FC = () => {
     >
       <View style={styles.backdrop}>
         <Pressable style={styles.dismissLayer} onPress={() => setVisible(false)} />
-        <View style={styles.dialog}>
+        <Animated.View
+          style={[
+            styles.dialog,
+            {
+              opacity: dialogOpacity,
+              transform: [{ scale: dialogScale }],
+            },
+          ]}
+        >
           {/* Search Input Row */}
           <View style={styles.searchRow}>
             <Search size={18} color={theme.colors.maroon} />
@@ -340,11 +370,14 @@ export const CommandPalette: React.FC = () => {
                 Enter to jump · Esc to close
               </AppText>
             </View>
-            <AppText variant="captionMedium" style={{ color: theme.colors.maroon, fontSize: 11 }}>
-              NIU Connect ⌘K
-            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <NiuCrestMark size={16} />
+              <AppText variant="captionMedium" style={{ color: theme.colors.maroon, fontSize: 11 }}>
+                NIU Connect ⌘K
+              </AppText>
+            </View>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

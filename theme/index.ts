@@ -9,6 +9,13 @@ import {
 import { spacing, SpacingToken } from './spacing';
 import { radius, RadiusToken } from './radius';
 import { shadows } from './shadows';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  MOTION_STAGGER,
+  USE_NATIVE_DRIVER,
+} from './motion';
 import { iconSizes, iconStrokeWidth } from '../constants/icons';
 
 export const theme = {
@@ -21,6 +28,13 @@ export const theme = {
   spacing,
   radius,
   shadows,
+  motion: {
+    duration: MOTION_DURATION,
+    easing: MOTION_EASING,
+    spring: MOTION_SPRING,
+    stagger: MOTION_STAGGER,
+    useNativeDriver: USE_NATIVE_DRIVER,
+  },
   icons: {
     sizes: iconSizes,
     strokeWidth: iconStrokeWidth,

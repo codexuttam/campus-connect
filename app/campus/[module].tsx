@@ -35,6 +35,14 @@ import { AppText } from '../../components/ui/AppText';
 import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { AppButton } from '../../components/ui/AppButton';
+import {
+  NiuCrestMark,
+  PageTransitionView,
+  Reveal,
+  KineticPulseDot,
+  HolographicSheen,
+  ArchitecturalGridBackdrop,
+} from '../../components/motion';
 import { theme } from '../../theme';
 import { showAlert } from '../../services/dialog';
 import { CampusModuleKey } from '../../features/campus/types';
@@ -187,15 +195,13 @@ export default function CampusModuleScreen() {
           >
             <ArrowLeft size={19} color={theme.colors.textPrimary} />
           </Pressable>
-          <View style={styles.diamondOuter}>
-            <View style={styles.diamondInner} />
-          </View>
+          <NiuCrestMark size={26} />
           <View>
             <AppText variant="h3" serif style={{ color: theme.colors.maroon }}>
               NIU Connect
             </AppText>
             <AppText variant="caption" color="secondary">
-              Noida International University · Campus Ecosystem
+              Noida International University · Campus Hub
             </AppText>
           </View>
         </View>
@@ -250,7 +256,7 @@ export default function CampusModuleScreen() {
         })}
       </ScrollView>
 
-      <View style={styles.body}>
+      <PageTransitionView transitionKey={activeModule} style={styles.body}>
         {/* ================= 1. HACKATHONS (LISTINGS, DETAILS, TEAM, FIND TEAMMATES) ================= */}
         {activeModule === 'hackathons' && (
           <View>
@@ -278,14 +284,18 @@ export default function CampusModuleScreen() {
               ))}
             </View>
 
+            <PageTransitionView transitionKey={hackSubTab}>
             {hackSubTab === 'list' && (
               <View style={styles.cardsStack}>
-                {HACKATHONS.map((h) => {
+                {HACKATHONS.map((h, idx) => {
                   const isReg = registeredIds.includes(h.id);
                   return (
-                    <View key={h.id} style={styles.featureCard}>
+                    <Reveal key={h.id} index={idx} distance={10} style={styles.featureCard}>
                       <View style={styles.cardTopRow}>
-                        <AppBadge label={h.status} variant="maroon" size="sm" />
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <KineticPulseDot size={6} color={theme.colors.maroon} />
+                          <AppBadge label={h.status} variant="maroon" size="sm" />
+                        </View>
                         <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
                           {h.prize}
                         </AppText>
@@ -330,7 +340,7 @@ export default function CampusModuleScreen() {
                           />
                         </View>
                       </View>
-                    </View>
+                    </Reveal>
                   );
                 })}
               </View>
@@ -338,7 +348,9 @@ export default function CampusModuleScreen() {
 
             {hackSubTab === 'details' && (
               <View style={styles.featureCard}>
-                <View style={styles.heroBannerMaroon}>
+                <View style={[styles.heroBannerMaroon, { position: 'relative', overflow: 'hidden' }]}>
+                  <ArchitecturalGridBackdrop stroke="#FFFFFF" opacity={0.14} />
+                  <HolographicSheen tint="rgba(255, 255, 255, 0.16)" />
                   <AppBadge label={selectedHackathon.status} variant="neutral" size="sm" />
                   <AppText variant="h1" serif style={{ color: '#FFFFFF', marginTop: 8 }}>
                     {selectedHackathon.title}
@@ -346,9 +358,12 @@ export default function CampusModuleScreen() {
                   <AppText variant="bodySmall" style={{ color: 'rgba(255,255,255,0.86)', marginTop: 4 }}>
                     {selectedHackathon.date} · {selectedHackathon.venue}
                   </AppText>
-                  <AppText variant="h3" serif style={{ color: '#FFFFFF', marginTop: 12 }}>
-                    🏆 {selectedHackathon.prize}
-                  </AppText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
+                    <Trophy size={16} color="#FFFFFF" />
+                    <AppText variant="h3" serif style={{ color: '#FFFFFF' }}>
+                      {selectedHackathon.prize}
+                    </AppText>
+                  </View>
                 </View>
 
                 <AppText variant="body" color="primary" style={{ marginVertical: 12, lineHeight: 22 }}>
@@ -635,6 +650,7 @@ export default function CampusModuleScreen() {
                 })}
               </View>
             )}
+            </PageTransitionView>
           </View>
         )}
 
@@ -694,10 +710,10 @@ export default function CampusModuleScreen() {
 
             {EVENTS_LIST.filter(
               (ev) => selectedEventDate === 'All' || ev.date.includes(selectedEventDate)
-            ).map((ev) => {
+            ).map((ev, idx) => {
               const isReg = registeredIds.includes(ev.id);
               return (
-                <View key={ev.id} style={styles.featureCard}>
+                <Reveal key={ev.id} index={idx} distance={10} style={styles.featureCard}>
                   <View style={styles.cardTopRow}>
                     <AppBadge label={ev.status} variant="olive" size="sm" />
                     <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
@@ -707,9 +723,20 @@ export default function CampusModuleScreen() {
                   <AppText variant="h2" serif color="primary" style={{ marginTop: 6 }}>
                     {ev.title}
                   </AppText>
-                  <AppText variant="caption" color="secondary" style={{ marginBottom: 10 }}>
-                    📅 {ev.date}  ·  📍 {ev.venue}
-                  </AppText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4, marginBottom: 10, flexWrap: 'wrap' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Calendar size={12} color={theme.colors.maroon} />
+                      <AppText variant="caption" color="secondary">
+                        {ev.date}
+                      </AppText>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <MapPin size={12} color={theme.colors.maroon} />
+                      <AppText variant="caption" color="secondary">
+                        {ev.venue}
+                      </AppText>
+                    </View>
+                  </View>
 
                   <AppText variant="captionMedium" color="secondary" style={{ marginBottom: 6 }}>
                     SESSION SCHEDULE
@@ -746,7 +773,7 @@ export default function CampusModuleScreen() {
                       />
                     </View>
                   </View>
-                </View>
+                </Reveal>
               );
             })}
           </View>
@@ -755,12 +782,15 @@ export default function CampusModuleScreen() {
         {/* ================= 3. WEBINARS & SPEAKER CARDS ================= */}
         {activeModule === 'webinars' && (
           <View style={styles.cardsStack}>
-            {WEBINARS.map((w) => {
+            {WEBINARS.map((w, idx) => {
               const isReg = registeredIds.includes(w.id);
               return (
-                <View key={w.id} style={styles.featureCard}>
+                <Reveal key={w.id} index={idx} distance={10} style={styles.featureCard}>
                   <View style={styles.cardTopRow}>
-                    <AppBadge label={w.status} variant="maroon" size="sm" />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <KineticPulseDot size={6} color={theme.colors.maroon} />
+                      <AppBadge label={w.status} variant="maroon" size="sm" />
+                    </View>
                     <AppText variant="caption" color="secondary">
                       {w.registered} Registered
                     </AppText>
@@ -812,7 +842,7 @@ export default function CampusModuleScreen() {
                   </View>
 
                   {activeWebinarQaId === w.id && (
-                    <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle, gap: 8 }}>
+                    <Reveal distance={6} duration={220} style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle, gap: 8 }}>
                       <AppText variant="captionMedium" color="secondary">
                         PRE-SESSION QUESTIONS FOR {w.speaker.toUpperCase()}
                       </AppText>
@@ -846,9 +876,9 @@ export default function CampusModuleScreen() {
                           }}
                         />
                       </View>
-                    </View>
+                    </Reveal>
                   )}
-                </View>
+                </Reveal>
               );
             })}
           </View>
@@ -1278,8 +1308,8 @@ export default function CampusModuleScreen() {
               </AppText>
               <AppText variant="bodySmall" color="secondary" style={{ lineHeight: 20, marginBottom: 16 }}>
                 {activeModule === 'college'
-                  ? 'Yamuna Expressway, Sector 17A, Greater Noida, Uttar Pradesh 203201. Official campus portal for 4,862+ verified students, 128 societies, and faculty mentors.'
-                  : 'Need assistance with ERP ID verification, hackathon registration, or reporting a marketplace listing? Our student moderation council responds within 2 hours.'}
+                  ? 'Yamuna Expressway, Sector 17A, Greater Noida · 4,862+ verified students and 128 campus societies.'
+                  : 'ERP verification, hackathon registration, or listing moderation — campus council responds within 2 hours.'}
               </AppText>
               <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                 <AppButton
@@ -1321,7 +1351,7 @@ export default function CampusModuleScreen() {
             </View>
           </View>
         )}
-      </View>
+      </PageTransitionView>
 
       {/* Digital NIU Event Pass Modal */}
       <Modal
@@ -1331,10 +1361,13 @@ export default function CampusModuleScreen() {
         onRequestClose={() => setActivePassEvent(null)}
       >
         <View style={styles.passModalBackdrop}>
+          <Reveal distance={14} scaleIn duration={280} style={{ width: '100%', alignItems: 'center' }}>
           <View style={styles.passCard}>
-            <View style={styles.passHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ticket size={18} color="#FFFFFF" />
+            <View style={[styles.passHeader, { position: 'relative', overflow: 'hidden' }]}>
+              <ArchitecturalGridBackdrop stroke="#FFFFFF" opacity={0.14} />
+              <HolographicSheen tint="rgba(255, 255, 255, 0.22)" duration={3000} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <NiuCrestMark size={26} inverted />
                 <View>
                   <AppText variant="captionMedium" style={styles.passKicker}>
                     NOIDA INTERNATIONAL UNIVERSITY
@@ -1355,14 +1388,29 @@ export default function CampusModuleScreen() {
             </View>
 
             {activePassEvent && (
-              <View style={styles.passBody}>
-                <AppBadge label="RSVP CONFIRMED" variant="olive" size="sm" />
+              <View style={[styles.passBody, { position: 'relative', overflow: 'hidden' }]}>
+                <ArchitecturalGridBackdrop opacity={0.04} />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <KineticPulseDot size={5} color={theme.colors.success} />
+                  <AppBadge label="RSVP CONFIRMED" variant="olive" size="sm" />
+                </View>
                 <AppText variant="h2" serif color="primary" style={{ marginTop: 8 }}>
                   {activePassEvent.title}
                 </AppText>
-                <AppText variant="caption" color="secondary" style={{ marginTop: 4 }}>
-                  📅 {activePassEvent.date}  ·  📍 {activePassEvent.venue}
-                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Calendar size={12} color={theme.colors.maroon} />
+                    <AppText variant="caption" color="secondary">
+                      {activePassEvent.date}
+                    </AppText>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <MapPin size={12} color={theme.colors.maroon} />
+                    <AppText variant="caption" color="secondary">
+                      {activePassEvent.venue}
+                    </AppText>
+                  </View>
+                </View>
 
                 <View style={styles.passMetaGrid}>
                   <View style={styles.passMetaCell}>
@@ -1423,6 +1471,7 @@ export default function CampusModuleScreen() {
               </View>
             )}
           </View>
+          </Reveal>
         </View>
       </Modal>
     </ScreenContainer>

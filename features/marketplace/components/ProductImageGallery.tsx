@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
   },
   counterText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '600',
   },

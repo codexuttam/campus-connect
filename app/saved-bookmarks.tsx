@@ -7,6 +7,7 @@ import { AppHeader } from '../components/ui/AppHeader';
 import { AppText } from '../components/ui/AppText';
 import { AppCard } from '../components/ui/AppCard';
 import { AppButton } from '../components/ui/AppButton';
+import { Reveal, PageTransitionView } from '../components/motion';
 import { PostCard } from '../features/feed/components/PostCard';
 import { ProjectCard } from '../features/explore/components/ProjectCard';
 import { ProjectDetailsModal } from '../features/explore/components/ProjectDetailsModal';
@@ -63,7 +64,7 @@ export default function SavedBookmarksScreen() {
         >
           <FileText
             size={13}
-            color={activeTab === 'posts' ? '#FBF7EF' : theme.colors.textPrimary}
+            color={activeTab === 'posts' ? '#FFFFFF' : theme.colors.textPrimary}
           />
           <AppText
             variant="captionMedium"
@@ -79,7 +80,7 @@ export default function SavedBookmarksScreen() {
         >
           <FolderGit2
             size={13}
-            color={activeTab === 'projects' ? '#FBF7EF' : theme.colors.textPrimary}
+            color={activeTab === 'projects' ? '#FFFFFF' : theme.colors.textPrimary}
           />
           <AppText
             variant="captionMedium"
@@ -100,7 +101,7 @@ export default function SavedBookmarksScreen() {
         </Pressable>
       </View>
 
-      <View style={styles.content}>
+      <PageTransitionView transitionKey={activeTab} style={styles.content}>
         {activeTab === 'posts' ? (
           savedPosts.length === 0 ? (
             <AppCard variant="surface" padding="lg" style={styles.emptyCard}>
@@ -109,7 +110,7 @@ export default function SavedBookmarksScreen() {
                 No saved discussions
               </AppText>
               <AppText variant="bodySmall" color="secondary" align="center" style={styles.emptySub}>
-                Bookmark interesting campus threads from the Home feed to revisit them here.
+                Bookmark threads from the campus feed to revisit them here.
               </AppText>
               <AppButton
                 title="Browse Home Feed"
@@ -119,9 +120,9 @@ export default function SavedBookmarksScreen() {
               />
             </AppCard>
           ) : (
-            savedPosts.map((post) => (
+            savedPosts.map((post, idx) => (
+              <Reveal key={post.id} index={idx} distance={8}>
               <PostCard
-                key={post.id}
                 post={post}
                 onPress={() =>
                   router.push({ pathname: '/post/[id]', params: { id: post.id } })
@@ -143,6 +144,7 @@ export default function SavedBookmarksScreen() {
                 onReport={(reason) => reportMutation.mutate({ postId: post.id, reason })}
                 onVotePoll={(optionId) => votePollMutation.mutate({ postId: post.id, optionId })}
               />
+              </Reveal>
             ))
           )
         ) : bookmarkedProjects.length === 0 ? (
@@ -152,7 +154,7 @@ export default function SavedBookmarksScreen() {
               No bookmarked projects
             </AppText>
             <AppText variant="bodySmall" color="secondary" align="center" style={styles.emptySub}>
-              Save student labs and startup projects in Explore to track collaborations.
+              Save open student labs in Explore to track collaborations.
             </AppText>
             <AppButton
               title="Explore Projects"
@@ -162,16 +164,17 @@ export default function SavedBookmarksScreen() {
             />
           </AppCard>
         ) : (
-          bookmarkedProjects.map((project) => (
+          bookmarkedProjects.map((project, idx) => (
+            <Reveal key={project.id} index={idx} distance={8}>
             <ProjectCard
-              key={project.id}
               project={project}
               onPress={() => setSelectedProject(project)}
               onBookmark={() => bookmarkProjectMutation.mutate(project.id)}
             />
+            </Reveal>
           ))
         )}
-      </View>
+      </PageTransitionView>
 
       <ProjectDetailsModal
         project={selectedProject}
@@ -221,7 +224,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   tabTextActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   content: {
     paddingHorizontal: theme.spacing.screenPadding,

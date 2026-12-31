@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, ComponentRef } from 'react';
 import {
   View,
+  Animated,
   TextInput,
   StyleSheet,
   Pressable,
@@ -8,6 +9,11 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { theme } from '../../theme';
+import {
+  MOTION_EASING,
+  MOTION_SPRING,
+  USE_NATIVE_DRIVER,
+} from '../../theme/motion';
 import { AppText } from '../ui/AppText';
 
 export interface OtpInputProps {
@@ -20,6 +26,119 @@ export interface OtpInputProps {
 
 type TextInputInstance = ComponentRef<typeof TextInput>;
 
+const OtpDigitCell: React.FC<{
+  digit: string;
+  isFocused: boolean;
+  hasError: boolean;
+  disabled: boolean;
+  index: number;
+  length: number;
+  inputRef: (ref: TextInputInstance | null) => void;
+  onPress: () => void;
+  onChangeText: (text: string) => void;
+  onKeyPress: (e: NativeSyntheticEvent<{ key: string }>) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+}> = ({
+  digit,
+  isFocused,
+  hasError,
+  disabled,
+  index,
+  length,
+  inputRef,
+  onPress,
+  onChangeText,
+  onKeyPress,
+  onFocus,
+  onBlur,
+}) => {
+  const popScale = useRef(new Animated.Value(1)).current;
+  const cursorOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (digit) {
+      popScale.setValue(0.88);
+      Animated.spring(popScale, {
+        toValue: 1,
+        ...MOTION_SPRING.pop,
+      }).start();
+    }
+  }, [digit, popScale]);
+
+  useEffect(() => {
+    if (!isFocused || digit) {
+      cursorOpacity.setValue(0);
+      return;
+    }
+    cursorOpacity.setValue(1);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(cursorOpacity, {
+          toValue: 0.15,
+          duration: 520,
+          easing: MOTION_EASING.ambient,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(cursorOpacity, {
+          toValue: 1,
+          duration: 520,
+          easing: MOTION_EASING.ambient,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [isFocused, digit, cursorOpacity]);
+
+  const isFilled = Boolean(digit);
+
+  return (
+    <Animated.View style={[styles.boxOuter, { transform: [{ scale: popScale }] }]}>
+      <Pressable
+        onPress={onPress}
+        style={[
+          styles.box,
+          isFilled && styles.boxFilled,
+          isFocused && styles.boxFocused,
+          hasError && styles.boxError,
+          disabled && styles.boxDisabled,
+        ]}
+        accessibilityRole="none"
+      >
+        <TextInput
+          ref={inputRef}
+          value={digit}
+          onChangeText={onChangeText}
+          onKeyPress={onKeyPress}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          keyboardType="number-pad"
+          maxLength={length}
+          editable={!disabled}
+          selectTextOnFocus
+          style={styles.hiddenInput}
+          accessibilityLabel={`Verification digit ${index + 1}`}
+        />
+        <AppText
+          variant="h2"
+          style={[
+            styles.digitText,
+            hasError && styles.digitTextError,
+            isFocused && styles.digitTextFocused,
+          ]}
+        >
+          {digit}
+        </AppText>
+        {isFocused && !digit ? (
+          <Animated.View style={[styles.cursor, { opacity: cursorOpacity }]} />
+        ) : null}
+      </Pressable>
+    </Animated.View>
+  );
+};
+
 export const OtpInput: React.FC<OtpInputProps> = ({
   length = 6,
   value = '',
@@ -30,7 +149,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   const inputRefs = useRef<Array<TextInputInstance | null>>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  // Initialize refs array
   useEffect(() => {
     inputRefs.current = inputRefs.current.slice(0, length);
   }, [length]);
@@ -42,11 +160,8 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 
   const handleChangeText = (text: string, index: number) => {
     if (disabled) return;
-
-    // Filter to only digits
     const cleaned = text.replace(/[^0-9]/g, '');
 
-    // If user pasted multi-digit string (e.g. 6 digits)
     if (cleaned.length > 1) {
       const pastedDigits = cleaned.slice(0, length);
       onChange(pastedDigits);
@@ -57,10 +172,8 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 
     const newDigits = [...digits];
     newDigits[index] = cleaned;
-    const combined = newDigits.join('');
-    onChange(combined);
+    onChange(newDigits.join(''));
 
-    // If digit was entered, advance focus to next input
     if (cleaned && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -72,7 +185,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   ) => {
     if (e.nativeEvent.key === 'Backspace') {
       if (!digits[index] && index > 0) {
-        // Move back and clear previous
         const newDigits = [...digits];
         newDigits[index - 1] = '';
         onChange(newDigits.join(''));
@@ -89,53 +201,25 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.boxesRow}>
-        {digits.map((digit, index) => {
-          const isFocused = focusedIndex === index;
-          const isFilled = Boolean(digit);
-
-          return (
-            <Pressable
-              key={index}
-              onPress={() => handleBoxPress(index)}
-              style={[
-                styles.box,
-                isFilled && styles.boxFilled,
-                isFocused && styles.boxFocused,
-                hasError && styles.boxError,
-                disabled && styles.boxDisabled,
-              ]}
-              accessibilityRole="none"
-            >
-              <TextInput
-                ref={(ref) => {
-                  inputRefs.current[index] = ref;
-                }}
-                value={digit}
-                onChangeText={(text) => handleChangeText(text, index)}
-                onKeyPress={(e) => handleKeyPress(e, index)}
-                onFocus={() => setFocusedIndex(index)}
-                onBlur={() => setFocusedIndex(-1)}
-                keyboardType="number-pad"
-                maxLength={length}
-                editable={!disabled}
-                selectTextOnFocus
-                style={styles.hiddenInput}
-                accessibilityLabel={`Verification digit ${index + 1}`}
-              />
-              <AppText
-                variant="h2"
-                style={[
-                  styles.digitText,
-                  hasError && styles.digitTextError,
-                  isFocused && styles.digitTextFocused,
-                ]}
-              >
-                {digit}
-              </AppText>
-              {isFocused && !digit ? <View style={styles.cursor} /> : null}
-            </Pressable>
-          );
-        })}
+        {digits.map((digit, index) => (
+          <OtpDigitCell
+            key={index}
+            digit={digit}
+            index={index}
+            length={length}
+            isFocused={focusedIndex === index}
+            hasError={hasError}
+            disabled={disabled}
+            inputRef={(ref) => {
+              inputRefs.current[index] = ref;
+            }}
+            onPress={() => handleBoxPress(index)}
+            onChangeText={(text) => handleChangeText(text, index)}
+            onKeyPress={(e) => handleKeyPress(e, index)}
+            onFocus={() => setFocusedIndex(index)}
+            onBlur={() => setFocusedIndex(-1)}
+          />
+        ))}
       </View>
     </View>
   );
@@ -153,9 +237,11 @@ const styles = StyleSheet.create({
     maxWidth: 340,
     gap: 8,
   },
-  box: {
+  boxOuter: {
     flex: 1,
-    height: 52,
+  },
+  box: {
+    height: 54,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.card,
     borderWidth: 1,
@@ -165,7 +251,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       ios: {
-        shadowColor: '#302B28',
+        shadowColor: '#202027',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.04,
         shadowRadius: 2,
@@ -176,13 +262,13 @@ const styles = StyleSheet.create({
     }),
   },
   boxFilled: {
-    borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.card,
+    borderColor: theme.colors.maroon,
+    backgroundColor: '#FFFFFF',
   },
   boxFocused: {
     borderColor: theme.colors.maroon,
-    borderWidth: 1.5,
-    backgroundColor: '#FFFDF9',
+    borderWidth: 1.6,
+    backgroundColor: '#FFFFFF',
   },
   boxError: {
     borderColor: theme.colors.error,
@@ -215,7 +301,8 @@ const styles = StyleSheet.create({
   },
   cursor: {
     width: 2,
-    height: 20,
+    height: 22,
+    borderRadius: 1,
     backgroundColor: theme.colors.maroon,
     position: 'absolute',
   },

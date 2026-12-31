@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   View,
-  ActivityIndicator,
   StyleSheet,
   ViewStyle,
   StyleProp,
 } from 'react-native';
 import { theme } from '../../theme';
 import { AppText } from './AppText';
+import { KineticLoadingMark } from '../motion/BrandVisuals';
 
 export interface LoadingIndicatorProps {
   label?: string;
@@ -32,7 +32,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
         style,
       ]}
     >
-      <ActivityIndicator size={size} color={color} />
+      <KineticLoadingMark size={size === 'large' ? 40 : 28} color={color} />
       {label ? (
         <AppText
           variant="captionMedium"

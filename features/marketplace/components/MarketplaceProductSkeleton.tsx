@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { theme } from '../../../theme';
+import { ShimmerBlock } from '../../../components/motion';
 
 export interface MarketplaceProductSkeletonGridProps {
   cardWidth: number;
@@ -16,12 +17,12 @@ export const MarketplaceProductSkeletonGrid: React.FC<
     <View style={styles.grid}>
       {items.map((idx) => (
         <View key={idx} style={[styles.card, { width: cardWidth }]}>
-          <View style={styles.imageBlock} />
+          <ShimmerBlock aspectRatio={1} borderRadius={0} />
           <View style={styles.details}>
-            <View style={styles.priceLine} />
-            <View style={styles.titleLinePrimary} />
-            <View style={styles.titleLineSecondary} />
-            <View style={styles.badgePill} />
+            <ShimmerBlock width="38%" height={14} borderRadius={4} />
+            <ShimmerBlock width="88%" height={11} borderRadius={4} />
+            <ShimmerBlock width="62%" height={11} borderRadius={4} />
+            <ShimmerBlock width={54} height={16} borderRadius={theme.radius.sm} style={{ marginTop: 2 }} />
           </View>
         </View>
       ))}
@@ -46,39 +47,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 14,
   },
-  imageBlock: {
-    width: '100%',
-    aspectRatio: 1,
-    backgroundColor: theme.colors.surface,
-  },
   details: {
     padding: 10,
     gap: 6,
   },
-  priceLine: {
-    width: '38%',
-    height: 14,
-    borderRadius: 4,
-    backgroundColor: theme.colors.surface,
-  },
-  titleLinePrimary: {
-    width: '88%',
-    height: 11,
-    borderRadius: 4,
-    backgroundColor: theme.colors.surface,
-  },
-  titleLineSecondary: {
-    width: '62%',
-    height: 11,
-    borderRadius: 4,
-    backgroundColor: theme.colors.surface,
-  },
-  badgePill: {
-    width: 52,
-    height: 16,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surface,
-    marginTop: 2,
-  },
 });
-

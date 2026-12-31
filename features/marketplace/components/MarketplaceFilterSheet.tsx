@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   chipTextSelected: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   presetChipsRow: {
     flexDirection: 'row',
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   presetChipTextActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   priceInputsRow: {
     flexDirection: 'row',

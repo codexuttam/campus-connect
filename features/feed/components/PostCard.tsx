@@ -13,6 +13,7 @@ import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { IconButton } from '../../../components/ui/IconButton';
+import { AnimatedProgressBar } from '../../../components/motion';
 import { PostActions } from './PostActions';
 import { Post } from '../types';
 import { theme } from '../../../theme';
@@ -227,17 +228,20 @@ export const PostCard: React.FC<PostCardProps> = ({
                 accessibilityLabel={`Vote for ${option.label}`}
               >
                 {hasVoted && (
-                  <View
-                    style={[
-                      styles.pollFillBar,
-                      {
-                        width: `${pct}%`,
-                        backgroundColor: isSelected
+                  <View style={styles.pollFillWrap} pointerEvents="none">
+                    <AnimatedProgressBar
+                      percent={pct}
+                      height={44}
+                      borderRadius={0}
+                      trackColor="transparent"
+                      fillColor={
+                        isSelected
                           ? 'rgba(100, 20, 38, 0.14)'
-                          : 'rgba(130, 121, 107, 0.10)',
-                      },
-                    ]}
-                  />
+                          : 'rgba(130, 121, 107, 0.09)'
+                      }
+                      delay={30}
+                    />
+                  </View>
                 )}
                 <View style={styles.pollOptionContent}>
                   <View style={styles.pollLabelRow}>
@@ -386,11 +390,13 @@ const styles = StyleSheet.create({
   pollOptionSelected: {
     borderColor: theme.colors.maroon,
   },
-  pollFillBar: {
+  pollFillWrap: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
+    right: 0,
+    justifyContent: 'center',
   },
   pollOptionContent: {
     flexDirection: 'row',

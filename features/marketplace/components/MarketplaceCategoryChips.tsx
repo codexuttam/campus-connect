@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   labelSelected: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
 });
 

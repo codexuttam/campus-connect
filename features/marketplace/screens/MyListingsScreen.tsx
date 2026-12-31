@@ -15,6 +15,7 @@ import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppCard } from '../../../components/ui/AppCard';
+import { Reveal, PageTransitionView } from '../../../components/motion';
 import { ProductConditionBadge } from '../components/ProductConditionBadge';
 import { ProductStatusBadge } from '../components/ProductStatusBadge';
 import {
@@ -73,7 +74,7 @@ export const MyListingsScreen: React.FC = () => {
     );
   };
 
-  const renderItem = ({ item }: { item: MarketplaceListing }) => {
+  const renderItem = ({ item, index }: { item: MarketplaceListing; index: number }) => {
     const coverUri =
       item.images[0]?.imageUrl ||
       'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80';
@@ -86,6 +87,7 @@ export const MyListingsScreen: React.FC = () => {
     );
 
     return (
+      <Reveal index={index} distance={8}>
       <AppCard variant="default" padding="sm" style={styles.card}>
         <Pressable
           onPress={() =>
@@ -174,6 +176,7 @@ export const MyListingsScreen: React.FC = () => {
           </Pressable>
         </View>
       </AppCard>
+      </Reveal>
     );
   };
 
@@ -271,6 +274,7 @@ export const MyListingsScreen: React.FC = () => {
           <LoadingIndicator size="large" label="Loading your listings..." />
         </View>
       ) : (
+        <PageTransitionView transitionKey={activeTab} style={{ flex: 1 }}>
         <FlatList
           data={listings}
           renderItem={renderItem}
@@ -313,6 +317,7 @@ export const MyListingsScreen: React.FC = () => {
             </View>
           }
         />
+        </PageTransitionView>
       )}
     </ScreenContainer>
   );
@@ -357,7 +362,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   tabTextActive: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   loadingContainer: {
     flex: 1,

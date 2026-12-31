@@ -30,6 +30,12 @@ import {
   AppAvatar,
 } from '../../components/ui';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
+import {
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+  KineticPulseDot,
+} from '../../components/motion';
 import { theme } from '../../theme';
 
 const CHATS_STORAGE_KEY = 'campusconnect.chats.v2';
@@ -388,7 +394,7 @@ export default function ChatsScreen() {
       </View>
 
       {showNewChatPicker && (
-        <View style={styles.newChatDrawer}>
+        <Reveal distance={8} duration={220} style={styles.newChatDrawer}>
           <AppText variant="captionMedium" color="secondary" style={{ marginBottom: 6 }}>
             START CHAT WITH VERIFIED NIU PEER
           </AppText>
@@ -416,7 +422,7 @@ export default function ChatsScreen() {
               </AppText>
             </Pressable>
           ))}
-        </View>
+        </Reveal>
       )}
 
       <View style={styles.filterTabsRow}>
@@ -452,17 +458,15 @@ export default function ChatsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {filteredThreads.map((thread) => {
+        {filteredThreads.map((thread, idx) => {
           const lastMsg = thread.messages[thread.messages.length - 1];
           const isSelected = activeThread?.id === thread.id && isTwoPanel;
           return (
-            <Pressable
-              key={thread.id}
-              onPress={() => handleOpenThread(thread.id)}
-            >
+            <Reveal key={thread.id} index={idx} distance={8}>
               <AppCard
                 variant="default"
                 padding="sm"
+                onPress={() => handleOpenThread(thread.id)}
                 style={[
                   styles.conversationCard,
                   isSelected && styles.conversationCardSelected,
@@ -502,10 +506,12 @@ export default function ChatsScreen() {
                       {lastMsg?.sender === 'me' ? `You: ${lastMsg.text}` : lastMsg?.text}
                     </AppText>
                   </View>
-                  {thread.unreadCount > 0 && <View style={styles.unreadDot} />}
+                  {thread.unreadCount > 0 && (
+                    <KineticPulseDot size={7} color={theme.colors.maroon} />
+                  )}
                 </View>
               </AppCard>
-            </Pressable>
+            </Reveal>
           );
         })}
       </ScrollView>
@@ -515,7 +521,7 @@ export default function ChatsScreen() {
   const renderActiveThread = () => {
     if (!activeThread) return null;
     return (
-      <View style={styles.threadScreen}>
+      <PageTransitionView transitionKey={activeThread.id} direction="left" style={styles.threadScreen}>
         {/* Thread Header */}
         <View style={styles.threadHeader}>
           {!isTwoPanel && (
@@ -593,8 +599,10 @@ export default function ChatsScreen() {
             {activeThread.messages.map((msg) => {
               const isMe = msg.sender === 'me';
               return (
-                <View
+                <Reveal
                   key={msg.id}
+                  distance={6}
+                  duration={230}
                   style={[
                     styles.bubbleRow,
                     isMe ? styles.bubbleRowMe : styles.bubbleRowPeer,
@@ -622,7 +630,7 @@ export default function ChatsScreen() {
                       {msg.timestamp}
                     </AppText>
                   </View>
-                </View>
+                </Reveal>
               );
             })}
           </ScrollView>
@@ -636,15 +644,16 @@ export default function ChatsScreen() {
                 contentContainerStyle={styles.quickRepliesContent}
               >
                 {QUICK_REPLIES.map((prompt) => (
-                  <Pressable
+                  <ScalePressable
                     key={prompt}
+                    pressedScale={0.95}
                     onPress={() => handleSendMessage(prompt)}
-                    style={styles.quickReplyChip}
+                    contentStyle={styles.quickReplyChip}
                   >
                     <AppText variant="caption" color="primary">
                       {prompt}
                     </AppText>
-                  </Pressable>
+                  </ScalePressable>
                 ))}
               </ScrollView>
             </View>
@@ -661,10 +670,11 @@ export default function ChatsScreen() {
               onSubmitEditing={() => handleSendMessage()}
               returnKeyType="send"
             />
-            <Pressable
+            <ScalePressable
               onPress={() => handleSendMessage()}
               disabled={!draftText.trim()}
-              style={[
+              pressedScale={0.92}
+              contentStyle={[
                 styles.sendBtn,
                 !draftText.trim() && styles.sendBtnDisabled,
               ]}
@@ -672,10 +682,10 @@ export default function ChatsScreen() {
               accessibilityLabel="Send message"
             >
               <Send size={16} color="#FFFFFF" />
-            </Pressable>
+            </ScalePressable>
           </View>
         </KeyboardAvoidingView>
-      </View>
+      </PageTransitionView>
     );
   };
 

@@ -6,6 +6,7 @@ import { AppHeader } from '../../../components/ui/AppHeader';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { Reveal } from '../../../components/motion';
 import { ListingForm } from '../components/ListingForm';
 import { useMarketplaceListingDetails, useUpdateListing } from '../hooks/useMarketplace';
 import { CreateListingInput } from '../types';
@@ -88,13 +89,15 @@ export const EditListingScreen: React.FC<EditListingScreenProps> = ({ id }) => {
         showBack
         onBack={() => router.back()}
       />
-      <ListingForm
-        initialValues={initialValues}
-        onSubmit={handleUpdate}
-        isLoading={updateMutation.isPending}
-        submitButtonText="Save Changes"
-        isEditing
-      />
+      <Reveal delay={40} distance={10} style={{ flex: 1 }}>
+        <ListingForm
+          initialValues={initialValues}
+          onSubmit={handleUpdate}
+          isLoading={updateMutation.isPending}
+          submitButtonText="Save Changes"
+          isEditing
+        />
+      </Reveal>
     </ScreenContainer>
   );
 };

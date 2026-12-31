@@ -177,7 +177,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
               {/* Cover badge */}
               {isCover ? (
                 <View style={styles.coverBadge}>
-                  <Star size={10} color="#FBF7EF" fill="#FBF7EF" />
+                  <Star size={10} color="#FFFFFF" fill="#FFFFFF" />
                   <AppText variant="caption" style={styles.coverBadgeText}>
                     COVER
                   </AppText>
@@ -202,7 +202,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Remove photo"
               >
-                <X size={12} color="#FBF7EF" strokeWidth={2.5} />
+                <X size={12} color="#FFFFFF" strokeWidth={2.5} />
               </Pressable>
             </View>
           );
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.xs,
   },
   coverBadgeText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontSize: 8,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.xs,
   },
   setCoverText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontSize: 8,
     fontWeight: '600',
   },

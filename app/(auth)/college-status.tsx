@@ -18,6 +18,7 @@ import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppCard } from '../../components/ui/AppCard';
 import { AppBadge } from '../../components/ui/AppBadge';
+import { Reveal, KineticPulseDot } from '../../components/motion';
 import { useAuth } from '../../hooks/useAuth';
 import { theme } from '../../theme';
 
@@ -97,7 +98,7 @@ export default function CollegeStatusScreen() {
 
       <View style={styles.content}>
         {/* Editorial Heading */}
-        <View style={styles.headingSection}>
+        <Reveal delay={40} distance={8} style={styles.headingSection}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
             CREDENTIAL VALIDATION
           </AppText>
@@ -105,11 +106,12 @@ export default function CollegeStatusScreen() {
             Institutional Review
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Collegiate membership requires domain matching or administrator review.
+            Domain matching or ERP registrar verification.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* College Summary Card */}
+        <Reveal delay={110} distance={10}>
         <AppCard variant="default" padding="md" style={styles.collegeCard}>
           <View style={styles.collegeCardHeader}>
             <View style={styles.iconBox}>
@@ -140,6 +142,7 @@ export default function CollegeStatusScreen() {
             )}
           </View>
         </AppCard>
+        </Reveal>
 
         {/* Error notification banner */}
         {(generalError || authError) && (
@@ -153,17 +156,17 @@ export default function CollegeStatusScreen() {
 
         {/* If user is already under admin review or just submitted */}
         {isSubmittedSuccess ? (
-          <View style={styles.statusTimelineCard}>
+          <Reveal delay={160} distance={10} style={styles.statusTimelineCard}>
             <View style={styles.timelineRow}>
               <View style={[styles.timelineDot, styles.timelineDotComplete]}>
                 <CheckCircle2 size={14} color={theme.colors.textInverse} />
               </View>
               <View style={styles.timelineTextCol}>
                 <AppText variant="bodySmallMedium" color="primary">
-                  Student Documentation Submitted
+                  Documentation Submitted
                 </AppText>
                 <AppText variant="caption" color="secondary">
-                  Credential attached: {user?.altVerificationDocName || docName}
+                  {user?.altVerificationDocName || docName}
                 </AppText>
               </View>
             </View>
@@ -175,11 +178,14 @@ export default function CollegeStatusScreen() {
                 <Clock size={14} color={theme.colors.textInverse} />
               </View>
               <View style={styles.timelineTextCol}>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Campus Administrator Review
-                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AppText variant="bodySmallMedium" color="primary">
+                    Registrar Review In Progress
+                  </AppText>
+                  <KineticPulseDot size={6} color={theme.colors.maroon} />
+                </View>
                 <AppText variant="caption" color="secondary">
-                  Estimated review turnaround: 12–24 business hours.
+                  Typical turnaround: 12–24 hours.
                 </AppText>
               </View>
             </View>
@@ -215,10 +221,10 @@ export default function CollegeStatusScreen() {
               onPress={() => router.replace('/(tabs)')}
               style={styles.previewButton}
             />
-          </View>
+          </Reveal>
         ) : (
           /* Form for Alternative Verification */
-          <View style={styles.formSection}>
+          <Reveal delay={170} distance={10} style={styles.formSection}>
             <View style={styles.noticeBox}>
               <AppText variant="captionMedium" color="primary" style={styles.noticeTitle}>
                 Alternative Verification Path
@@ -319,7 +325,7 @@ export default function CollegeStatusScreen() {
               onPress={handleSubmitAltVerification}
               style={styles.submitButton}
             />
-          </View>
+          </Reveal>
         )}
       </View>
     </ScreenContainer>

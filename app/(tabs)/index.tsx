@@ -43,6 +43,14 @@ import { AppButton } from '../../components/ui/AppButton';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
 import { NiuBuddyModal } from '../../components/common/NiuBuddyModal';
 import {
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+  ArchitecturalGridBackdrop,
+  HolographicSheen,
+  KineticPulseDot,
+} from '../../components/motion';
+import {
   HomeHeader,
   StoryList,
   StoryViewer,
@@ -335,6 +343,7 @@ export default function HomeScreen() {
           }
         >
           {/* 1. Personalized NIU Connect Welcome Hero Banner */}
+          <Reveal delay={30} distance={10} scaleIn>
           <View style={styles.welcomeHero}>
             <Image
               source={{
@@ -344,14 +353,19 @@ export default function HomeScreen() {
               resizeMode="cover"
             />
             <View style={styles.heroOverlay} />
+            <ArchitecturalGridBackdrop stroke="#FFFFFF" opacity={0.12} />
+            <HolographicSheen tint="rgba(255, 255, 255, 0.12)" duration={4000} />
             <View style={styles.heroDiamondAccent} />
 
             <View style={styles.heroContent}>
-              <AppText variant="body" style={styles.heroGreeting}>
-                Welcome back,
-              </AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                <KineticPulseDot size={6} color="#E8E8EC" />
+                <AppText variant="captionMedium" style={[styles.heroGreeting, { letterSpacing: 1.1, fontSize: 10.5 }]}>
+                  CAMPUS LIVE · NIU GREATER NOIDA
+                </AppText>
+              </View>
               <AppText variant="h1" serif style={styles.heroName}>
-                {studentName} 👋
+                {studentName}
               </AppText>
               <AppText variant="caption" style={styles.heroMeta}>
                 {studentSubtitle}
@@ -369,12 +383,13 @@ export default function HomeScreen() {
                   { label: 'Book', icon: BookOpen, route: '/marketplace' },
                   { label: 'Poll', icon: BarChart2, route: '/(tabs)/create' },
                   { label: 'NIU Buddy', icon: Sparkles, route: 'buddy' },
-                  { label: 'Q&A', icon: HelpCircle, route: '/campus/help' },
+                  { label: 'Help', icon: HelpCircle, route: '/campus/help' },
                 ].map((action) => {
                   const ActionIcon = action.icon;
                   return (
-                    <Pressable
+                    <ScalePressable
                       key={action.label}
+                      pressedScale={0.94}
                       onPress={() => {
                         if (action.label === 'Poll') {
                           setShowPollComposer(true);
@@ -386,18 +401,19 @@ export default function HomeScreen() {
                         }
                         router.push(action.route as any);
                       }}
-                      style={styles.heroActionPill}
+                      contentStyle={styles.heroActionPill}
                     >
                       <ActionIcon size={12} color="#FFFFFF" />
                       <AppText variant="captionMedium" style={styles.heroActionPillText}>
                         {action.label}
                       </AppText>
-                    </Pressable>
+                    </ScalePressable>
                   );
                 })}
               </ScrollView>
             </View>
           </View>
+          </Reveal>
 
           {/* Mobile 4-Tile Quick Modules Row (Events, Hackathons, Books, Webinars) */}
           {!isDesktop && (
@@ -407,21 +423,22 @@ export default function HomeScreen() {
                 { label: 'Hackathons', icon: Code2, route: '/campus/hackathons' },
                 { label: 'Books', icon: BookOpen, route: '/marketplace' },
                 { label: 'Webinars', icon: Video, route: '/campus/webinars' },
-              ].map((tile) => {
+              ].map((tile, idx) => {
                 const TileIcon = tile.icon;
                 return (
-                  <Pressable
-                    key={tile.label}
-                    onPress={() => router.push(tile.route as any)}
-                    style={styles.mobileQuickTile}
-                  >
-                    <View style={styles.mobileTileIconCircle}>
-                      <TileIcon size={17} color={theme.colors.maroon} />
-                    </View>
-                    <AppText variant="captionMedium" color="primary" style={styles.mobileTileLabel}>
-                      {tile.label}
-                    </AppText>
-                  </Pressable>
+                  <Reveal key={tile.label} index={idx} delay={70 + idx * 45} style={{ flex: 1 }}>
+                    <ScalePressable
+                      onPress={() => router.push(tile.route as any)}
+                      contentStyle={styles.mobileQuickTile}
+                    >
+                      <View style={styles.mobileTileIconCircle}>
+                        <TileIcon size={17} color={theme.colors.maroon} />
+                      </View>
+                      <AppText variant="captionMedium" color="primary" style={styles.mobileTileLabel}>
+                        {tile.label}
+                      </AppText>
+                    </ScalePressable>
+                  </Reveal>
                 );
               })}
             </View>
@@ -489,7 +506,7 @@ export default function HomeScreen() {
             </View>
 
             {showPollComposer && (
-              <View style={styles.pollBuilderBox}>
+              <Reveal distance={6} duration={220} style={styles.pollBuilderBox}>
                 <AppText variant="captionMedium" color="secondary" style={styles.pollBuilderLabel}>
                   POLL OPTIONS (2–4)
                 </AppText>
@@ -533,7 +550,7 @@ export default function HomeScreen() {
                     </AppText>
                   </Pressable>
                 </View>
-              </View>
+              </Reveal>
             )}
           </View>
 
@@ -583,6 +600,7 @@ export default function HomeScreen() {
           </ScrollView>
 
           {/* 5. Feed Posts List */}
+          <PageTransitionView transitionKey={activeTab}>
           {isFeedLoading ? (
             <View style={styles.centerContainer}>
               <LoadingIndicator size="small" label="Loading NIU campus feed..." />
@@ -603,17 +621,17 @@ export default function HomeScreen() {
             </View>
           ) : posts.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Sparkles size={28} color={theme.colors.maroon} />
+              <Sparkles size={24} color={theme.colors.maroon} />
               <AppText variant="h3" serif color="primary" align="center" style={styles.emptyTitle}>
-                No Posts in This Tab Yet
+                No Posts Yet
               </AppText>
               <AppText variant="bodySmall" color="secondary" align="center" style={styles.emptyText}>
-                Share an update or switch tabs to browse NIU campus discussions.
+                Share an update or switch tabs.
               </AppText>
             </View>
           ) : (
             posts.map((item, index) => (
-              <View key={item.id}>
+              <Reveal key={item.id} index={index} distance={10}>
                 <PostCard
                   post={item}
                   onPress={() =>
@@ -645,9 +663,10 @@ export default function HomeScreen() {
                     onToggleConnect={(id) => connectMutation.mutate(id)}
                   />
                 )}
-              </View>
+              </Reveal>
             ))
           )}
+          </PageTransitionView>
         </ScrollView>
 
         {/* ================= RIGHT SIDEBAR (3-Column Desktop Layout) ================= */}

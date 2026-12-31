@@ -113,7 +113,7 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
           >
             <SlidersHorizontal
               size={18}
-              color={hasActiveFilters ? '#FBF7EF' : theme.colors.textPrimary}
+              color={hasActiveFilters ? '#FFFFFF' : theme.colors.textPrimary}
               strokeWidth={1.8}
             />
             {hasActiveFilters && <View style={styles.activeDot} />}
@@ -243,6 +243,6 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#FBF7EF',
+    backgroundColor: '#FFFFFF',
   },
 });

@@ -15,6 +15,7 @@ import { AppHeader } from '../components/ui/AppHeader';
 import { AppText } from '../components/ui/AppText';
 import { AppCard } from '../components/ui/AppCard';
 import { AppAvatar } from '../components/ui/AppAvatar';
+import { Reveal, PageTransitionView, KineticPulseDot, ScalePressable } from '../components/motion';
 import { theme } from '../theme';
 
 const NOTIFICATIONS_STORAGE_KEY = 'niuconnect.notifications.v2';
@@ -201,7 +202,7 @@ export default function NotificationsScreen() {
         })}
       </View>
 
-      <View style={styles.content}>
+      <PageTransitionView transitionKey={filter} style={styles.content}>
         <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
           {unreadCount > 0 ? `${unreadCount} UNREAD UPDATES` : 'ALL CAUGHT UP'}
         </AppText>
@@ -215,45 +216,46 @@ export default function NotificationsScreen() {
           </AppCard>
         ) : (
           <View style={styles.notifList}>
-            {filtered.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => handlePressItem(item)}
-                style={({ pressed }) => [
-                  styles.notifCard,
-                  !item.isRead && styles.notifCardUnread,
-                  pressed && styles.notifCardPressed,
-                ]}
-              >
-                <View style={styles.avatarWrap}>
-                  <AppAvatar
-                    name={item.user}
-                    size="sm"
-                    style={{
-                      backgroundColor:
-                        item.category === 'marketplace'
-                          ? theme.colors.olive
-                          : theme.colors.maroon,
-                    }}
-                  />
-                  <View style={styles.typeBadge}>{renderTypeBadge(item.type)}</View>
-                </View>
+            {filtered.map((item, idx) => (
+              <Reveal key={item.id} index={idx} distance={8}>
+                <ScalePressable
+                  onPress={() => handlePressItem(item)}
+                  pressedScale={0.985}
+                  contentStyle={[
+                    styles.notifCard,
+                    !item.isRead && styles.notifCardUnread,
+                  ]}
+                >
+                  <View style={styles.avatarWrap}>
+                    <AppAvatar
+                      name={item.user}
+                      size="sm"
+                      style={{
+                        backgroundColor:
+                          item.category === 'marketplace'
+                            ? theme.colors.olive
+                            : theme.colors.maroon,
+                      }}
+                    />
+                    <View style={styles.typeBadge}>{renderTypeBadge(item.type)}</View>
+                  </View>
 
-                <View style={styles.notifTextCol}>
-                  <AppText variant="bodySmall" color="primary">
-                    <AppText variant="bodySmallMedium">{item.user}</AppText> {item.action}
-                  </AppText>
-                  <AppText variant="caption" color="muted" style={styles.timeText}>
-                    {item.time}
-                  </AppText>
-                </View>
+                  <View style={styles.notifTextCol}>
+                    <AppText variant="bodySmall" color="primary">
+                      <AppText variant="bodySmallMedium">{item.user}</AppText> {item.action}
+                    </AppText>
+                    <AppText variant="caption" color="muted" style={styles.timeText}>
+                      {item.time}
+                    </AppText>
+                  </View>
 
-                {!item.isRead && <View style={styles.unreadDot} />}
-              </Pressable>
+                  {!item.isRead && <KineticPulseDot size={7} color={theme.colors.maroon} />}
+                </ScalePressable>
+              </Reveal>
             ))}
           </View>
         )}
-      </View>
+      </PageTransitionView>
     </ScreenContainer>
   );
 }
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
   filterChipTextSelected: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   content: {
     paddingHorizontal: theme.spacing.screenPadding,

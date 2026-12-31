@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  Sparkles,
   Heart,
   Send,
   Search,
@@ -23,6 +22,17 @@ import {
   Divider,
   LoadingIndicator,
 } from '../components/ui';
+import { CollaborationMark } from '../components/auth/CollaborationMark';
+import {
+  NiuCrestMark,
+  KineticPulseDot,
+  AnimatedDonutGauge,
+  AnimatedProgressBar,
+  AnimatedCounter,
+  HolographicSheen,
+  ArchitecturalGridBackdrop,
+  Reveal,
+} from '../components/motion';
 import { theme } from '../theme';
 
 export default function ShowcaseScreen() {
@@ -34,7 +44,7 @@ export default function ShowcaseScreen() {
     <View style={styles.root}>
       <AppHeader
         title="Design System"
-        subtitle="Tokens & Components Showcase"
+        subtitle="NIU Connect Tokens & Motion"
         serifTitle
         showBack
         onBack={() => router.back()}
@@ -45,47 +55,105 @@ export default function ShowcaseScreen() {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        {/* Color Palette Verification */}
-        <View style={styles.section}>
+        {/* Brand Identity & Kinetic Marks */}
+        <Reveal delay={30} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            PALETTE VERIFICATION
+            BRAND MARKS & MOTION
           </AppText>
           <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            Strict University Aesthetic
+            NIU Architectural Kinetics
+          </AppText>
+
+          <View style={styles.motionHeroCard}>
+            <ArchitecturalGridBackdrop opacity={0.055} />
+            <HolographicSheen tint="rgba(100, 20, 38, 0.06)" />
+            <View style={styles.motionHeroRow}>
+              <View style={styles.markTile}>
+                <NiuCrestMark size={52} animated />
+                <AppText variant="captionMedium" color="secondary" style={{ marginTop: 8 }}>
+                  Crest Seal
+                </AppText>
+              </View>
+              <View style={styles.markTile}>
+                <CollaborationMark size={96} />
+                <AppText variant="captionMedium" color="secondary" style={{ marginTop: 4 }}>
+                  Orbital Nexus
+                </AppText>
+              </View>
+              <View style={styles.markTile}>
+                <AnimatedDonutGauge percent={86} size={86} strokeWidth={7} label="86%" />
+                <AppText variant="captionMedium" color="secondary" style={{ marginTop: 6 }}>
+                  Telemetry Ring
+                </AppText>
+              </View>
+            </View>
+
+            <View style={styles.motionMetricsRow}>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <KineticPulseDot size={6} color={theme.colors.maroon} />
+                    <AppText variant="captionMedium" color="primary">
+                      Live Campus Telemetry
+                    </AppText>
+                  </View>
+                  <AnimatedCounter
+                    value={4862}
+                    suffix=" Scholars"
+                    variant="bodyMedium"
+                    serif={false}
+                    style={{ color: theme.colors.maroon, fontSize: 12 }}
+                  />
+                </View>
+                <AnimatedProgressBar percent={86} height={5} />
+              </View>
+            </View>
+          </View>
+        </Reveal>
+
+        <Divider spacing="md" />
+
+        {/* Color Palette Verification */}
+        <Reveal delay={90} distance={10} style={styles.section}>
+          <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
+            COLOR ARCHITECTURE
+          </AppText>
+          <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
+            NIU Luxury-Academic Palette
           </AppText>
 
           <View style={styles.swatchGrid}>
             <View style={[styles.swatchItem, { backgroundColor: theme.colors.background }]}>
-              <AppText variant="captionMedium" color="primary">#F3EBDD</AppText>
-              <AppText variant="caption" color="secondary">Background</AppText>
+              <AppText variant="captionMedium" color="primary">#F7F7F9</AppText>
+              <AppText variant="caption" color="secondary">Canvas</AppText>
             </View>
             <View style={[styles.swatchItem, { backgroundColor: theme.colors.maroon }]}>
-              <AppText variant="captionMedium" color="inverse">#702D3B</AppText>
-              <AppText variant="caption" color="inverse">Maroon</AppText>
+              <AppText variant="captionMedium" color="inverse">#641426</AppText>
+              <AppText variant="caption" color="inverse">Deep Maroon</AppText>
             </View>
-            <View style={[styles.swatchItem, { backgroundColor: theme.colors.olive }]}>
-              <AppText variant="captionMedium" color="inverse">#737B4B</AppText>
-              <AppText variant="caption" color="inverse">Olive</AppText>
+            <View style={[styles.swatchItem, { backgroundColor: theme.colors.burgundy }]}>
+              <AppText variant="captionMedium" color="inverse">#861E35</AppText>
+              <AppText variant="caption" color="inverse">Burgundy</AppText>
             </View>
             <View style={[styles.swatchItem, { backgroundColor: theme.colors.surface }]}>
-              <AppText variant="captionMedium" color="primary">#E6DCCB</AppText>
-              <AppText variant="caption" color="secondary">Surface</AppText>
+              <AppText variant="captionMedium" color="primary">#E8E8EC</AppText>
+              <AppText variant="caption" color="secondary">Light Silver</AppText>
             </View>
             <View style={[styles.swatchItem, { backgroundColor: theme.colors.card }]}>
-              <AppText variant="captionMedium" color="primary">#FBF7EF</AppText>
-              <AppText variant="caption" color="secondary">Card</AppText>
+              <AppText variant="captionMedium" color="primary">#FFFFFF</AppText>
+              <AppText variant="caption" color="secondary">Card Surface</AppText>
             </View>
             <View style={[styles.swatchItem, { backgroundColor: theme.colors.textPrimary }]}>
-              <AppText variant="captionMedium" color="inverse">#302B28</AppText>
-              <AppText variant="caption" color="inverse">Main Text</AppText>
+              <AppText variant="captionMedium" color="inverse">#202027</AppText>
+              <AppText variant="caption" color="inverse">Primary Ink</AppText>
             </View>
           </View>
-        </View>
+        </Reveal>
 
         <Divider spacing="md" />
 
         {/* Typography System */}
-        <View style={styles.section}>
+        <Reveal delay={140} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
             TYPOGRAPHY
           </AppText>
@@ -98,62 +166,44 @@ export default function ShowcaseScreen() {
             <AppText variant="h1" serif color="primary">H1 Lora 24px Editorial</AppText>
             <AppText variant="h2" color="primary">H2 DM Sans 20px SemiBold</AppText>
             <AppText variant="h3" color="primary">H3 DM Sans 17px SemiBold</AppText>
-            <AppText variant="bodyLarge" color="secondary">Body Large 16px Regular</AppText>
-            <AppText variant="body" color="primary">Body 15px Regular — Content-light, high legibility text.</AppText>
-            <AppText variant="bodySmall" color="secondary">Body Small 13px Regular</AppText>
-            <AppText variant="captionMedium" color="muted">CAPTION 12px MEDIUM / TRACKED</AppText>
-            <AppText variant="editorialItalic" color="maroon">"Occasional editorial serif accent in Lora italic."</AppText>
+            <AppText variant="body" color="primary">Body 15px — Crisp, editorial legibility.</AppText>
+            <AppText variant="captionMedium" color="muted">CAPTION 12PX TRACKED</AppText>
+            <AppText variant="editorialItalic" color="maroon">“Noida International University · Campus Discourse.”</AppText>
           </View>
-        </View>
+        </Reveal>
 
         <Divider spacing="md" />
 
         {/* AppButton Showcase */}
-        <View style={styles.section}>
+        <Reveal delay={190} distance={10} style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            INTERACTIVE BUTTONS
+            TACTILE CONTROLS
           </AppText>
           <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            AppButton Variants & Sizes
+            Spring-Physics Buttons
           </AppText>
 
           <View style={styles.componentGroup}>
             <AppButton
-              title="Primary Maroon Button"
+              title="Primary Deep Maroon"
               variant="primary"
-              leadingIcon={<Sparkles size={16} color={theme.colors.textInverse} />}
               onPress={() => setButtonLoading(!buttonLoading)}
             />
             <AppButton
-              title="Olive Green Button"
+              title="Burgundy Action"
               variant="olive"
               trailingIcon={<Calendar size={16} color={theme.colors.textInverse} />}
             />
+            <AppButton title="Secondary Silver" variant="secondary" />
+            <AppButton title="Outline Hairline" variant="outline" />
             <AppButton
-              title="Secondary Surface Button"
-              variant="secondary"
-            />
-            <AppButton
-              title="Outline Button"
-              variant="outline"
-            />
-            <AppButton
-              title="Ghost Button"
-              variant="ghost"
-            />
-            <AppButton
-              title="Simulated Loading State"
+              title="Interactive Loader"
               variant="primary"
               loading={buttonLoading}
               onPress={() => setButtonLoading(false)}
             />
-            <AppButton
-              title="Disabled Button"
-              variant="primary"
-              disabled
-            />
           </View>
-        </View>
+        </Reveal>
 
         <Divider spacing="md" />
 
@@ -163,21 +213,21 @@ export default function ShowcaseScreen() {
             FORM INPUTS
           </AppText>
           <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            AppInput Component
+            Focus-Sweep Inputs
           </AppText>
 
           <View style={styles.componentGroup}>
             <AppInput
-              label="Standard Field"
-              placeholder="e.g. library@oxford.edu"
+              label="NIU Institutional Email"
+              placeholder="student@niu.edu.in"
               value={inputValue}
               onChangeText={setInputValue}
-              helperText="Enter your verified university email address."
+              helperText="Tap to preview animated maroon focus sweep."
             />
 
             <AppInput
-              label="Search Input with Leading Icon"
-              placeholder="Search seminars..."
+              label="Campus Search"
+              placeholder="Search hackathons, books, clubs..."
               leadingIcon={
                 <Search
                   size={18}
@@ -188,53 +238,11 @@ export default function ShowcaseScreen() {
             />
 
             <AppInput
-              label="Error State Validation"
-              placeholder="Invalid student ID"
-              defaultValue="abc-123"
-              error="Student ID must be numeric."
+              label="Validation State"
+              placeholder="NIU-24-14789"
+              defaultValue="INVALID"
+              error="ERP ID must follow NIU-YY-XXXXX format."
             />
-          </View>
-        </View>
-
-        <Divider spacing="md" />
-
-        {/* AppCard Showcase */}
-        <View style={styles.section}>
-          <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            CONTAINERS
-          </AppText>
-          <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            AppCard Variants (16px Radius)
-          </AppText>
-
-          <View style={styles.componentGroup}>
-            <AppCard variant="default" padding="md">
-              <AppText variant="h3" color="primary">Default Card (#FBF7EF)</AppText>
-              <AppText variant="bodySmall" color="secondary" style={styles.cardText}>
-                Subtle border with minimal paper elevation.
-              </AppText>
-            </AppCard>
-
-            <AppCard variant="surface" padding="md">
-              <AppText variant="h3" color="primary">Surface Card (#E6DCCB)</AppText>
-              <AppText variant="bodySmall" color="secondary" style={styles.cardText}>
-                Secondary surface tint for nested metadata.
-              </AppText>
-            </AppCard>
-
-            <AppCard variant="outlined" padding="md">
-              <AppText variant="h3" color="primary">Outlined Card</AppText>
-              <AppText variant="bodySmall" color="secondary" style={styles.cardText}>
-                High-contrast structured container.
-              </AppText>
-            </AppCard>
-
-            <AppCard variant="maroon" padding="md">
-              <AppText variant="h3" color="maroon">Maroon Accent Card</AppText>
-              <AppText variant="bodySmall" color="secondary" style={styles.cardText}>
-                Reserved for urgent notices and editorial callouts.
-              </AppText>
-            </AppCard>
           </View>
         </View>
 
@@ -243,42 +251,28 @@ export default function ShowcaseScreen() {
         {/* AppAvatar & AppBadge & IconButtons */}
         <View style={styles.section}>
           <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            AVATARS & BADGES
+            IDENTITY & STATUS
           </AppText>
           <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            Micro-components
+            Avatars, Badges & Loaders
           </AppText>
 
-          {/* Avatars */}
-          <AppText variant="captionMedium" color="secondary" style={styles.subSectionTitle}>
-            AppAvatar Sizes
-          </AppText>
           <View style={styles.avatarRow}>
-            <AppAvatar name="Avery Hayes" size="xs" />
-            <AppAvatar name="Amara Patel" size="sm" />
-            <AppAvatar name="Julian Vance" size="md" />
-            <AppAvatar name="Clara Oswald" size="lg" borderColor={theme.colors.maroon} />
-            <AppAvatar name="Elena Rostova" size="xl" borderColor={theme.colors.olive} />
+            <AppAvatar name="Uttamraj Singh" size="xs" />
+            <AppAvatar name="Rohan Verma" size="sm" />
+            <AppAvatar name="Sneha Patil" size="md" />
+            <AppAvatar name="Priya Sharma" size="lg" borderColor={theme.colors.maroon} />
+            <AppAvatar name="Aarav Mishra" size="xl" borderColor={theme.colors.burgundy} />
           </View>
 
-          {/* Badges */}
-          <AppText variant="captionMedium" color="secondary" style={styles.subSectionTitle}>
-            AppBadge Variants
-          </AppText>
-          <View style={styles.badgeWrap}>
-            <AppBadge label="MAROON ACCENT" variant="maroon" size="md" dot />
-            <AppBadge label="OLIVE ACCENT" variant="olive" size="md" dot />
-            <AppBadge label="NEUTRAL CHIP" variant="neutral" size="md" />
-            <AppBadge label="OUTLINE PILL" variant="outline" size="md" />
-            <AppBadge label="COMPACT" variant="maroon" size="sm" />
-            <AppBadge label="FEATURED" variant="olive" size="sm" icon={<Sparkles size={10} color={theme.colors.oliveDark} />} />
+          <View style={[styles.badgeWrap, { marginTop: 14 }]}>
+            <AppBadge label="VERIFIED ERP" variant="maroon" size="md" dot />
+            <AppBadge label="OFFICIAL SOCIETY" variant="olive" size="md" dot />
+            <AppBadge label="SET · AI/ML" variant="neutral" size="md" />
+            <AppBadge label="BOOK EXCHANGE" variant="outline" size="md" />
           </View>
 
-          {/* Icon Buttons */}
-          <AppText variant="captionMedium" color="secondary" style={styles.subSectionTitle}>
-            IconButton Shapes & Variants
-          </AppText>
-          <View style={styles.iconButtonRow}>
+          <View style={[styles.iconButtonRow, { marginTop: 14 }]}>
             <IconButton
               icon={<Heart size={18} color={theme.colors.maroon} />}
               variant="default"
@@ -292,13 +286,13 @@ export default function ShowcaseScreen() {
             <IconButton
               icon={<Send size={18} color={theme.colors.textInverse} />}
               variant="maroon"
-              accessibilityLabel="Send message"
+              accessibilityLabel="Send"
             />
             <IconButton
               icon={<CheckCircle2 size={18} color={theme.colors.textInverse} />}
               variant="olive"
               shape="square"
-              accessibilityLabel="Complete action"
+              accessibilityLabel="Verified"
             />
             <IconButton
               icon={<Layers size={18} color={theme.colors.textSecondary} />}
@@ -306,19 +300,10 @@ export default function ShowcaseScreen() {
               accessibilityLabel="Layers"
             />
           </View>
-        </View>
 
-        <Divider spacing="md" />
-
-        {/* Loading Indicator */}
-        <View style={styles.section}>
-          <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            FEEDBACK
-          </AppText>
-          <AppText variant="h2" serif color="primary" style={styles.sectionHeading}>
-            LoadingIndicator
-          </AppText>
-          <LoadingIndicator label="SYNCHRONIZING REPOSITORY..." />
+          <AppCard variant="default" padding="md" style={{ marginTop: 16 }}>
+            <LoadingIndicator label="SYNCHRONIZING NIU CAMPUS INDEX..." />
+          </AppCard>
         </View>
       </ScrollView>
     </View>
@@ -343,9 +328,37 @@ const styles = StyleSheet.create({
   sectionKicker: {
     letterSpacing: theme.letterSpacing.wider,
     marginBottom: 4,
+    fontSize: 11,
   },
   sectionHeading: {
     marginBottom: theme.spacing.md,
+  },
+  motionHeroCard: {
+    backgroundColor: theme.colors.card,
+    borderRadius: theme.radius.card,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: 18,
+    overflow: 'hidden',
+    position: 'relative',
+    gap: 16,
+  },
+  motionHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    gap: 8,
+  },
+  markTile: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  motionMetricsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.borderSubtle,
   },
   swatchGrid: {
     flexDirection: 'row',
@@ -353,7 +366,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   swatchItem: {
-    width: '30%',
+    width: '30.5%',
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     borderWidth: 1,
@@ -370,15 +383,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   componentGroup: {
-    gap: theme.spacing.md,
-  },
-  cardText: {
-    marginTop: 4,
-  },
-  subSectionTitle: {
-    marginTop: theme.spacing.md,
-    marginBottom: theme.spacing.sm,
-    letterSpacing: theme.letterSpacing.wider,
+    gap: theme.spacing.sm,
   },
   avatarRow: {
     flexDirection: 'row',
@@ -396,4 +401,3 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-

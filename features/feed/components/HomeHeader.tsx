@@ -11,6 +11,7 @@ import {
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { IconButton } from '../../../components/ui/IconButton';
+import { NiuCrestMark, KineticPulseDot, ScalePressable } from '../../../components/motion';
 import { theme } from '../../../theme';
 
 export interface HomeHeaderProps {
@@ -44,12 +45,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 10) }]}>
       <View style={styles.content}>
-        {/* Left: Diamond Emblem & NIU Connect Wordmark */}
+        {/* Left: Bespoke NIU Architectural Crest & Wordmark */}
         <View style={styles.brandCol}>
           <View style={styles.brandRow}>
-            <View style={styles.diamondOuter}>
-              <View style={styles.diamondInner} />
-            </View>
+            <NiuCrestMark size={28} />
             <View>
               <AppText variant="h2" serif color="primary" style={styles.brandTitle}>
                 NIU Connect
@@ -63,30 +62,32 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
         {/* Center Search Pill on Desktop / Tablet */}
         {isWide && (
-          <Pressable
+          <ScalePressable
             onPress={onSearchPress}
-            style={styles.desktopSearchPill}
+            pressedScale={0.985}
+            style={{ flex: 1, maxWidth: 420 }}
+            contentStyle={styles.desktopSearchPill}
             accessibilityRole="button"
-            accessibilityLabel="Search for students, events, communities, books"
+            accessibilityLabel="Search students, events, clubs, books"
           >
             <Search size={15} color={theme.colors.textMuted} />
-            <AppText variant="caption" color="muted" style={styles.desktopSearchText}>
-              Search for students, events, communities, books...
+            <AppText variant="caption" color="muted" style={[styles.desktopSearchText, { flex: 1 }]}>
+              Search students, events, clubs, books...
             </AppText>
             <View style={styles.kbdBadge}>
               <AppText variant="caption" color="secondary" style={styles.kbdText}>
                 ⌘K
               </AppText>
             </View>
-          </Pressable>
+          </ScalePressable>
         )}
 
         {/* Right: Quick Portal Switchers, Search, Notifications & Profile */}
         <View style={styles.actionsRow}>
           {onLandingPress && (
-            <Pressable
+            <ScalePressable
               onPress={onLandingPress}
-              style={styles.portalPill}
+              contentStyle={styles.portalPill}
               accessibilityRole="button"
               accessibilityLabel="Open Public Website"
             >
@@ -94,13 +95,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               <AppText variant="captionMedium" style={styles.portalPillText}>
                 Public Site
               </AppText>
-            </Pressable>
+            </ScalePressable>
           )}
 
           {onAdminPress && (
-            <Pressable
+            <ScalePressable
               onPress={onAdminPress}
-              style={[styles.portalPill, styles.adminPill]}
+              contentStyle={[styles.portalPill, styles.adminPill]}
               accessibilityRole="button"
               accessibilityLabel="Open Admin Portal"
             >
@@ -108,7 +109,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               <AppText variant="captionMedium" style={styles.adminPillText}>
                 Admin
               </AppText>
-            </Pressable>
+            </ScalePressable>
           )}
 
           {!isWide && (
@@ -141,7 +142,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               onPress={onNotificationsPress}
               accessibilityLabel="Notifications"
             />
-            {hasUnreadNotifications ? <View style={styles.notificationDot} /> : null}
+            {hasUnreadNotifications ? (
+              <View style={styles.notificationDotWrap} pointerEvents="none">
+                <KineticPulseDot size={6} color={theme.colors.maroon} />
+              </View>
+            ) : null}
           </View>
 
           {onMessagesPress && isWide && (
@@ -269,14 +274,10 @@ const styles = StyleSheet.create({
   bellWrapper: {
     position: 'relative',
   },
-  notificationDot: {
+  notificationDotWrap: {
     position: 'absolute',
-    top: 4,
-    right: 5,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: theme.colors.maroon,
+    top: -1,
+    right: -1,
   },
   kbdBadge: {
     paddingHorizontal: 6,

@@ -28,6 +28,16 @@ import {
 } from '../../components/ui';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import {
+  Reveal,
+  ScalePressable,
+  AnimatedProgressBar,
+  AnimatedCounter,
+  HolographicSheen,
+  ArchitecturalGridBackdrop,
+  NiuCrestMark,
+  KineticPulseDot,
+} from '../../components/motion';
+import {
   useMyListings,
   useSavedListings,
   useBlockedSellers,
@@ -164,7 +174,8 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.content}>
-        {/* Profile Identity Card (Read.cv Academic Dossier style) */}
+        {/* Profile Identity Card */}
+        <Reveal delay={30} distance={10} scaleIn>
         <AppCard variant="default" padding="lg" style={styles.identityCard}>
           <View style={styles.avatarRow}>
             <AppAvatar name={fullName} size="lg" borderColor={theme.colors.maroon} />
@@ -201,23 +212,25 @@ export default function ProfileScreen() {
             ))}
           </View>
 
-          <Pressable
+          <ScalePressable
             onPress={() => setIsIdCardVisible(true)}
-            style={styles.idCardTrigger}
+            contentStyle={styles.idCardTrigger}
             accessibilityRole="button"
             accessibilityLabel="View Digital NIU Student ID Card"
           >
             <View style={styles.idCardTriggerLeft}>
               <IdCard size={16} color={theme.colors.maroon} />
               <AppText variant="captionMedium" style={styles.idCardTriggerText}>
-                View Verified NIU Digital Student ID
+                Open Verified NIU Digital ID
               </AppText>
             </View>
             <ChevronRight size={15} color={theme.colors.maroon} />
-          </Pressable>
+          </ScalePressable>
         </AppCard>
+        </Reveal>
 
         {/* Student Dossier Strength Meter */}
+        <Reveal delay={90} distance={10}>
         <AppCard variant="default" padding="md" style={styles.strengthCard}>
           <View style={styles.strengthHeader}>
             <View>
@@ -226,8 +239,8 @@ export default function ProfileScreen() {
               </AppText>
               <AppText variant="bodySmallMedium" color="primary" style={{ marginTop: 2 }}>
                 {profileCompletionPct === 100
-                  ? 'Campus All-Star Profile ✓'
-                  : `${profileCompletionPct}% Complete · ${4 - completedMilestones} step left`}
+                  ? 'Complete Academic Dossier'
+                  : `${profileCompletionPct}% Complete · ${4 - completedMilestones} left`}
               </AppText>
             </View>
             <AppBadge
@@ -236,9 +249,11 @@ export default function ProfileScreen() {
               size="sm"
             />
           </View>
-          <View style={styles.strengthTrack}>
-            <View style={[styles.strengthFill, { width: `${profileCompletionPct}%` }]} />
-          </View>
+          <AnimatedProgressBar
+            percent={profileCompletionPct}
+            height={6}
+            style={{ marginBottom: 10 }}
+          />
           <View style={styles.milestoneRow}>
             {profileMilestones.map((m) => (
               <View key={m.label} style={styles.milestonePill}>
@@ -257,8 +272,10 @@ export default function ProfileScreen() {
             ))}
           </View>
         </AppCard>
+        </Reveal>
 
         {/* NIU Book Exchange Activity Hub */}
+        <Reveal delay={150} distance={10}>
         <AppCard variant="default" padding="md" style={styles.marketplaceHubCard}>
           <View style={styles.systemHeader}>
             <View style={[styles.iconTag, { backgroundColor: theme.colors.maroonLight }]}>
@@ -269,18 +286,19 @@ export default function ProfileScreen() {
                 NIU Book Exchange
               </AppText>
               <AppText variant="caption" color="secondary">
-                Manage your book listings, saved items & peer trades
+                Listings, saved books & swaps
               </AppText>
             </View>
-            <Pressable
+            <ScalePressable
               onPress={() => router.push('/marketplace/create')}
-              style={styles.sellPill}
+              pressedScale={0.94}
+              contentStyle={styles.sellPill}
             >
-              <Plus size={12} color="#FBF7EF" strokeWidth={2.5} />
+              <Plus size={12} color="#FFFFFF" strokeWidth={2.5} />
               <AppText variant="caption" style={styles.sellPillText}>
                 Sell
               </AppText>
-            </Pressable>
+            </ScalePressable>
           </View>
 
           <Divider spacing="sm" />
@@ -331,8 +349,10 @@ export default function ProfileScreen() {
             style={{ marginTop: 10 }}
           />
         </AppCard>
+        </Reveal>
 
         {/* System & Architecture Quick Access */}
+        <Reveal delay={200} distance={10}>
         <AppCard variant="surface" padding="md" style={styles.systemCard}>
           <View style={styles.systemHeader}>
             <View style={styles.iconTag}>
@@ -340,10 +360,10 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.systemTitleCol}>
               <AppText variant="bodySmallMedium" color="primary">
-                Design System Inspector
+                Design System
               </AppText>
               <AppText variant="caption" color="secondary">
-                Inspect and test all 10 centralized components
+                Tokens, motion & UI primitives
               </AppText>
             </View>
           </View>
@@ -351,7 +371,7 @@ export default function ProfileScreen() {
           <Divider spacing="sm" />
 
           <AppButton
-            title="Launch Component Showcase"
+            title="Open Component Showcase"
             variant="outline"
             size="sm"
             trailingIcon={
@@ -361,51 +381,66 @@ export default function ProfileScreen() {
             style={styles.showcaseButton}
           />
         </AppCard>
+        </Reveal>
 
         {/* Live Campus Activity Stats */}
-        <View style={styles.statsRow}>
-          <Pressable
-            onPress={() => router.push('/(tabs)/explore')}
-            style={{ flex: 1 }}
-          >
-            <AppCard variant="default" padding="md" style={styles.statBox}>
+        <Reveal delay={250} distance={10} style={styles.statsRow}>
+          <View style={{ flex: 1 }}>
+            <AppCard
+              variant="default"
+              padding="md"
+              onPress={() => router.push('/(tabs)/explore')}
+              style={styles.statBox}
+            >
               <AppText variant="caption" color="secondary">
                 CLUBS
               </AppText>
-              <AppText variant="h2" serif color="maroon">
-                {joinedClubsCount}
-              </AppText>
+              <AnimatedCounter
+                value={joinedClubsCount}
+                variant="h2"
+                style={{ color: theme.colors.maroon }}
+              />
             </AppCard>
-          </Pressable>
+          </View>
 
-          <Pressable
-            onPress={() => router.push('/saved-bookmarks')}
-            style={{ flex: 1 }}
-          >
-            <AppCard variant="default" padding="md" style={styles.statBox}>
+          <View style={{ flex: 1 }}>
+            <AppCard
+              variant="default"
+              padding="md"
+              onPress={() => router.push('/saved-bookmarks')}
+              style={styles.statBox}
+            >
               <AppText variant="caption" color="secondary">
                 SAVED
               </AppText>
-              <AppText variant="h2" serif color="olive">
-                {totalSavedBookmarks}
-              </AppText>
+              <AnimatedCounter
+                value={totalSavedBookmarks}
+                variant="h2"
+                delay={140}
+                style={{ color: theme.colors.olive }}
+              />
             </AppCard>
-          </Pressable>
+          </View>
 
-          <Pressable
-            onPress={() => router.push('/marketplace/my-listings')}
-            style={{ flex: 1 }}
-          >
-            <AppCard variant="default" padding="md" style={styles.statBox}>
+          <View style={{ flex: 1 }}>
+            <AppCard
+              variant="default"
+              padding="md"
+              onPress={() => router.push('/marketplace/my-listings')}
+              style={styles.statBox}
+            >
               <AppText variant="caption" color="secondary">
                 LISTINGS
               </AppText>
-              <AppText variant="h2" serif color="primary">
-                {myActiveListings.length}
-              </AppText>
+              <AnimatedCounter
+                value={myActiveListings.length}
+                variant="h2"
+                delay={200}
+                style={{ color: theme.colors.textPrimary }}
+              />
             </AppCard>
-          </Pressable>
-        </View>
+          </View>
+        </Reveal>
 
         {/* Saved Discussions & Projects Shortcut */}
         <Pressable
@@ -561,7 +596,7 @@ export default function ProfileScreen() {
                   value={pushEnabled}
                   onValueChange={(val) => savePrefs(bio, val)}
                   trackColor={{ false: theme.colors.border, true: theme.colors.maroon }}
-                  thumbColor="#FBF7EF"
+                  thumbColor="#FFFFFF"
                 />
               </View>
 
@@ -623,15 +658,21 @@ export default function ProfileScreen() {
         onRequestClose={() => setIsIdCardVisible(false)}
       >
         <View style={styles.idModalBackdrop}>
+          <Reveal distance={14} scaleIn duration={300} style={{ width: '100%', alignItems: 'center' }}>
           <View style={styles.idCardFrame}>
-            <View style={styles.idCardTopBand}>
-              <View>
-                <AppText variant="captionMedium" style={styles.idUniversityKicker}>
-                  NOIDA INTERNATIONAL UNIVERSITY
-                </AppText>
-                <AppText variant="h3" serif style={styles.idCardBrand}>
-                  NIU Connect Digital ID
-                </AppText>
+            <View style={[styles.idCardTopBand, { position: 'relative', overflow: 'hidden' }]}>
+              <ArchitecturalGridBackdrop stroke="#FFFFFF" opacity={0.14} />
+              <HolographicSheen tint="rgba(255, 255, 255, 0.22)" duration={3000} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <NiuCrestMark size={28} inverted />
+                <View>
+                  <AppText variant="captionMedium" style={styles.idUniversityKicker}>
+                    NOIDA INTERNATIONAL UNIVERSITY
+                  </AppText>
+                  <AppText variant="h3" serif style={styles.idCardBrand}>
+                    NIU Connect Digital ID
+                  </AppText>
+                </View>
               </View>
               <Pressable
                 onPress={() => setIsIdCardVisible(false)}
@@ -643,7 +684,8 @@ export default function ProfileScreen() {
               </Pressable>
             </View>
 
-            <View style={styles.idCardBody}>
+            <View style={[styles.idCardBody, { position: 'relative', overflow: 'hidden' }]}>
+              <ArchitecturalGridBackdrop opacity={0.04} />
               <View style={styles.idProfileRow}>
                 <AppAvatar name={fullName} size="lg" borderColor={theme.colors.maroon} />
                 <View style={{ flex: 1 }}>
@@ -654,9 +696,9 @@ export default function ProfileScreen() {
                     {course}
                   </AppText>
                   <View style={styles.idVerifiedPill}>
-                    <CheckCircle2 size={12} color={theme.colors.olive} />
+                    <KineticPulseDot size={5} color={theme.colors.success} />
                     <AppText variant="captionMedium" style={styles.idVerifiedText}>
-                      {isVerified ? 'Verified NIU Student' : 'NIU Campus Member'}
+                      {isVerified ? 'Verified NIU Student' : 'Active Campus Member'}
                     </AppText>
                   </View>
                 </View>
@@ -717,6 +759,7 @@ export default function ProfileScreen() {
               </View>
             </View>
           </View>
+          </Reveal>
         </View>
       </Modal>
     </ScreenContainer>
@@ -796,7 +839,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
   },
   sellPillText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 11,
   },

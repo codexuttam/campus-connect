@@ -9,6 +9,7 @@ import { AppInput } from '../../components/ui/AppInput';
 import { AppButton } from '../../components/ui/AppButton';
 import { PasswordStrengthMeter } from '../../components/auth/PasswordStrengthMeter';
 import { TermsCheckbox } from '../../components/auth/TermsCheckbox';
+import { Reveal, NiuCrestMark } from '../../components/motion';
 import {
   validateName,
   validateEmail,
@@ -138,17 +139,20 @@ export default function RegisterScreen() {
 
       <View style={styles.content}>
         {/* Editorial Heading */}
-        <View style={styles.headingSection}>
-          <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            NIU CONNECT · STUDENT IDENTITY
-          </AppText>
+        <Reveal delay={40} distance={8} style={styles.headingSection}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <NiuCrestMark size={22} />
+            <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
+              NIU CONNECT · STUDENT IDENTITY
+            </AppText>
+          </View>
           <AppText variant="h1" serif color="primary" style={styles.title}>
-            Join NIU Connect
+            Create your account
           </AppText>
           <AppText variant="bodySmall" color="secondary">
-            Create your Noida International University student account. ERP details follow next.
+            Start with basics — ERP verification follows next.
           </AppText>
-        </View>
+        </Reveal>
 
         {/* Error notification banner */}
         {(generalError || authError) && (
@@ -161,7 +165,7 @@ export default function RegisterScreen() {
         )}
 
         {/* Registration Form */}
-        <View style={styles.form}>
+        <Reveal delay={130} distance={10} style={styles.form}>
           <AppInput
             label="Full Name"
             placeholder="Uttamraj Singh"
@@ -182,8 +186,8 @@ export default function RegisterScreen() {
           />
 
           <AppInput
-            label="Email Address"
-            placeholder="julian@oxford.edu"
+            label="NIU Institutional Email"
+            placeholder="student@niu.edu.in"
             value={email}
             onChangeText={(text) => {
               setEmail(text);
@@ -308,7 +312,7 @@ export default function RegisterScreen() {
             onPress={handleRegister}
             style={styles.submitButton}
           />
-        </View>
+        </Reveal>
 
         {/* Footer Link to Login */}
         <View style={styles.footerRow}>

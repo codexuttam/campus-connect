@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   soldText: {
-    color: '#FBF7EF',
+    color: '#FFFFFF',
   },
   reservedText: {
     color: theme.colors.warning,

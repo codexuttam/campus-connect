@@ -25,6 +25,7 @@ import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppBadge } from '../../../components/ui/AppBadge';
+import { Reveal } from '../../../components/motion';
 import {
   ProductImageGallery,
   ProductConditionBadge,
@@ -237,7 +238,7 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
         <ProductImageGallery images={listing.images} />
 
         {/* Content Body */}
-        <View style={styles.body}>
+        <Reveal delay={60} distance={10} style={styles.body}>
           {/* Price & Badges Row */}
           <View style={styles.headerRow}>
             <View>
@@ -493,7 +494,7 @@ export const ProductDetailsScreen: React.FC<ProductDetailsScreenProps> = ({ id }
               </ScrollView>
             </View>
           )}
-        </View>
+        </Reveal>
       </ScrollView>
 
       {/* Sticky Bottom Action Bar */}
@@ -588,7 +589,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(251, 247, 239, 0.92)',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,

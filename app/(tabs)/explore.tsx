@@ -22,6 +22,11 @@ import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
 import { AppText } from '../../components/ui/AppText';
 import { AppButton } from '../../components/ui/AppButton';
 import {
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+} from '../../components/motion';
+import {
   ExploreHeader,
   CategoryFilter,
   StudentDiscoveryCard,
@@ -198,110 +203,79 @@ export default function ExploreScreen() {
           />
         }
       >
-        {/* Quick Campus Index Bento Row (Read.cv / Are.na style) */}
+        {/* Quick Campus Index Bento Row */}
+        <PageTransitionView transitionKey={selectedCategory}>
         {selectedCategory === 'all' && (
           <View style={styles.bentoGrid}>
-            <Pressable
-              onPress={() => router.push('/marketplace')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.maroonLight }]}>
-                <ShoppingBag size={15} color={theme.colors.maroon} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Book Exchange
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  {marketplaceListings.length} campus listings
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push('/campus/hackathons')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.maroonLight }]}>
-                <Code2 size={15} color={theme.colors.maroon} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Hackathons
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  NIU CodeSprint '26
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push('/campus/webinars')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.surface }]}>
-                <Video size={15} color={theme.colors.maroon} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Webinars
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  Live sessions & RSVP
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setSelectedCategory('projects')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.oliveLight }]}>
-                <FolderGit2 size={15} color={theme.colors.olive} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Projects
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  {projects.length} open labs
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setSelectedCategory('people')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.surface }]}>
-                <Users size={15} color={theme.colors.textPrimary} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Scholars
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  {students.length} verified peers
-                </AppText>
-              </View>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setSelectedCategory('communities')}
-              style={styles.bentoCard}
-            >
-              <View style={[styles.bentoIconWrap, { backgroundColor: theme.colors.surface }]}>
-                <CompassIcon size={15} color={theme.colors.maroon} />
-              </View>
-              <View>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Societies
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  {communities.length} active clubs
-                </AppText>
-              </View>
-            </Pressable>
+            {[
+              {
+                label: 'Book Exchange',
+                sub: `${marketplaceListings.length} listings`,
+                icon: ShoppingBag,
+                tint: theme.colors.maroonLight,
+                color: theme.colors.maroon,
+                onPress: () => router.push('/marketplace'),
+              },
+              {
+                label: 'Hackathons',
+                sub: "CodeSprint '26",
+                icon: Code2,
+                tint: theme.colors.maroonLight,
+                color: theme.colors.maroon,
+                onPress: () => router.push('/campus/hackathons'),
+              },
+              {
+                label: 'Webinars',
+                sub: 'Live & RSVP',
+                icon: Video,
+                tint: theme.colors.surface,
+                color: theme.colors.maroon,
+                onPress: () => router.push('/campus/webinars'),
+              },
+              {
+                label: 'Projects',
+                sub: `${projects.length} open labs`,
+                icon: FolderGit2,
+                tint: theme.colors.oliveLight,
+                color: theme.colors.olive,
+                onPress: () => setSelectedCategory('projects'),
+              },
+              {
+                label: 'Scholars',
+                sub: `${students.length} peers`,
+                icon: Users,
+                tint: theme.colors.surface,
+                color: theme.colors.textPrimary,
+                onPress: () => setSelectedCategory('people'),
+              },
+              {
+                label: 'Societies',
+                sub: `${communities.length} active clubs`,
+                icon: CompassIcon,
+                tint: theme.colors.surface,
+                color: theme.colors.maroon,
+                onPress: () => setSelectedCategory('communities'),
+              },
+            ].map((tile, idx) => {
+              const TileIcon = tile.icon;
+              return (
+                <Reveal key={tile.label} index={idx} delay={30 + idx * 40} style={{ width: '48.5%' }}>
+                  <ScalePressable onPress={tile.onPress} contentStyle={styles.bentoCardInner}>
+                    <View style={[styles.bentoIconWrap, { backgroundColor: tile.tint }]}>
+                      <TileIcon size={15} color={tile.color} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
+                        {tile.label}
+                      </AppText>
+                      <AppText variant="caption" color="secondary" numberOfLines={1}>
+                        {tile.sub}
+                      </AppText>
+                    </View>
+                  </ScalePressable>
+                </Reveal>
+              );
+            })}
           </View>
         )}
 
@@ -309,8 +283,7 @@ export default function ExploreScreen() {
         {showProjects && (
           <DiscoverySection
             title="Trending Projects"
-            kicker="INNOVATION & RESEARCH"
-            subtitle="Student initiatives, startups & laboratory projects"
+            kicker="INNOVATION & LABS"
             onViewAll={() => setSelectedCategory('projects')}
           >
             {isProjectsLoading ? (
@@ -351,9 +324,8 @@ export default function ExploreScreen() {
         {/* Section B: People to Discover */}
         {showPeople && (
           <DiscoverySection
-            title="People to Discover"
-            kicker="SCHOLAR NETWORK"
-            subtitle="Connect with peers sharing your research & skills"
+            title="Scholars"
+            kicker="VERIFIED NETWORK"
             onViewAll={() => setSelectedCategory('people')}
           >
             {isStudentsLoading ? (
@@ -416,9 +388,8 @@ export default function ExploreScreen() {
         {/* Section C: Popular Communities */}
         {showCommunities && (
           <DiscoverySection
-            title="Popular Communities"
-            kicker="STUDENT SOCIETIES & GUILDS"
-            subtitle="Official college unions, sports & special interest circles"
+            title="Societies & Guilds"
+            kicker="NIU COMMUNITIES"
             onViewAll={() => setSelectedCategory('communities')}
           >
             {isCommunitiesLoading ? (
@@ -459,9 +430,8 @@ export default function ExploreScreen() {
         {/* Section: Campus Marketplace */}
         {(selectedCategory === 'all' || selectedCategory === 'marketplace') && (
           <DiscoverySection
-            title="Campus Marketplace"
-            kicker="PEER-TO-PEER COMMERCE"
-            subtitle="Textbooks, tech, dorm essentials & free student items"
+            title="NIU Book Exchange"
+            kicker="PEER MARKETPLACE"
             onViewAll={() => router.push('/marketplace')}
           >
             {isMarketplaceLoading ? (
@@ -531,8 +501,7 @@ export default function ExploreScreen() {
         {showHighlights && highlights.length > 0 && (
           <DiscoverySection
             title="Campus Highlights"
-            kicker="ACTIVE DISCUSSIONS"
-            subtitle="Engaging scholarly threads and campus bulletins"
+            kicker="DISCOURSE"
           >
             <View style={styles.verticalList}>
               {highlights.map((post) => (
@@ -556,6 +525,7 @@ export default function ExploreScreen() {
             </View>
           </DiscoverySection>
         )}
+        </PageTransitionView>
       </ScrollView>
 
       {/* Filter Bottom Sheet */}
@@ -687,8 +657,8 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.sm,
     rowGap: 10,
   },
-  bentoCard: {
-    width: '48.5%',
+  bentoCardInner: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
