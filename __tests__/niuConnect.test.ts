@@ -24,6 +24,7 @@ import {
   INITIAL_BOOK_MODERATION,
 } from '../features/admin/data/adminSeedData';
 import { buildCsvString } from '../features/admin/utils/csvFormat';
+import { parseCapacityRatio } from '../features/campus/utils/capacity';
 
 describe('NIU Book Exchange Formatters', () => {
   it('uses INR rupee symbol as the default currency', () => {
@@ -160,5 +161,29 @@ describe('NIU Admin CSV Export Formatter', () => {
       csv,
       '"Event","Registered","Notes"\n"NIU CodeSprint \'26","412","Venue: ""Auditorium, Block A"""'
     );
+  });
+});
+
+describe('NIU Campus Hub Capacity Parser', () => {
+  it('parses standard and comma-formatted registration ratios', () => {
+    assert.deepEqual(parseCapacityRatio('412 / 500'), {
+      current: 412,
+      capacity: 500,
+      percent: 82,
+    });
+    assert.deepEqual(parseCapacityRatio('745 / 1,000'), {
+      current: 745,
+      capacity: 1000,
+      percent: 75,
+    });
+  });
+
+  it('clamps overflow percentages to 100 and handles malformed input safely', () => {
+    assert.equal(parseCapacityRatio('550 / 500').percent, 100);
+    assert.deepEqual(parseCapacityRatio('Open'), {
+      current: 0,
+      capacity: 0,
+      percent: 0,
+    });
   });
 });

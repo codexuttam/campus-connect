@@ -42,10 +42,13 @@ import {
   KineticPulseDot,
   HolographicSheen,
   ArchitecturalGridBackdrop,
+  AnimatedProgressBar,
 } from '../../components/motion';
+import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
 import { showAlert } from '../../services/dialog';
 import { CampusModuleKey } from '../../features/campus/types';
+import { parseCapacityRatio } from '../../features/campus/utils/capacity';
 import {
   HACKATHONS,
   TEAMMATES_FINDER,
@@ -174,12 +177,10 @@ export default function CampusModuleScreen() {
   const toggleRegister = (id: string, title: string) => {
     if (registeredIds.includes(id)) {
       setRegisteredIds(registeredIds.filter((item) => item !== id));
+      useUIStore.getState().showToast(`Registration cancelled for ${title}`, 'info');
     } else {
       setRegisteredIds([...registeredIds, id]);
-      showAlert(
-        'Registration Confirmed',
-        `Your NIU ERP profile is now registered for "${title}". Confirmation pass added to your Student Dashboard.`
-      );
+      useUIStore.getState().showToast(`Registered for ${title} · Pass ready`, 'success');
     }
   };
 
@@ -318,9 +319,24 @@ export default function CampusModuleScreen() {
                           </View>
                         ))}
                       </View>
+                      <View style={styles.capacityBlock}>
+                        <View style={styles.capacityHeader}>
+                          <AppText variant="caption" color="secondary">
+                            Seats filled · {h.registered} · {h.teamSize}
+                          </AppText>
+                          <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                            {parseCapacityRatio(h.registered).percent}%
+                          </AppText>
+                        </View>
+                        <AnimatedProgressBar
+                          percent={parseCapacityRatio(h.registered).percent}
+                          height={4.5}
+                          delay={90 + idx * 50}
+                        />
+                      </View>
                       <View style={styles.cardFooterRow}>
-                        <AppText variant="captionMedium" color="secondary">
-                          Registrations: {h.registered} · {h.teamSize}
+                        <AppText variant="caption" color="muted">
+                          Verified ERP Registration
                         </AppText>
                         <View style={{ flexDirection: 'row', gap: 8 }}>
                           <AppButton
@@ -752,6 +768,22 @@ export default function CampusModuleScreen() {
                     </View>
                   ))}
 
+                  <View style={styles.capacityBlock}>
+                    <View style={styles.capacityHeader}>
+                      <AppText variant="caption" color="secondary">
+                        Venue capacity · {ev.registered}
+                      </AppText>
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {parseCapacityRatio(ev.registered).percent}%
+                      </AppText>
+                    </View>
+                    <AnimatedProgressBar
+                      percent={parseCapacityRatio(ev.registered).percent}
+                      height={4.5}
+                      delay={80 + idx * 50}
+                    />
+                  </View>
+
                   <View style={[styles.cardFooterRow, { marginTop: 12 }]}>
                     <AppText variant="caption" color="secondary">
                       Verified NIU Student Pass Included
@@ -817,6 +849,21 @@ export default function CampusModuleScreen() {
                         </AppText>
                       </View>
                     ))}
+                  </View>
+                  <View style={styles.capacityBlock}>
+                    <View style={styles.capacityHeader}>
+                      <AppText variant="caption" color="secondary">
+                        Live seats · {w.registered}
+                      </AppText>
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {parseCapacityRatio(w.registered).percent}%
+                      </AppText>
+                    </View>
+                    <AnimatedProgressBar
+                      percent={parseCapacityRatio(w.registered).percent}
+                      height={4.5}
+                      delay={80 + idx * 50}
+                    />
                   </View>
                   <View style={[styles.cardFooterRow, { marginTop: 12 }]}>
                     <AppText variant="caption" color="secondary">
@@ -1627,6 +1674,15 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: theme.colors.borderSubtle,
+  },
+  capacityBlock: {
+    marginTop: 12,
+    gap: 5,
+  },
+  capacityHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   heroBannerMaroon: {
     backgroundColor: theme.colors.maroon,
