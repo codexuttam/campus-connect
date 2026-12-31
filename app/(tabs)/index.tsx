@@ -72,6 +72,7 @@ import {
 } from '../../features/feed/hooks/useFeed';
 import { PostCategory } from '../../features/feed/types';
 import { useAuth } from '../../hooks/useAuth';
+import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
 import { showAlert } from '../../services/dialog';
 
@@ -207,17 +208,19 @@ export default function HomeScreen() {
     setQuickPostText('');
     setShowPollComposer(false);
     setPollDraftOptions(['', '']);
+    useUIStore.getState().showToast(
+      cleanedPollOptions.length >= 2 ? 'Campus poll published to NIU feed' : 'Post published to NIU feed',
+      'success'
+    );
   };
 
   const toggleEventRsvp = (eventId: string, title: string) => {
     if (registeredEventIds.includes(eventId)) {
       setRegisteredEventIds(registeredEventIds.filter((id) => id !== eventId));
+      useUIStore.getState().showToast(`Removed RSVP for ${title}`, 'info');
     } else {
       setRegisteredEventIds([...registeredEventIds, eventId]);
-      showAlert(
-        'Registration Confirmed',
-        `You are registered for ${title} at Noida International University.`
-      );
+      useUIStore.getState().showToast(`RSVP confirmed for ${title}`, 'success');
     }
   };
 

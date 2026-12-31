@@ -19,6 +19,7 @@ import {
 } from '@expo-google-fonts/lora';
 import { queryClient } from '../services/queryClient';
 import { CommandPalette } from '../components/common/CommandPalette';
+import { ToastBanner } from '../components/common/ToastBanner';
 import { theme } from '../theme';
 
 // Keep splash screen visible while fonts load
@@ -95,6 +96,7 @@ export default function RootLayout() {
           />
         </Stack>
         <CommandPalette />
+        <ToastBanner />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

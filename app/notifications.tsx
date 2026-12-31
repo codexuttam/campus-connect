@@ -16,6 +16,7 @@ import { AppText } from '../components/ui/AppText';
 import { AppCard } from '../components/ui/AppCard';
 import { AppAvatar } from '../components/ui/AppAvatar';
 import { Reveal, PageTransitionView, KineticPulseDot, ScalePressable } from '../components/motion';
+import { useUIStore } from '../store/useUIStore';
 import { theme } from '../theme';
 
 const NOTIFICATIONS_STORAGE_KEY = 'niuconnect.notifications.v2';
@@ -147,6 +148,7 @@ export default function NotificationsScreen() {
 
   const handleMarkAllRead = () => {
     persist(notifications.map((n) => ({ ...n, isRead: true })));
+    useUIStore.getState().showToast('All campus notifications marked read', 'success');
   };
 
   return (

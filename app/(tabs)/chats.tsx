@@ -36,6 +36,7 @@ import {
   PageTransitionView,
   KineticPulseDot,
 } from '../../components/motion';
+import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
 
 const CHATS_STORAGE_KEY = 'campusconnect.chats.v2';
@@ -287,6 +288,7 @@ export default function ChatsScreen() {
   const handleMarkAllRead = () => {
     const next = threads.map((t) => ({ ...t, unreadCount: 0 }));
     persistThreads(next);
+    useUIStore.getState().showToast('All conversations marked read', 'success');
   };
 
   const filteredThreads = useMemo(() => {

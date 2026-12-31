@@ -50,6 +50,7 @@ import {
 } from '../../features/explore/hooks/useExplore';
 import { theme } from '../../theme';
 import { useAuth } from '../../hooks/useAuth';
+import { useUIStore } from '../../store/useUIStore';
 
 const PROFILE_PREFS_KEY = 'niuconnect.profilePrefs.v2';
 const DEFAULT_BIO =
@@ -643,6 +644,7 @@ export default function ProfileScreen() {
                     draftSkills.length > 0 ? draftSkills : DEFAULT_SKILLS
                   );
                   setIsSettingsVisible(false);
+                  useUIStore.getState().showToast('Student dossier updated', 'success');
                 }}
               />
             </View>
