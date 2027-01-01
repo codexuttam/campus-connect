@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { SearchX, AlertCircle, Compass } from 'lucide-react-native';
+import { SearchX, AlertCircle } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { Reveal, NiuCrestMark } from '../../../components/motion';
 import { theme } from '../../../theme';
 
 export interface EmptySearchStateProps {
@@ -20,68 +21,66 @@ export const EmptySearchState: React.FC<EmptySearchStateProps> = ({
 }) => {
   if (type === 'error') {
     return (
-      <View style={styles.container}>
+      <Reveal distance={10} scaleIn style={styles.container}>
         <View style={styles.iconCircle}>
-          <AlertCircle size={28} color={theme.colors.error} />
+          <AlertCircle size={24} color={theme.colors.error} />
         </View>
         <AppText variant="h3" serif color="primary" align="center" style={styles.title}>
-          Search Temporarily Unavailable
+          Connection Unavailable
         </AppText>
         <AppText variant="bodySmall" color="secondary" align="center" style={styles.desc}>
-          We couldn't connect to the campus discovery index. Please check connection and retry.
+          Unable to reach the campus directory.
         </AppText>
         {onRetry ? (
           <AppButton
-            title="Retry Search"
+            title="Retry"
             variant="outline"
             size="sm"
             onPress={onRetry}
             style={styles.actionButton}
           />
         ) : null}
-      </View>
+      </Reveal>
     );
   }
 
   if (type === 'no_results') {
     return (
-      <View style={styles.container}>
+      <Reveal distance={10} scaleIn style={styles.container}>
         <View style={styles.iconCircle}>
-          <SearchX size={28} color={theme.colors.textMuted} />
+          <SearchX size={24} color={theme.colors.textMuted} />
         </View>
         <AppText variant="h3" serif color="primary" align="center" style={styles.title}>
-          No Records Found
+          No Matches
         </AppText>
         <AppText variant="bodySmall" color="secondary" align="center" style={styles.desc}>
-          {query
-            ? `No students, projects, or societies matched "${query}".`
-            : 'Try refining your keywords or loosening your filters.'}
+          {query ? `Nothing matched “${query}”.` : 'Broaden your filters.'}
         </AppText>
         {onResetQuery ? (
           <AppButton
-            title="Clear Search"
+            title="Clear"
             variant="secondary"
             size="sm"
             onPress={onResetQuery}
             style={styles.actionButton}
           />
         ) : null}
-      </View>
+      </Reveal>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <Reveal distance={10} scaleIn style={styles.container}>
       <View style={styles.iconCircle}>
-        <Compass size={28} color={theme.colors.olive} />
+        <NiuCrestMark size={26} />
       </View>
       <AppText variant="h3" serif color="primary" align="center" style={styles.title}>
-        Search NIU Connect
+        NIU Campus Index
       </AppText>
       <AppText variant="bodySmall" color="secondary" align="center" style={styles.desc}>
-        Search verified students, collaborative research projects, official societies, and discussions.
+        Scholars, open labs, books & societies.
       </AppText>
-    </View>
+    </Reveal>
   );
 };
 
@@ -93,8 +92,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconCircle: {
-    width: 56,
-    height: 56,
+    width: 54,
+    height: 54,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.card,
     borderWidth: 1,
@@ -107,10 +106,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   desc: {
-    maxWidth: 280,
+    maxWidth: 250,
     lineHeight: 18,
   },
   actionButton: {
-    marginTop: theme.spacing.lg,
+    marginTop: theme.spacing.md,
   },
 });
