@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   View,
+  Animated,
   ScrollView,
   Image,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
+import { ScalePressable } from '../../../components/motion';
 import { MarketplaceImage } from '../types';
 import { theme } from '../../../theme';
 
@@ -25,6 +27,7 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
   const { width: screenWidth } = useWindowDimensions();
   const galleryHeight = height || Math.min(screenWidth * 0.92, 420);
   const [activeIndex, setActiveIndex] = useState(0);
+  const scrollX = useRef(new Animated.Value(0)).current;
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const displayImages =
@@ -41,8 +44,9 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         ];
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const scrollPosition = event.nativeEvent.contentOffset.x;
-    const index = Math.round(scrollPosition / screenWidth);
+    const x = event.nativeEvent.contentOffset.x;
+    scrollX.setValue(x);
+    const index = Math.round(x / Math.max(screenWidth, 1));
     if (index !== activeIndex && index >= 0 && index < displayImages.length) {
       setActiveIndex(index);
     }
@@ -82,7 +86,6 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
           ))}
         </ScrollView>
 
-        {/* Image Counter Pill & Pagination Dots */}
         {displayImages.length > 1 && (
           <>
             <View style={styles.counterPill}>
@@ -92,32 +95,55 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
             </View>
 
             <View style={styles.pagination}>
-              {displayImages.map((_, index) => (
-                <Pressable
-                  key={index}
-                  onPress={() => scrollToIndex(index)}
-                  hitSlop={6}
-                  style={[
-                    styles.dot,
-                    index === activeIndex ? styles.activeDot : styles.inactiveDot,
-                  ]}
-                />
-              ))}
+              {displayImages.map((_, index) => {
+                const inputRange = [
+                  (index - 1) * Math.max(screenWidth, 1),
+                  index * Math.max(screenWidth, 1),
+                  (index + 1) * Math.max(screenWidth, 1),
+                ];
+                const dotWidth = scrollX.interpolate({
+                  inputRange,
+                  outputRange: [6, 18, 6],
+                  extrapolate: 'clamp',
+                });
+                const dotOpacity = scrollX.interpolate({
+                  inputRange,
+                  outputRange: [0.45, 1, 0.45],
+                  extrapolate: 'clamp',
+                });
+                return (
+                  <Pressable
+                    key={index}
+                    onPress={() => scrollToIndex(index)}
+                    hitSlop={6}
+                  >
+                    <Animated.View
+                      style={[
+                        styles.dot,
+                        {
+                          width: dotWidth,
+                          opacity: dotOpacity,
+                        },
+                      ]}
+                    />
+                  </Pressable>
+                );
+              })}
             </View>
           </>
         )}
       </View>
 
-      {/* Thumbnail Strip for Multi-Photo Listings */}
       {displayImages.length > 1 && (
         <View style={styles.thumbnailStrip}>
           {displayImages.map((img, idx) => {
             const isSelected = idx === activeIndex;
             return (
-              <Pressable
+              <ScalePressable
                 key={img.id}
                 onPress={() => scrollToIndex(idx)}
-                style={[
+                pressedScale={0.93}
+                contentStyle={[
                   styles.thumbItem,
                   isSelected && styles.thumbItemSelected,
                 ]}
@@ -127,7 +153,7 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
                   style={styles.thumbImage}
                   resizeMode="cover"
                 />
-              </Pressable>
+              </ScalePressable>
             );
           })}
         </View>
@@ -161,7 +187,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     right: 16,
-    backgroundColor: 'rgba(48, 43, 40, 0.72)',
+    backgroundColor: 'rgba(32, 32, 39, 0.78)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: theme.radius.full,
@@ -184,14 +210,7 @@ const styles = StyleSheet.create({
   dot: {
     height: 6,
     borderRadius: 3,
-  },
-  activeDot: {
-    width: 18,
-    backgroundColor: theme.colors.card,
-  },
-  inactiveDot: {
-    width: 6,
-    backgroundColor: 'rgba(251, 247, 239, 0.5)',
+    backgroundColor: '#FFFFFF',
   },
   thumbnailStrip: {
     flexDirection: 'row',
@@ -201,8 +220,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   thumbItem: {
-    width: 52,
-    height: 52,
+    width: 50,
+    height: 50,
     borderRadius: theme.radius.sm,
     overflow: 'hidden',
     borderWidth: 1.5,
