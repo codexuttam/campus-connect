@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { theme } from '../../theme';
 import { AppText } from './AppText';
+import { KineticPulseDot } from '../motion/BrandVisuals';
 import { BadgeVariant, BadgeSize } from '../../types/theme';
 
 export interface AppBadgeProps {
@@ -10,6 +11,7 @@ export interface AppBadgeProps {
   size?: BadgeSize;
   icon?: React.ReactNode;
   dot?: boolean;
+  live?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -19,6 +21,7 @@ export const AppBadge: React.FC<AppBadgeProps> = ({
   size = 'md',
   icon,
   dot = false,
+  live = false,
   style,
 }) => {
   const variantConfig = getVariantConfig(variant);
@@ -33,7 +36,11 @@ export const AppBadge: React.FC<AppBadgeProps> = ({
         style,
       ]}
     >
-      {dot ? (
+      {live ? (
+        <View style={styles.liveWrap}>
+          <KineticPulseDot size={5} color={variantConfig.textColor} />
+        </View>
+      ) : dot ? (
         <View
           style={[
             styles.dot,
@@ -63,8 +70,8 @@ const getVariantConfig = (variant: BadgeVariant) => {
       return {
         container: {
           backgroundColor: theme.colors.oliveLight,
-          borderColor: theme.colors.olive,
-          borderWidth: 1,
+          borderColor: 'rgba(134, 30, 53, 0.25)',
+          borderWidth: StyleSheet.hairlineWidth,
         },
         textColor: theme.colors.oliveDark,
       };
@@ -73,7 +80,7 @@ const getVariantConfig = (variant: BadgeVariant) => {
         container: {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
-          borderWidth: 1,
+          borderWidth: StyleSheet.hairlineWidth,
         },
         textColor: theme.colors.textSecondary,
       };
@@ -91,8 +98,8 @@ const getVariantConfig = (variant: BadgeVariant) => {
       return {
         container: {
           backgroundColor: theme.colors.maroonLight,
-          borderColor: theme.colors.maroon,
-          borderWidth: 1,
+          borderColor: 'rgba(100, 20, 38, 0.26)',
+          borderWidth: StyleSheet.hairlineWidth,
         },
         textColor: theme.colors.maroon,
       };
@@ -102,7 +109,7 @@ const getVariantConfig = (variant: BadgeVariant) => {
 const sizeConfigs = {
   sm: {
     container: {
-      paddingVertical: 3,
+      paddingVertical: 2.5,
       paddingHorizontal: 8,
       borderRadius: theme.radius.full,
     },
@@ -110,8 +117,8 @@ const sizeConfigs = {
   },
   md: {
     container: {
-      paddingVertical: 5,
-      paddingHorizontal: 11,
+      paddingVertical: 4.5,
+      paddingHorizontal: 10.5,
       borderRadius: theme.radius.full,
     },
     fontSize: theme.fontSizes.caption,
@@ -125,16 +132,20 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   dot: {
-    width: 6,
-    height: 6,
+    width: 5.5,
+    height: 5.5,
     borderRadius: 3,
-    marginRight: theme.spacing.xs + 2,
+    marginRight: 5,
+  },
+  liveWrap: {
+    marginRight: 3,
+    marginLeft: -2,
   },
   icon: {
-    marginRight: theme.spacing.xs,
+    marginRight: 4,
   },
   text: {
     fontFamily: theme.fontFamilies.sans.semiBold,
-    letterSpacing: theme.letterSpacing.wide,
+    letterSpacing: 0.35,
   },
 });
