@@ -1,13 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Image } from 'react-native';
-import {
-  Users,
-  FolderGit2,
-  Compass,
-  FileText,
-  ShieldCheck,
-  ChevronRight,
-} from 'lucide-react-native';
+import { View, StyleSheet, Image } from 'react-native';
+import { FileText, ShieldCheck, ChevronRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
@@ -30,115 +23,103 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
   if (type === 'student') {
     const student = data as StudentProfile;
     return (
-      <Pressable onPress={onPress}>
-        <AppCard variant="default" padding="sm" style={styles.card}>
-          <View style={styles.contentRow}>
-            <AppAvatar
-              name={student.user.fullName}
-              size="md"
-              style={{
-                backgroundColor:
-                  student.user.avatarPreset === 'olive'
-                    ? theme.colors.olive
-                    : theme.colors.maroon,
-              }}
-            />
-            <View style={styles.infoCol}>
-              <View style={styles.titleRow}>
-                <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
-                  {student.user.fullName}
-                </AppText>
-                {student.user.isVerified ? (
-                  <ShieldCheck size={13} color={theme.colors.olive} />
-                ) : null}
-              </View>
-              <AppText variant="caption" color="secondary" numberOfLines={1}>
-                {student.user.courseOrBranch} · {student.user.collegeName}
+      <AppCard variant="default" padding="sm" onPress={onPress} style={styles.card}>
+        <View style={styles.contentRow}>
+          <AppAvatar
+            name={student.user.fullName}
+            size="md"
+            style={{
+              backgroundColor:
+                student.user.avatarPreset === 'olive'
+                  ? theme.colors.olive
+                  : theme.colors.maroon,
+            }}
+          />
+          <View style={styles.infoCol}>
+            <View style={styles.titleRow}>
+              <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
+                {student.user.fullName}
               </AppText>
-              <View style={styles.badgeRow}>
-                {student.skills.slice(0, 2).map((sk, idx) => (
-                  <AppBadge key={idx} label={sk} variant="neutral" size="sm" />
-                ))}
-              </View>
+              {student.user.isVerified ? (
+                <ShieldCheck size={13} color={theme.colors.olive} />
+              ) : null}
             </View>
-            <ChevronRight size={16} color={theme.colors.textMuted} />
+            <AppText variant="caption" color="secondary" numberOfLines={1}>
+              {student.user.courseOrBranch}
+            </AppText>
+            <View style={styles.badgeRow}>
+              {student.skills.slice(0, 2).map((sk, idx) => (
+                <AppBadge key={idx} label={sk} variant="neutral" size="sm" />
+              ))}
+            </View>
           </View>
-        </AppCard>
-      </Pressable>
+          <ChevronRight size={15} color={theme.colors.textMuted} />
+        </View>
+      </AppCard>
     );
   }
 
   if (type === 'project') {
     const project = data as Project;
     return (
-      <Pressable onPress={onPress}>
-        <AppCard variant="default" padding="sm" style={styles.card}>
-          <View style={styles.contentRow}>
-            <Image source={{ uri: project.thumbnail }} style={styles.thumbImage} />
-            <View style={styles.infoCol}>
-              <View style={styles.titleRow}>
-                <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
-                  {project.title}
-                </AppText>
-              </View>
-              <AppText variant="caption" color="secondary" numberOfLines={1}>
-                By {project.creator.fullName} · {project.category}
-              </AppText>
-              <AppText variant="caption" color="muted" numberOfLines={1} style={styles.subDetail}>
-                Team: {project.teamSize}/{project.maxTeamSize} scholars
-              </AppText>
-            </View>
-            <ChevronRight size={16} color={theme.colors.textMuted} />
+      <AppCard variant="default" padding="sm" onPress={onPress} style={styles.card}>
+        <View style={styles.contentRow}>
+          <Image source={{ uri: project.thumbnail }} style={styles.thumbImage} />
+          <View style={styles.infoCol}>
+            <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
+              {project.title}
+            </AppText>
+            <AppText variant="caption" color="secondary" numberOfLines={1}>
+              {project.creator.fullName} · {project.category}
+            </AppText>
+            <AppText variant="caption" color="muted" numberOfLines={1} style={styles.subDetail}>
+              {project.teamSize}/{project.maxTeamSize} members
+            </AppText>
           </View>
-        </AppCard>
-      </Pressable>
+          <ChevronRight size={15} color={theme.colors.textMuted} />
+        </View>
+      </AppCard>
     );
   }
 
   if (type === 'community') {
     const community = data as Community;
     return (
-      <Pressable onPress={onPress}>
-        <AppCard variant="default" padding="sm" style={styles.card}>
-          <View style={styles.contentRow}>
-            <Image source={{ uri: community.coverImage }} style={styles.thumbImage} />
-            <View style={styles.infoCol}>
-              <View style={styles.titleRow}>
-                <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
-                  {community.name}
-                </AppText>
-              </View>
-              <AppText variant="caption" color="secondary" numberOfLines={1}>
-                {community.category} · {community.memberCount} members
-              </AppText>
-            </View>
-            <ChevronRight size={16} color={theme.colors.textMuted} />
+      <AppCard variant="default" padding="sm" onPress={onPress} style={styles.card}>
+        <View style={styles.contentRow}>
+          <Image source={{ uri: community.coverImage }} style={styles.thumbImage} />
+          <View style={styles.infoCol}>
+            <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
+              {community.name}
+            </AppText>
+            <AppText variant="caption" color="secondary" numberOfLines={1}>
+              {community.category} · {community.memberCount} members
+            </AppText>
           </View>
-        </AppCard>
-      </Pressable>
+          <ChevronRight size={15} color={theme.colors.textMuted} />
+        </View>
+      </AppCard>
     );
   }
 
   const post = data as Post;
   return (
-    <Pressable onPress={onPress}>
-      <AppCard variant="default" padding="sm" style={styles.card}>
-        <View style={styles.contentRow}>
-          <View style={styles.postIconBox}>
-            <FileText size={18} color={theme.colors.maroon} />
-          </View>
-          <View style={styles.infoCol}>
-            <AppText variant="captionMedium" color="primary" numberOfLines={1}>
-              {post.author.fullName}
-            </AppText>
-            <AppText variant="caption" color="secondary" numberOfLines={2}>
-              {post.content}
-            </AppText>
-          </View>
-          <ChevronRight size={16} color={theme.colors.textMuted} />
+    <AppCard variant="default" padding="sm" onPress={onPress} style={styles.card}>
+      <View style={styles.contentRow}>
+        <View style={styles.postIconBox}>
+          <FileText size={17} color={theme.colors.maroon} />
         </View>
-      </AppCard>
-    </Pressable>
+        <View style={styles.infoCol}>
+          <AppText variant="captionMedium" color="primary" numberOfLines={1}>
+            {post.author.fullName}
+          </AppText>
+          <AppText variant="caption" color="secondary" numberOfLines={1}>
+            {post.content}
+          </AppText>
+        </View>
+        <ChevronRight size={15} color={theme.colors.textMuted} />
+      </View>
+    </AppCard>
   );
 };
 
@@ -153,14 +134,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   thumbImage: {
-    width: 48,
-    height: 48,
+    width: 46,
+    height: 46,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.surface,
   },
   postIconBox: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.maroonLight,
     alignItems: 'center',
@@ -173,7 +154,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginBottom: 2,
+    marginBottom: 1,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -182,6 +163,6 @@ const styles = StyleSheet.create({
   },
   subDetail: {
     fontSize: 11,
-    marginTop: 2,
+    marginTop: 1,
   },
 });
