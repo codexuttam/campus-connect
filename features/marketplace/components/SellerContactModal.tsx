@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Modal,
@@ -7,15 +7,15 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { X, MessageSquare, ShieldCheck, Bookmark, CheckCircle2, Copy } from 'lucide-react-native';
+import { X, MessageSquare, ShieldCheck, CheckCircle2, ArrowUpRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
-import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
-import { MarketplaceListing, MarketplaceConversationContext } from '../types';
+import { ScalePressable } from '../../../components/motion';
+import { useUIStore } from '../../../store/useUIStore';
+import { MarketplaceListing } from '../types';
 import { formatPrice } from '../utils/formatters';
 import { theme } from '../../../theme';
-import { showAlert } from '../../../services/dialog';
 
 export interface SellerContactModalProps {
   visible: boolean;
@@ -24,6 +24,12 @@ export interface SellerContactModalProps {
   onSaveListing?: () => void;
 }
 
+const QUICK_INQUIRIES = [
+  'Is this still available?',
+  'Meet at NIU Central Library?',
+  'Can I check it after the 2 PM lecture?',
+];
+
 export const SellerContactModal: React.FC<SellerContactModalProps> = ({
   visible,
   listing,
@@ -31,17 +37,6 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
   onSaveListing,
 }) => {
   const router = useRouter();
-  const [inquiryLogged, setInquiryLogged] = useState(false);
-
-  const context: MarketplaceConversationContext = {
-    listingId: listing.id,
-    listingTitle: listing.title,
-    listingPrice: listing.price,
-    listingType: listing.listingType,
-    listingThumbnail: listing.images[0]?.imageUrl || '',
-    sellerId: listing.seller.id,
-    sellerName: listing.seller.fullName,
-  };
 
   const coverImage =
     listing.images[0]?.imageUrl ||
@@ -54,17 +49,8 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
     listing.exchangeFor
   );
 
-  const handleLogAvailability = () => {
-    setInquiryLogged(true);
-    showAlert(
-      'Availability Request Queued',
-      `An interest request for "${listing.title}" has been placed in your activity log. Once direct messaging unlocks in the student network, you can immediately coordinate meetup with ${listing.seller.fullName}.`
-    );
-  };
-
-  const handleNavigateToChats = () => {
+  const handleOpenChat = (prefill?: string) => {
     onClose();
-    // Navigate to chats screen passing typed params including compact listing preview context
     router.push({
       pathname: '/(tabs)/chats',
       params: {
@@ -74,6 +60,7 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
         listingThumbnail: coverImage,
         sellerId: listing.seller.id,
         sellerName: listing.seller.fullName,
+        ...(prefill ? { initialMessage: prefill } : {}),
       },
     });
   };
@@ -89,12 +76,11 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
         <Pressable style={styles.dismissOverlay} onPress={onClose} />
 
         <View style={styles.sheetContainer}>
-          {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
-              <MessageSquare size={20} color={theme.colors.maroon} />
+              <MessageSquare size={19} color={theme.colors.maroon} />
               <AppText variant="h3" serif color="primary">
-                Contact Seller
+                Message Seller
               </AppText>
             </View>
             <Pressable
@@ -109,7 +95,7 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
           </View>
 
           <View style={styles.content}>
-            {/* Compact Listing Preview (Section 11 requirement) */}
+            {/* Compact Listing Preview */}
             <View style={styles.previewCard}>
               <Image source={{ uri: coverImage }} style={styles.previewImage} resizeMode="cover" />
               <View style={styles.previewInfo}>
@@ -119,18 +105,19 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
                 <AppText variant="bodySmallMedium" color="primary" style={styles.priceHighlight}>
                   {formattedPrice}
                 </AppText>
-                <AppText variant="caption" color="secondary">
-                  Seller: {listing.seller.fullName}
+                <AppText variant="caption" color="secondary" numberOfLines={1}>
+                  {listing.meetupSpot || 'NIU Central Library'}
                 </AppText>
               </View>
             </View>
 
-            {/* Seller Affiliation & Verification */}
+            {/* Seller Row */}
             <View style={styles.sellerRow}>
               <AppAvatar
                 name={listing.seller.fullName}
                 source={listing.seller.avatarUrl ? { uri: listing.seller.avatarUrl } : undefined}
                 size="md"
+                showLiveDot={listing.seller.isCollegeVerified}
               />
               <View style={styles.sellerMeta}>
                 <View style={styles.nameBadgeRow}>
@@ -139,7 +126,7 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
                   </AppText>
                   {listing.seller.isCollegeVerified && (
                     <View style={styles.verifiedChip}>
-                      <CheckCircle2 size={12} color={theme.colors.olive} strokeWidth={2.4} />
+                      <CheckCircle2 size={11} color={theme.colors.olive} strokeWidth={2.4} />
                       <AppText variant="caption" style={styles.verifiedChipText}>
                         Verified
                       </AppText>
@@ -147,48 +134,61 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
                   )}
                 </View>
                 <AppText variant="caption" color="secondary">
-                  {listing.seller.collegeName}
+                  {listing.seller.courseOrBranch || listing.seller.collegeName}
                 </AppText>
               </View>
             </View>
 
-            {/* Honest Messaging Status Banner (Section 11 requirement) */}
-            <AppCard variant="surface" padding="md" style={styles.honestNoticeCard}>
-              <View style={styles.noticeIconCircle}>
-                <MessageSquare size={22} color={theme.colors.maroon} strokeWidth={1.8} />
-              </View>
-              <AppText variant="bodySmallMedium" color="primary" align="center" style={styles.noticeTitle}>
-                Direct Peer Chat Integration
-              </AppText>
-              <AppText variant="caption" color="secondary" align="center" style={styles.noticeBody}>
-                Student real-time end-to-end messaging is being integrated into the Chats tab. You can bookmark this item to your Saved items or queue an availability request.
-              </AppText>
-            </AppCard>
+            {/* 1-Tap Quick Inquiry Prompts */}
+            <AppText variant="captionMedium" color="secondary" style={styles.quickKicker}>
+              QUICK INQUIRY
+            </AppText>
+            <View style={styles.quickList}>
+              {QUICK_INQUIRIES.map((prompt) => (
+                <ScalePressable
+                  key={prompt}
+                  pressedScale={0.98}
+                  onPress={() => handleOpenChat(prompt)}
+                  contentStyle={styles.quickRow}
+                >
+                  <AppText variant="bodySmall" color="primary" style={{ flex: 1 }}>
+                    {prompt}
+                  </AppText>
+                  <ArrowUpRight size={14} color={theme.colors.maroon} />
+                </ScalePressable>
+              ))}
+            </View>
 
-            {/* Campus Safe Meetup reminder */}
             <View style={styles.safeHint}>
-              <ShieldCheck size={16} color={theme.colors.olive} />
+              <ShieldCheck size={14} color={theme.colors.olive} />
               <AppText variant="caption" color="secondary" style={styles.safeHintText}>
-                Never share personal passwords, financial PINs, or private home addresses.
+                Meet in daylight at NIU Central Library, SET Block B, or Main Cafeteria.
               </AppText>
             </View>
           </View>
 
-          {/* Action Buttons */}
           <View style={styles.footer}>
             {onSaveListing && (
               <AppButton
                 variant="outline"
-                title={listing.isSaved ? 'Saved in Bookmarks' : 'Save Listing'}
-                onPress={onSaveListing}
-                style={styles.footerBtn}
+                title={listing.isSaved ? 'Saved' : 'Save'}
+                onPress={() => {
+                  onSaveListing();
+                  useUIStore
+                    .getState()
+                    .showToast(
+                      listing.isSaved ? 'Removed from saved books' : 'Saved to Book Exchange',
+                      'info'
+                    );
+                }}
+                style={styles.saveBtn}
               />
             )}
             <AppButton
               variant="primary"
-              title={inquiryLogged ? 'Request Logged' : 'Inquire Availability'}
-              onPress={handleLogAvailability}
-              style={styles.footerBtn}
+              title="Open Direct Chat"
+              onPress={() => handleOpenChat()}
+              style={styles.chatBtn}
             />
           </View>
         </View>
@@ -200,7 +200,7 @@ export const SellerContactModal: React.FC<SellerContactModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(48, 43, 40, 0.45)',
+    backgroundColor: 'rgba(24, 24, 30, 0.52)',
     justifyContent: 'flex-end',
   },
   dismissOverlay: {
@@ -289,50 +289,52 @@ const styles = StyleSheet.create({
   },
   verifiedChipText: {
     color: theme.colors.olive,
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '600',
   },
-  honestNoticeCard: {
-    alignItems: 'center',
-    paddingVertical: theme.spacing.lg,
+  quickKicker: {
+    fontSize: 10,
+    letterSpacing: theme.letterSpacing.wider,
+    marginBottom: 6,
+  },
+  quickList: {
+    gap: 6,
     marginBottom: theme.spacing.md,
   },
-  noticeIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: theme.colors.maroonLight,
+  quickRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  noticeTitle: {
-    marginBottom: 4,
-  },
-  noticeBody: {
-    lineHeight: 16,
-    maxWidth: 290,
+    justifyContent: 'space-between',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   safeHint: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     backgroundColor: theme.colors.surface,
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: theme.radius.md,
     marginBottom: theme.spacing.md,
   },
   safeHintText: {
     flex: 1,
     fontSize: 11,
-    lineHeight: 15,
   },
   footer: {
     flexDirection: 'row',
     paddingHorizontal: theme.spacing.screenPadding,
-    gap: 12,
+    gap: 10,
   },
-  footerBtn: {
-    flex: 1,
+  saveBtn: {
+    flex: 0.9,
+  },
+  chatBtn: {
+    flex: 1.5,
   },
 });
