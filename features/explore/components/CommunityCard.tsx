@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, Pressable, Image } from 'react-native';
-import { Users, Check, Plus, ShieldCheck, Compass } from 'lucide-react-native';
+import { View, StyleSheet, Image } from 'react-native';
+import { Users, Check, Plus, ShieldCheck } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { AppButton } from '../../../components/ui/AppButton';
+import { useUIStore } from '../../../store/useUIStore';
 import { Community } from '../types';
 import { theme } from '../../../theme';
 
@@ -21,68 +22,69 @@ export const CommunityCard: React.FC<CommunityCardProps> = ({
   onToggleJoin,
   compact = false,
 }) => {
+  const formattedMembers =
+    community.memberCount >= 1000
+      ? `${(community.memberCount / 1000).toFixed(1)}k`
+      : String(community.memberCount);
+
   return (
-    <AppCard variant="default" padding="none" style={[styles.card, compact && styles.compactCard]}>
-      {/* Cover Image */}
-      <Pressable onPress={onPress} style={styles.imageBox}>
+    <AppCard
+      variant="default"
+      padding="none"
+      onPress={onPress}
+      style={[styles.card, compact && styles.compactCard]}
+    >
+      <View style={styles.imageBox}>
         <Image source={{ uri: community.coverImage }} style={styles.coverImage} resizeMode="cover" />
         <View style={styles.categoryBadge}>
           <AppBadge label={community.category} variant="neutral" size="sm" />
         </View>
         {community.isOfficialSociety && (
           <View style={styles.officialBadge}>
-            <AppBadge label="Official Society" variant="olive" size="sm" dot />
+            <AppBadge label="Official" variant="olive" size="sm" dot />
           </View>
         )}
-      </Pressable>
+      </View>
 
-      {/* Community Details */}
       <View style={styles.content}>
-        <Pressable onPress={onPress}>
-          <View style={styles.nameRow}>
-            <AppText variant="bodyLarge" serif color="primary" numberOfLines={1} style={styles.name}>
-              {community.name}
-            </AppText>
-            {community.isOfficialSociety ? (
-              <ShieldCheck size={14} color={theme.colors.olive} />
-            ) : null}
-          </View>
-
-          <AppText variant="caption" color="secondary" numberOfLines={compact ? 1 : 2} style={styles.desc}>
-            {community.description}
+        <View style={styles.nameRow}>
+          <AppText variant="bodyLarge" serif color="primary" numberOfLines={1} style={styles.name}>
+            {community.name}
           </AppText>
-        </Pressable>
-
-        {/* Member Count & Meeting Schedule */}
-        <View style={styles.metaRow}>
-          <View style={styles.memberBox}>
-            <Users size={12} color={theme.colors.textMuted} />
-            <AppText variant="caption" color="secondary" style={styles.memberCount}>
-              {community.memberCount} members
-            </AppText>
-          </View>
-          {community.meetingSchedule ? (
-            <AppText variant="caption" color="muted" numberOfLines={1} style={styles.scheduleText}>
-              · {community.meetingSchedule}
-            </AppText>
+          {community.isOfficialSociety ? (
+            <ShieldCheck size={14} color={theme.colors.olive} />
           ) : null}
         </View>
 
-        {/* Action Button: Join / Joined */}
-        <View style={styles.buttonWrapper}>
+        <AppText variant="caption" color="secondary" numberOfLines={compact ? 1 : 2} style={styles.desc}>
+          {community.description}
+        </AppText>
+
+        <View style={styles.footerRow}>
+          <View style={styles.memberBox}>
+            <Users size={12} color={theme.colors.textMuted} />
+            <AppText variant="caption" color="secondary" style={styles.memberCount}>
+              {formattedMembers}
+            </AppText>
+          </View>
+
           <AppButton
-            title={community.isJoined ? 'Joined' : 'Join Community'}
+            title={community.isJoined ? 'Joined' : 'Join'}
             variant={community.isJoined ? 'secondary' : 'primary'}
             size="sm"
-            fullWidth
             leadingIcon={
               community.isJoined ? (
-                <Check size={13} color={theme.colors.textPrimary} strokeWidth={2.5} />
+                <Check size={12} color={theme.colors.textPrimary} strokeWidth={2.5} />
               ) : (
-                <Plus size={13} color={theme.colors.textInverse} strokeWidth={2.5} />
+                <Plus size={12} color={theme.colors.textInverse} strokeWidth={2.5} />
               )
             }
-            onPress={onToggleJoin}
+            onPress={() => {
+              onToggleJoin();
+              if (!community.isJoined) {
+                useUIStore.getState().showToast(`Joined ${community.name}`, 'success');
+              }
+            }}
             style={styles.joinButton}
           />
         </View>
@@ -98,14 +100,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   compactCard: {
-    width: 240,
+    width: 236,
     marginRight: 12,
     marginBottom: 0,
   },
   imageBox: {
     position: 'relative',
     width: '100%',
-    height: 110,
+    height: 106,
     backgroundColor: theme.colors.surface,
   },
   coverImage: {
@@ -129,19 +131,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   name: {
     flex: 1,
   },
   desc: {
-    lineHeight: 18,
+    lineHeight: 17,
     marginBottom: theme.spacing.sm,
   },
-  metaRow: {
+  footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: theme.spacing.md,
+    justifyContent: 'space-between',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.borderSubtle,
+    paddingTop: theme.spacing.xs + 2,
   },
   memberBox: {
     flexDirection: 'row',
@@ -149,19 +154,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   memberCount: {
-    fontSize: 11,
-  },
-  scheduleText: {
-    fontSize: 11,
-    flex: 1,
-    marginLeft: 4,
-  },
-  buttonWrapper: {
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.borderSubtle,
-    paddingTop: theme.spacing.xs,
+    fontSize: 11.5,
   },
   joinButton: {
-    height: 34,
+    minWidth: 78,
+    height: 32,
   },
 });
