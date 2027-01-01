@@ -7,13 +7,12 @@ import {
   ScrollView,
   TextInput,
 } from 'react-native';
-import { X, Check } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { AnimatedChip } from '../../../components/motion';
 import {
   MarketplaceFilters,
-  MarketplaceCondition,
-  MarketplaceListingType,
   MarketplaceSortOption,
 } from '../types';
 import {
@@ -33,9 +32,9 @@ export interface MarketplaceFilterSheetProps {
 }
 
 const SORT_OPTIONS: { id: MarketplaceSortOption; label: string }[] = [
-  { id: 'newest', label: 'Recently Listed' },
-  { id: 'price_low', label: 'Price: Low to High' },
-  { id: 'price_high', label: 'Price: High to Low' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'price_low', label: 'Price ↑' },
+  { id: 'price_high', label: 'Price ↓' },
 ];
 
 export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
@@ -57,9 +56,7 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
   };
 
   const handleReset = () => {
-    const empty: MarketplaceFilters = {
-      sortBy: 'newest',
-    };
+    const empty: MarketplaceFilters = { sortBy: 'newest' };
     setLocalFilters(empty);
     onReset();
     onClose();
@@ -76,7 +73,6 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
         <Pressable style={styles.dismissOverlay} onPress={onClose} />
 
         <View style={styles.sheetContainer}>
-          {/* Header */}
           <View style={styles.header}>
             <AppText variant="h3" serif color="primary">
               Filter Listings
@@ -93,166 +89,107 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
           </View>
 
           <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-            {/* Sort Options */}
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                SORT BY
+                SORT
               </AppText>
               <View style={styles.chipRow}>
-                {SORT_OPTIONS.map((opt) => {
-                  const isSelected = (localFilters.sortBy || 'newest') === opt.id;
-                  return (
-                    <Pressable
-                      key={opt.id}
-                      onPress={() => setLocalFilters({ ...localFilters, sortBy: opt.id })}
-                      style={[
-                        styles.chip,
-                        isSelected ? styles.chipSelected : styles.chipUnselected,
-                      ]}
-                    >
-                      <AppText
-                        variant="buttonSmall"
-                        style={[
-                          styles.chipText,
-                          isSelected ? styles.chipTextSelected : styles.chipTextUnselected,
-                        ]}
-                      >
-                        {opt.label}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
+                {SORT_OPTIONS.map((opt) => (
+                  <AnimatedChip
+                    key={opt.id}
+                    label={opt.label}
+                    compact
+                    selected={(localFilters.sortBy || 'newest') === opt.id}
+                    onPress={() => setLocalFilters({ ...localFilters, sortBy: opt.id })}
+                  />
+                ))}
               </View>
             </View>
 
-            {/* Listing Type */}
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                LISTING TYPE
+                TYPE
               </AppText>
               <View style={styles.chipRow}>
-                <Pressable
+                <AnimatedChip
+                  label="All"
+                  compact
+                  selected={!localFilters.listingType}
                   onPress={() => setLocalFilters({ ...localFilters, listingType: undefined })}
-                  style={[
-                    styles.chip,
-                    !localFilters.listingType ? styles.chipSelected : styles.chipUnselected,
-                  ]}
-                >
-                  <AppText
-                    variant="buttonSmall"
-                    style={[
-                      styles.chipText,
-                      !localFilters.listingType ? styles.chipTextSelected : styles.chipTextUnselected,
-                    ]}
-                  >
-                    All Types
-                  </AppText>
-                </Pressable>
+                />
                 {LISTING_TYPE_ITEMS.map((item) => {
                   const isSelected = localFilters.listingType === item.id;
                   return (
-                    <Pressable
+                    <AnimatedChip
                       key={item.id}
+                      label={item.label}
+                      compact
+                      selected={isSelected}
                       onPress={() =>
                         setLocalFilters({
                           ...localFilters,
                           listingType: isSelected ? undefined : item.id,
                         })
                       }
-                      style={[
-                        styles.chip,
-                        isSelected ? styles.chipSelected : styles.chipUnselected,
-                      ]}
-                    >
-                      <AppText
-                        variant="buttonSmall"
-                        style={[
-                          styles.chipText,
-                          isSelected ? styles.chipTextSelected : styles.chipTextUnselected,
-                        ]}
-                      >
-                        {item.label}
-                      </AppText>
-                    </Pressable>
+                    />
                   );
                 })}
               </View>
             </View>
 
-            {/* Condition */}
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
                 CONDITION
               </AppText>
               <View style={styles.chipRow}>
-                <Pressable
+                <AnimatedChip
+                  label="Any"
+                  compact
+                  selected={!localFilters.condition}
                   onPress={() => setLocalFilters({ ...localFilters, condition: undefined })}
-                  style={[
-                    styles.chip,
-                    !localFilters.condition ? styles.chipSelected : styles.chipUnselected,
-                  ]}
-                >
-                  <AppText
-                    variant="buttonSmall"
-                    style={[
-                      styles.chipText,
-                      !localFilters.condition ? styles.chipTextSelected : styles.chipTextUnselected,
-                    ]}
-                  >
-                    Any
-                  </AppText>
-                </Pressable>
+                />
                 {CONDITION_ITEMS.map((item) => {
                   const isSelected = localFilters.condition === item.id;
                   return (
-                    <Pressable
+                    <AnimatedChip
                       key={item.id}
+                      label={item.label}
+                      compact
+                      selected={isSelected}
                       onPress={() =>
                         setLocalFilters({
                           ...localFilters,
                           condition: isSelected ? undefined : item.id,
                         })
                       }
-                      style={[
-                        styles.chip,
-                        isSelected ? styles.chipSelected : styles.chipUnselected,
-                      ]}
-                    >
-                      <AppText
-                        variant="buttonSmall"
-                        style={[
-                          styles.chipText,
-                          isSelected ? styles.chipTextSelected : styles.chipTextUnselected,
-                        ]}
-                      >
-                        {item.label}
-                      </AppText>
-                    </Pressable>
+                    />
                   );
                 })}
               </View>
             </View>
 
-            {/* Price Range */}
+            {/* Authentic INR Campus Budget Presets */}
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                PRICE RANGE ({MARKETPLACE_CURRENCY})
+                BUDGET ({MARKETPLACE_CURRENCY})
               </AppText>
 
-              {/* Quick preset chips */}
               <View style={styles.presetChipsRow}>
                 {[
-                  { label: `Under ${formatAmount(25)}`, min: undefined, max: 25 },
-                  { label: `${formatAmount(25)}–${formatAmount(50)}`, min: 25, max: 50 },
-                  { label: `${formatAmount(50)}–${formatAmount(100)}`, min: 50, max: 100 },
-                  { label: `${formatAmount(100)}+`, min: 100, max: undefined },
+                  { label: `Under ${formatAmount(200)}`, min: undefined, max: 200 },
+                  { label: `${formatAmount(200)}–${formatAmount(500)}`, min: 200, max: 500 },
+                  { label: `${formatAmount(500)}–${formatAmount(1000)}`, min: 500, max: 1000 },
+                  { label: `${formatAmount(1000)}+`, min: 1000, max: undefined },
                 ].map((preset) => {
                   const isActive =
                     localFilters.minPrice === preset.min &&
                     localFilters.maxPrice === preset.max;
                   return (
-                    <Pressable
+                    <AnimatedChip
                       key={preset.label}
+                      label={preset.label}
+                      compact
+                      selected={isActive}
                       onPress={() =>
                         setLocalFilters({
                           ...localFilters,
@@ -260,21 +197,7 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
                           maxPrice: isActive ? undefined : preset.max,
                         })
                       }
-                      style={[
-                        styles.presetChip,
-                        isActive && styles.presetChipActive,
-                      ]}
-                    >
-                      <AppText
-                        variant="caption"
-                        style={[
-                          styles.presetChipText,
-                          isActive && styles.presetChipTextActive,
-                        ]}
-                      >
-                        {preset.label}
-                      </AppText>
-                    </Pressable>
+                    />
                   );
                 })}
               </View>
@@ -308,7 +231,7 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
                   <TextInput
                     style={styles.priceInput}
                     keyboardType="numeric"
-                    placeholder="No limit"
+                    placeholder="Any"
                     placeholderTextColor={theme.colors.textMuted}
                     value={localFilters.maxPrice ? String(localFilters.maxPrice) : ''}
                     onChangeText={(text) =>
@@ -323,7 +246,6 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
             </View>
           </ScrollView>
 
-          {/* Footer actions */}
           <View style={styles.footer}>
             <AppButton
               variant="outline"
@@ -333,7 +255,7 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
             />
             <AppButton
               variant="primary"
-              title="Apply Filters"
+              title="Apply"
               onPress={handleApply}
               style={styles.actionBtn}
             />
@@ -347,7 +269,7 @@ export const MarketplaceFilterSheet: React.FC<MarketplaceFilterSheetProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(48, 43, 40, 0.45)',
+    backgroundColor: 'rgba(24, 24, 30, 0.52)',
     justifyContent: 'flex-end',
   },
   dismissOverlay: {
@@ -388,60 +310,18 @@ const styles = StyleSheet.create({
   sectionTitle: {
     letterSpacing: 0.8,
     marginBottom: 8,
+    fontSize: 10.5,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: theme.radius.full,
-    borderWidth: 1,
-  },
-  chipUnselected: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-  },
-  chipSelected: {
-    backgroundColor: theme.colors.maroon,
-    borderColor: theme.colors.maroon,
-  },
-  chipText: {
-    fontSize: 12,
-  },
-  chipTextUnselected: {
-    color: theme.colors.textPrimary,
-  },
-  chipTextSelected: {
-    color: '#FFFFFF',
-  },
   presetChipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
     marginBottom: 10,
-  },
-  presetChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  presetChipActive: {
-    backgroundColor: theme.colors.olive,
-    borderColor: theme.colors.olive,
-  },
-  presetChipText: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: theme.colors.textPrimary,
-  },
-  presetChipTextActive: {
-    color: '#FFFFFF',
   },
   priceInputsRow: {
     flexDirection: 'row',
