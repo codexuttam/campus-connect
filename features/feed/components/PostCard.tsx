@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
+  Animated,
   StyleSheet,
   Pressable,
   Image,
-  Dimensions,
-  Share,
 } from 'react-native';
-import { MoreHorizontal, Flag, Trash2, ShieldCheck, CheckCircle2, BarChart2 } from 'lucide-react-native';
+import { MoreHorizontal, ShieldCheck, CheckCircle2, BarChart2, Heart } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
@@ -17,6 +16,7 @@ import { AnimatedProgressBar } from '../../../components/motion';
 import { PostActions } from './PostActions';
 import { Post } from '../types';
 import { theme } from '../../../theme';
+import { MOTION_SPRING, USE_NATIVE_DRIVER } from '../../../theme/motion';
 import { showAlert } from '../../../services/dialog';
 import { shareContent } from '../../../services/share';
 
@@ -31,14 +31,12 @@ export interface PostCardProps {
   onVotePoll?: (optionId: string) => void;
 }
 
-const { width } = Dimensions.get('window');
-
 const CATEGORY_LABELS: Record<string, string> = {
   academic: 'Academic',
-  'campus-life': 'Campus Life',
+  'campus-life': 'Campus',
   research: 'Research',
   events: 'Event',
-  clubs: 'Club / Society',
+  clubs: 'Society',
 };
 
 export const PostCard: React.FC<PostCardProps> = ({
@@ -52,6 +50,39 @@ export const PostCard: React.FC<PostCardProps> = ({
   onVotePoll,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const lastTapRef = useRef<number>(0);
+  const burstScale = useRef(new Animated.Value(0)).current;
+  const burstOpacity = useRef(new Animated.Value(0)).current;
+
+  const triggerHeartBurst = () => {
+    if (!post.isLiked) {
+      onLike();
+    }
+    burstScale.setValue(0.45);
+    burstOpacity.setValue(1);
+    Animated.sequence([
+      Animated.spring(burstScale, {
+        toValue: 1.08,
+        ...MOTION_SPRING.pop,
+      }),
+      Animated.timing(burstOpacity, {
+        toValue: 0,
+        duration: 240,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
+  };
+
+  const handleCardPress = () => {
+    const now = Date.now();
+    if (now - lastTapRef.current < 280) {
+      lastTapRef.current = 0;
+      triggerHeartBurst();
+      return;
+    }
+    lastTapRef.current = now;
+    onPress();
+  };
 
   const images = post.images || [];
   const hasImages = images.length > 0;
@@ -145,8 +176,8 @@ export const PostCard: React.FC<PostCardProps> = ({
         </View>
       </View>
 
-      {/* Post Text Body */}
-      <Pressable onPress={onPress} style={styles.bodyPressable}>
+      {/* Post Text Body (supports double-tap to like) */}
+      <Pressable onPress={handleCardPress} style={styles.bodyPressable}>
         <AppText
           variant="body"
           color="primary"
@@ -174,7 +205,7 @@ export const PostCard: React.FC<PostCardProps> = ({
       {hasImages ? (
         <View style={styles.imageContainer}>
           {images.length === 1 ? (
-            <Pressable onPress={onPress}>
+            <Pressable onPress={handleCardPress}>
               <Image
                 source={{ uri: images[0].url }}
                 style={[
@@ -189,7 +220,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               {images.slice(0, 2).map((img, idx) => (
                 <Pressable
                   key={img.id || idx}
-                  onPress={onPress}
+                  onPress={handleCardPress}
                   style={styles.halfImageWrapper}
                 >
                   <Image
@@ -201,6 +232,22 @@ export const PostCard: React.FC<PostCardProps> = ({
               ))}
             </View>
           )}
+
+          {/* Double-tap floating heart burst */}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.heartBurstOverlay,
+              {
+                opacity: burstOpacity,
+                transform: [{ scale: burstScale }],
+              },
+            ]}
+          >
+            <View style={styles.heartBurstPill}>
+              <Heart size={26} color="#FFFFFF" fill="#FFFFFF" />
+            </View>
+          </Animated.View>
         </View>
       ) : null}
 
@@ -339,6 +386,20 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
     overflow: 'hidden',
     backgroundColor: theme.colors.surface,
+    position: 'relative',
+  },
+  heartBurstOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heartBurstPill: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(100, 20, 38, 0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   singleImage: {
     width: '100%',
