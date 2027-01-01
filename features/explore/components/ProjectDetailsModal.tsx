@@ -5,20 +5,20 @@ import {
   StyleSheet,
   ScrollView,
   Image,
-  Pressable,
   Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, Bookmark, Users, Sparkles, FolderGit2, Check, ArrowRight } from 'lucide-react-native';
+import { X, Bookmark, Check, ArrowRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { IconButton } from '../../../components/ui/IconButton';
+import { AnimatedProgressBar, Reveal } from '../../../components/motion';
+import { useUIStore } from '../../../store/useUIStore';
 import { Project } from '../types';
 import { theme } from '../../../theme';
-import { showAlert } from '../../../services/dialog';
 
 export interface ProjectDetailsModalProps {
   project: Project | null;
@@ -52,17 +52,19 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
   if (!visible || !project) return null;
 
   const isApplied = appliedIds.includes(project.id);
+  const rosterPct = Math.min(
+    100,
+    Math.round((project.teamSize / Math.max(project.maxTeamSize, 1)) * 100)
+  );
 
   const handleApply = () => {
     if (isApplied) return;
     const next = [...appliedIds, project.id];
     setAppliedIds(next);
     AsyncStorage.setItem(APPLIED_PROJECTS_KEY, JSON.stringify(next)).catch(() => {});
-    showAlert(
-      'Collaboration Request Sent',
-      `Your NIU Connect profile has been forwarded to ${project.creator.fullName} for review on the Collaboration Hub.`,
-      [{ text: 'Understood' }]
-    );
+    useUIStore
+      .getState()
+      .showToast(`Application sent to ${project.creator.fullName.split(' ')[0]}`, 'success');
   };
 
   return (
@@ -81,10 +83,9 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            RESEARCH & VENTURE
+            NIU LABS
           </AppText>
           <IconButton
             icon={<X size={20} color={theme.colors.textPrimary} />}
@@ -100,24 +101,24 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Project Image Banner */}
-          <View style={styles.imageBox}>
-            <Image
-              source={{ uri: project.thumbnail }}
-              style={styles.thumbnail}
-              resizeMode="cover"
-            />
-            <View style={styles.categoryBadge}>
-              <AppBadge label={project.category} variant="maroon" size="sm" />
-            </View>
-            {project.isSeekingTeammates && (
-              <View style={styles.seekingBadge}>
-                <AppBadge label="Open Roles" variant="olive" size="sm" dot />
+          <Reveal distance={10} scaleIn>
+            <View style={styles.imageBox}>
+              <Image
+                source={{ uri: project.thumbnail }}
+                style={styles.thumbnail}
+                resizeMode="cover"
+              />
+              <View style={styles.categoryBadge}>
+                <AppBadge label={project.category} variant="maroon" size="sm" />
               </View>
-            )}
-          </View>
+              {project.isSeekingTeammates && (
+                <View style={styles.seekingBadge}>
+                  <AppBadge label="Open Roles" variant="olive" size="sm" live />
+                </View>
+              )}
+            </View>
+          </Reveal>
 
-          {/* Title & Tagline */}
           <View style={styles.titleSection}>
             <View style={styles.titleRow}>
               <AppText variant="h1" serif color="primary" style={styles.title}>
@@ -137,45 +138,57 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                 accessibilityLabel={project.isBookmarked ? 'Remove bookmark' : 'Bookmark project'}
               />
             </View>
-            <AppText variant="bodyLarge" color="secondary" style={styles.tagline}>
+            <AppText variant="body" color="secondary" style={styles.tagline}>
               {project.tagline}
             </AppText>
           </View>
 
-          {/* Project Creator Bar */}
+          {/* Lead & Animated Team Roster Bar */}
           <View style={styles.creatorBar}>
-            <AppAvatar
-              name={project.creator.fullName}
-              size="md"
-              style={{ backgroundColor: theme.colors.maroon }}
-            />
-            <View style={styles.creatorMeta}>
-              <AppText variant="captionMedium" color="secondary" style={styles.creatorKicker}>
-                PROJECT INITIATOR
-              </AppText>
-              <AppText variant="bodyMedium" color="primary">
-                {project.creator.fullName}
-              </AppText>
-              <AppText variant="caption" color="secondary">
-                {project.creator.courseOrBranch} · {project.creator.collegeName}
-              </AppText>
+            <View style={styles.creatorTopRow}>
+              <AppAvatar
+                name={project.creator.fullName}
+                size="md"
+                style={{ backgroundColor: theme.colors.maroon }}
+              />
+              <View style={styles.creatorMeta}>
+                <AppText variant="captionMedium" color="secondary" style={styles.creatorKicker}>
+                  LEAD
+                </AppText>
+                <AppText variant="bodyMedium" color="primary">
+                  {project.creator.fullName}
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  {project.creator.courseOrBranch}
+                </AppText>
+              </View>
+            </View>
+
+            <View style={styles.rosterBlock}>
+              <View style={styles.rosterHeader}>
+                <AppText variant="caption" color="secondary">
+                  Team roster
+                </AppText>
+                <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                  {project.teamSize} / {project.maxTeamSize} filled
+                </AppText>
+              </View>
+              <AnimatedProgressBar percent={rosterPct} height={4.5} />
             </View>
           </View>
 
-          {/* Full Description */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              PROJECT OVERVIEW
+              OVERVIEW
             </AppText>
             <AppText variant="body" color="primary" style={styles.descText}>
               {project.description}
             </AppText>
           </View>
 
-          {/* Tech Stack */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              TECHNOLOGIES & STACK
+              STACK
             </AppText>
             <View style={styles.chipsRow}>
               {project.technologies.map((tech, idx) => (
@@ -184,16 +197,15 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             </View>
           </View>
 
-          {/* Team Status & Seeking Roles */}
           {project.seekingRoles && project.seekingRoles.length > 0 && (
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                OPEN RECRUITMENT ROLES
+                OPEN ROLES
               </AppText>
               <View style={styles.rolesList}>
                 {project.seekingRoles.map((role, idx) => (
                   <View key={idx} style={styles.roleItem}>
-                    <Sparkles size={14} color={theme.colors.olive} />
+                    <View style={styles.roleDiamond} />
                     <AppText variant="bodySmallMedium" color="primary">
                       {role}
                     </AppText>
@@ -204,15 +216,14 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           )}
         </ScrollView>
 
-        {/* Footer Action */}
         <View style={styles.footer}>
           <AppButton
             title={
               isApplied
-                ? 'Collaboration Requested ✓'
+                ? 'Requested'
                 : project.isSeekingTeammates
-                ? 'Apply for Collaboration'
-                : 'Contact Creator'
+                ? 'Request to Join'
+                : 'Contact Lead'
             }
             variant={isApplied ? 'secondary' : 'primary'}
             size="lg"
@@ -243,7 +254,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: theme.spacing.screenPadding,
     paddingBottom: theme.spacing.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
   },
   kicker: {
@@ -261,7 +272,7 @@ const styles = StyleSheet.create({
   imageBox: {
     position: 'relative',
     width: '100%',
-    height: 180,
+    height: 176,
     borderRadius: theme.radius.card,
     overflow: 'hidden',
     backgroundColor: theme.colors.surface,
@@ -295,18 +306,21 @@ const styles = StyleSheet.create({
     lineHeight: 28,
   },
   tagline: {
-    lineHeight: 22,
+    lineHeight: 21,
     marginTop: 4,
   },
   creatorBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: theme.colors.card,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
     marginBottom: theme.spacing.xl,
+    gap: 12,
+  },
+  creatorTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   creatorMeta: {
     marginLeft: theme.spacing.sm,
@@ -316,6 +330,17 @@ const styles = StyleSheet.create({
     fontSize: 9,
     letterSpacing: theme.letterSpacing.wider,
     marginBottom: 1,
+  },
+  rosterBlock: {
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.borderSubtle,
+    gap: 5,
+  },
+  rosterHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   section: {
     marginBottom: theme.spacing.xl,
@@ -339,17 +364,24 @@ const styles = StyleSheet.create({
   roleItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     backgroundColor: theme.colors.card,
-    padding: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm + 2,
     borderRadius: theme.radius.sm,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+  roleDiamond: {
+    width: 6,
+    height: 6,
+    backgroundColor: theme.colors.maroon,
+    transform: [{ rotate: '45deg' }],
+  },
   footer: {
     paddingHorizontal: theme.spacing.screenPadding,
     paddingTop: theme.spacing.sm,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
   },
 });
