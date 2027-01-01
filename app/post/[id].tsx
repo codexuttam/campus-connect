@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
+  Animated,
   StyleSheet,
   ScrollView,
   Image,
   TextInput,
   Pressable,
-  Share,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -32,7 +32,14 @@ import { AppBadge } from '../../components/ui/AppBadge';
 import { AppCard } from '../../components/ui/AppCard';
 import { IconButton } from '../../components/ui/IconButton';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
-import { Reveal, AnimatedProgressBar } from '../../components/motion';
+import {
+  Reveal,
+  AnimatedProgressBar,
+  SlidingSegmentedControl,
+  CharacterRing,
+} from '../../components/motion';
+import { MOTION_SPRING, USE_NATIVE_DRIVER } from '../../theme/motion';
+import { useUIStore } from '../../store/useUIStore';
 import { CommentItem } from '../../features/feed/components/CommentItem';
 import {
   usePostDetails,
@@ -71,6 +78,17 @@ export default function PostDetailsScreen() {
   const [commentSort, setCommentSort] = useState<'newest' | 'top'>('newest');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const likeScale = useRef(new Animated.Value(1)).current;
+  const saveScale = useRef(new Animated.Value(1)).current;
+
+  const triggerPop = (anim: Animated.Value) => {
+    anim.setValue(0.8);
+    Animated.spring(anim, {
+      toValue: 1,
+      ...MOTION_SPRING.pop,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  };
 
   const sortedComments = useMemo(() => {
     if (commentSort === 'top') {
@@ -96,6 +114,7 @@ export default function PostDetailsScreen() {
     });
     setCommentText('');
     setReplyingTo(null);
+    useUIStore.getState().showToast('Reply posted', 'success');
   };
 
   const handleShare = async () => {
@@ -127,7 +146,7 @@ export default function PostDetailsScreen() {
           style: 'destructive',
           onPress: () => {
             reportMutation.mutate({ postId: post.id, reason: 'Reported by user' });
-            showAlert('Thank you', 'Our campus moderation team has been notified.');
+            useUIStore.getState().showToast('Reported for campus moderation', 'info');
           },
         },
         { text: 'Cancel', style: 'cancel' },
@@ -354,15 +373,20 @@ export default function PostDetailsScreen() {
             <View style={styles.actionGroup}>
               {/* Like */}
               <Pressable
-                onPress={() => likeMutation.mutate(post.id)}
+                onPress={() => {
+                  triggerPop(likeScale);
+                  likeMutation.mutate(post.id);
+                }}
                 style={styles.actionButton}
                 hitSlop={8}
               >
-                <Heart
-                  size={20}
-                  color={post.isLiked ? theme.colors.maroon : theme.colors.textSecondary}
-                  fill={post.isLiked ? theme.colors.maroon : 'transparent'}
-                />
+                <Animated.View style={{ transform: [{ scale: likeScale }] }}>
+                  <Heart
+                    size={20}
+                    color={post.isLiked ? theme.colors.maroon : theme.colors.textSecondary}
+                    fill={post.isLiked ? theme.colors.maroon : 'transparent'}
+                  />
+                </Animated.View>
                 <AppText
                   variant="bodySmall"
                   color={post.isLiked ? 'maroon' : 'secondary'}
@@ -383,15 +407,24 @@ export default function PostDetailsScreen() {
             <View style={styles.actionGroup}>
               {/* Save */}
               <Pressable
-                onPress={() => saveMutation.mutate(post.id)}
+                onPress={() => {
+                  triggerPop(saveScale);
+                  saveMutation.mutate(post.id);
+                  useUIStore.getState().showToast(
+                    post.isSaved ? 'Removed from saved' : 'Saved to bookmarks',
+                    'info'
+                  );
+                }}
                 style={styles.actionButton}
                 hitSlop={8}
               >
-                <Bookmark
-                  size={20}
-                  color={post.isSaved ? theme.colors.maroon : theme.colors.textSecondary}
-                  fill={post.isSaved ? theme.colors.maroon : 'transparent'}
-                />
+                <Animated.View style={{ transform: [{ scale: saveScale }] }}>
+                  <Bookmark
+                    size={20}
+                    color={post.isSaved ? theme.colors.maroon : theme.colors.textSecondary}
+                    fill={post.isSaved ? theme.colors.maroon : 'transparent'}
+                  />
+                </Animated.View>
               </Pressable>
 
               {/* Share */}
@@ -407,28 +440,18 @@ export default function PostDetailsScreen() {
         <View style={styles.commentsSection}>
           <View style={styles.commentsHeaderRow}>
             <AppText variant="captionMedium" color="secondary" style={styles.commentsTitle}>
-              RESPONSES & INQUIRIES ({comments.length})
+              REPLIES ({comments.length})
             </AppText>
             {comments.length > 1 && (
-              <View style={styles.sortPillRow}>
-                {(['newest', 'top'] as const).map((mode) => {
-                  const active = commentSort === mode;
-                  return (
-                    <Pressable
-                      key={mode}
-                      onPress={() => setCommentSort(mode)}
-                      style={[styles.sortPill, active && styles.sortPillActive]}
-                    >
-                      <AppText
-                        variant="captionMedium"
-                        style={active ? styles.sortPillTextActive : styles.sortPillText}
-                      >
-                        {mode === 'newest' ? 'Newest' : 'Top'}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <SlidingSegmentedControl
+                options={[
+                  { id: 'newest', label: 'Newest' },
+                  { id: 'top', label: 'Top' },
+                ]}
+                selectedId={commentSort}
+                onSelect={setCommentSort}
+                style={{ width: 148 }}
+              />
             )}
           </View>
 
@@ -478,7 +501,7 @@ export default function PostDetailsScreen() {
           <TextInput
             ref={inputRef}
             style={styles.commentInput}
-            placeholder={replyingTo ? `Reply to ${replyingTo}...` : 'Add an inquiry or perspective...'}
+            placeholder={replyingTo ? `Reply to ${replyingTo}…` : 'Write a reply…'}
             placeholderTextColor={theme.colors.textMuted}
             value={commentText}
             onChangeText={setCommentText}
@@ -486,6 +509,9 @@ export default function PostDetailsScreen() {
             multiline
             maxLength={300}
           />
+          {commentText.length > 0 && (
+            <CharacterRing current={commentText.length} max={300} size={22} />
+          )}
           <IconButton
             icon={<Send size={16} color={theme.colors.textInverse} />}
             variant="maroon"
