@@ -7,7 +7,12 @@ import { AppHeader } from '../components/ui/AppHeader';
 import { AppText } from '../components/ui/AppText';
 import { AppCard } from '../components/ui/AppCard';
 import { AppButton } from '../components/ui/AppButton';
-import { Reveal, PageTransitionView } from '../components/motion';
+import {
+  Reveal,
+  PageTransitionView,
+  SlidingSegmentedControl,
+  ScalePressable,
+} from '../components/motion';
 import { PostCard } from '../features/feed/components/PostCard';
 import { ProjectCard } from '../features/explore/components/ProjectCard';
 import { ProjectDetailsModal } from '../features/explore/components/ProjectDetailsModal';
@@ -58,62 +63,41 @@ export default function SavedBookmarksScreen() {
 
       {/* Tabs */}
       <View style={styles.tabsRow}>
-        <Pressable
-          onPress={() => setActiveTab('posts')}
-          style={[styles.tabPill, activeTab === 'posts' && styles.tabPillActive]}
-        >
-          <FileText
-            size={13}
-            color={activeTab === 'posts' ? '#FFFFFF' : theme.colors.textPrimary}
-          />
-          <AppText
-            variant="captionMedium"
-            style={activeTab === 'posts' ? styles.tabTextActive : styles.tabText}
-          >
-            Discussions ({savedPosts.length})
-          </AppText>
-        </Pressable>
+        <SlidingSegmentedControl
+          options={[
+            { id: 'posts', label: `Posts (${savedPosts.length})` },
+            { id: 'projects', label: `Projects (${bookmarkedProjects.length})` },
+          ]}
+          selectedId={activeTab}
+          onSelect={setActiveTab}
+          style={{ flex: 1 }}
+        />
 
-        <Pressable
-          onPress={() => setActiveTab('projects')}
-          style={[styles.tabPill, activeTab === 'projects' && styles.tabPillActive]}
-        >
-          <FolderGit2
-            size={13}
-            color={activeTab === 'projects' ? '#FFFFFF' : theme.colors.textPrimary}
-          />
-          <AppText
-            variant="captionMedium"
-            style={activeTab === 'projects' ? styles.tabTextActive : styles.tabText}
-          >
-            Projects ({bookmarkedProjects.length})
-          </AppText>
-        </Pressable>
-
-        <Pressable
+        <ScalePressable
+          pressedScale={0.95}
           onPress={() => router.push('/marketplace/saved')}
-          style={styles.tabPill}
+          contentStyle={styles.booksLinkPill}
         >
           <ShoppingBag size={13} color={theme.colors.maroon} />
           <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
-            Saved Books →
+            Books →
           </AppText>
-        </Pressable>
+        </ScalePressable>
       </View>
 
       <PageTransitionView transitionKey={activeTab} style={styles.content}>
         {activeTab === 'posts' ? (
           savedPosts.length === 0 ? (
             <AppCard variant="surface" padding="lg" style={styles.emptyCard}>
-              <Bookmark size={28} color={theme.colors.textMuted} />
+              <Bookmark size={26} color={theme.colors.textMuted} />
               <AppText variant="h3" serif color="primary" style={styles.emptyTitle}>
-                No saved discussions
+                No saved posts
               </AppText>
               <AppText variant="bodySmall" color="secondary" align="center" style={styles.emptySub}>
-                Bookmark threads from the campus feed to revisit them here.
+                Bookmark feed posts to revisit.
               </AppText>
               <AppButton
-                title="Browse Home Feed"
+                title="Open Feed"
                 variant="primary"
                 size="sm"
                 onPress={() => router.push('/(tabs)')}
@@ -149,15 +133,15 @@ export default function SavedBookmarksScreen() {
           )
         ) : bookmarkedProjects.length === 0 ? (
           <AppCard variant="surface" padding="lg" style={styles.emptyCard}>
-            <FolderGit2 size={28} color={theme.colors.textMuted} />
+            <FolderGit2 size={26} color={theme.colors.textMuted} />
             <AppText variant="h3" serif color="primary" style={styles.emptyTitle}>
-              No bookmarked projects
+              No saved projects
             </AppText>
             <AppText variant="bodySmall" color="secondary" align="center" style={styles.emptySub}>
-              Save open student labs in Explore to track collaborations.
+              Bookmark student labs in Explore.
             </AppText>
             <AppButton
-              title="Explore Projects"
+              title="Explore Labs"
               variant="primary"
               size="sm"
               onPress={() => router.push('/(tabs)/explore')}
@@ -200,31 +184,22 @@ const styles = StyleSheet.create({
   },
   tabsRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     paddingHorizontal: theme.spacing.screenPadding,
     paddingTop: theme.spacing.xs,
     paddingBottom: theme.spacing.md,
   },
-  tabPill: {
+  booksLinkPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
+    backgroundColor: theme.colors.maroonLight,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
-  },
-  tabPillActive: {
-    backgroundColor: theme.colors.maroon,
-    borderColor: theme.colors.maroon,
-  },
-  tabText: {
-    color: theme.colors.textPrimary,
-  },
-  tabTextActive: {
-    color: '#FFFFFF',
   },
   content: {
     paddingHorizontal: theme.spacing.screenPadding,
