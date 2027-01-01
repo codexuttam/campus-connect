@@ -1,12 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { View, TextInput, StyleSheet, Pressable, ScrollView } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Animated,
+  TextInput,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Search, X, SlidersHorizontal, Clock } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
+import { ScalePressable } from '../../../components/motion';
 import { theme } from '../../../theme';
+import { MOTION_DURATION, MOTION_EASING } from '../../../theme/motion';
 
 const RECENT_SEARCHES_KEY = 'niuconnect.bookExchange.recentSearches.v2';
-const DEFAULT_RECENT = ['DBMS Korth', 'ML Andrew Ng', 'Scientific Calculator'];
+const DEFAULT_RECENT = ['DBMS Korth', 'ML Andrew Ng', 'Calculator'];
 
 export interface MarketplaceSearchBarProps {
   value: string;
@@ -23,10 +32,11 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
   onClear,
   onFilterPress,
   hasActiveFilters = false,
-  placeholder = 'Search textbooks, notes, calculators, hostel gear...',
+  placeholder = 'Textbooks, notes, calculators, gear…',
 }) => {
   const [recentSearches, setRecentSearches] = useState<string[]>(DEFAULT_RECENT);
   const [isFocused, setIsFocused] = useState(false);
+  const focusBar = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     AsyncStorage.getItem(RECENT_SEARCHES_KEY)
@@ -38,6 +48,15 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    Animated.timing(focusBar, {
+      toValue: isFocused ? 1 : 0,
+      duration: MOTION_DURATION.micro,
+      easing: MOTION_EASING.architectural,
+      useNativeDriver: false,
+    }).start();
+  }, [isFocused, focusBar]);
 
   const persistRecent = (next: string[]) => {
     setRecentSearches(next);
@@ -59,14 +78,18 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
   };
 
   const showRecentRow = (isFocused || value.trim().length > 0) && recentSearches.length > 0;
+  const accentWidth = focusBar.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
-        <View style={styles.inputContainer}>
+        <View style={[styles.inputContainer, isFocused && styles.inputContainerFocused]}>
           <Search
-            size={18}
-            color={theme.colors.textMuted}
+            size={17}
+            color={isFocused ? theme.colors.maroon : theme.colors.textMuted}
             strokeWidth={theme.icons.strokeWidth.default}
             style={styles.searchIcon}
           />
@@ -82,6 +105,7 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
             onSubmitEditing={() => recordSearch(value)}
             placeholder={placeholder}
             placeholderTextColor={theme.colors.textMuted}
+            selectionColor={theme.colors.maroon}
             returnKeyType="search"
             autoCapitalize="none"
             autoCorrect={false}
@@ -95,18 +119,22 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Clear search text"
             >
-              <X size={16} color={theme.colors.textSecondary} strokeWidth={2} />
+              <X size={15} color={theme.colors.textSecondary} strokeWidth={2} />
             </Pressable>
           )}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.focusLine, { width: accentWidth }]}
+          />
         </View>
 
         {onFilterPress && (
-          <Pressable
+          <ScalePressable
             onPress={onFilterPress}
-            style={({ pressed }) => [
+            pressedScale={0.93}
+            contentStyle={[
               styles.filterButton,
               hasActiveFilters && styles.filterButtonActive,
-              pressed && styles.filterButtonPressed,
             ]}
             accessibilityRole="button"
             accessibilityLabel="Open filters"
@@ -117,7 +145,7 @@ export const MarketplaceSearchBar: React.FC<MarketplaceSearchBarProps> = ({
               strokeWidth={1.8}
             />
             {hasActiveFilters && <View style={styles.activeDot} />}
-          </Pressable>
+          </ScalePressable>
         )}
       </View>
 
@@ -198,12 +226,24 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.card,
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
     paddingHorizontal: 12,
     height: 42,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  inputContainerFocused: {
+    borderColor: theme.colors.maroon,
+  },
+  focusLine: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    height: 2,
+    backgroundColor: theme.colors.maroon,
   },
   searchIcon: {
     marginRight: 8,
@@ -232,9 +272,6 @@ const styles = StyleSheet.create({
   filterButtonActive: {
     backgroundColor: theme.colors.maroon,
     borderColor: theme.colors.maroon,
-  },
-  filterButtonPressed: {
-    opacity: 0.85,
   },
   activeDot: {
     position: 'absolute',
