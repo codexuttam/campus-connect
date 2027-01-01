@@ -12,16 +12,20 @@ import {
   Image as ImageIcon,
   X,
   Send,
-  Eye,
   Globe,
   Users,
-  Sparkles,
+  GraduationCap,
   AlertCircle,
 } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
-import { AppBadge } from '../../../components/ui/AppBadge';
+import {
+  AnimatedChip,
+  CharacterRing,
+  Reveal,
+  ScalePressable,
+} from '../../../components/motion';
 import { PostCategory, PostVisibility } from '../types';
 import { useAuth } from '../../../hooks/useAuth';
 import { theme } from '../../../theme';
@@ -39,7 +43,7 @@ export interface CreatePostFormProps {
 }
 
 const CATEGORIES: { id: PostCategory; label: string }[] = [
-  { id: 'campus-life', label: 'Campus Life' },
+  { id: 'campus-life', label: 'Campus' },
   { id: 'academic', label: 'Academic' },
   { id: 'research', label: 'Research' },
   { id: 'events', label: 'Events' },
@@ -47,9 +51,9 @@ const CATEGORIES: { id: PostCategory; label: string }[] = [
 ];
 
 const VISIBILITIES: { id: PostVisibility; label: string; icon: any }[] = [
-  { id: 'campus', label: 'Campus Only', icon: Users },
-  { id: 'course', label: 'Course Circle', icon: Sparkles },
-  { id: 'public', label: 'Public Feed', icon: Globe },
+  { id: 'campus', label: 'Campus', icon: Users },
+  { id: 'course', label: 'Cohort', icon: GraduationCap },
+  { id: 'public', label: 'Public', icon: Globe },
 ];
 
 const MAX_CHAR_LIMIT = 500;
@@ -57,7 +61,6 @@ const MAX_CHAR_LIMIT = 500;
 export const CreatePostForm: React.FC<CreatePostFormProps> = ({
   onPublish,
   isLoading = false,
-  onCancel,
 }) => {
   const { user } = useAuth();
 
@@ -76,7 +79,7 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Required',
-          'NIU Connect requires media library permissions to attach photos.'
+          'Media library access is required to attach photos.'
         );
         return;
       }
@@ -106,12 +109,12 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
 
     const trimmed = content.trim();
     if (!trimmed && selectedImages.length === 0) {
-      setError('Please write some text or attach an image.');
+      setError('Add text or attach a photo.');
       return;
     }
 
     if (isOverLimit) {
-      setError(`Post exceeds the ${MAX_CHAR_LIMIT} character limit.`);
+      setError(`Exceeds ${MAX_CHAR_LIMIT} character limit.`);
       return;
     }
 
@@ -125,23 +128,22 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Author Bar & Visibility */}
+      {/* Compact Author & Visibility Row */}
       <View style={styles.authorBar}>
         <AppAvatar
-          name={user?.fullName || 'Student Scholar'}
-          size="md"
+          name={user?.fullName || 'Uttamraj Singh'}
+          size="sm"
           style={{ backgroundColor: theme.colors.maroon }}
         />
         <View style={styles.authorMeta}>
-          <AppText variant="bodySmallMedium" color="primary">
-            {user?.fullName || 'Student Scholar'}
+          <AppText variant="bodySmallMedium" color="primary" numberOfLines={1}>
+            {user?.fullName || 'Uttamraj Singh'}
           </AppText>
-          <AppText variant="caption" color="secondary" style={styles.metaSubtitle}>
-            Posting to {user?.collegeName || 'Noida International University'}
+          <AppText variant="caption" color="muted" style={styles.metaSubtitle}>
+            NIU Campus
           </AppText>
         </View>
 
-        {/* Visibility Chip Selector */}
         <View style={styles.visibilityPillRow}>
           {VISIBILITIES.map((v) => {
             const isSelected = selectedVisibility === v.id;
@@ -174,7 +176,6 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
         </View>
       </View>
 
-      {/* Error alert banner */}
       {error && (
         <View style={styles.errorBanner}>
           <AlertCircle size={14} color={theme.colors.error} />
@@ -184,10 +185,9 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
         </View>
       )}
 
-      {/* Post Text Input */}
       <TextInput
         style={styles.textInput}
-        placeholder="Share a campus update, research note, or discussion topic..."
+        placeholder="Write an update, question, or research note…"
         placeholderTextColor={theme.colors.textMuted}
         value={content}
         onChangeText={(t) => {
@@ -200,7 +200,6 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
         maxLength={MAX_CHAR_LIMIT + 50}
       />
 
-      {/* Image Preview Row */}
       {selectedImages.length > 0 && (
         <ScrollView
           horizontal
@@ -208,88 +207,68 @@ export const CreatePostForm: React.FC<CreatePostFormProps> = ({
           contentContainerStyle={styles.imagePreviewsScroll}
         >
           {selectedImages.map((uri, index) => (
-            <View key={uri + index} style={styles.imagePreviewWrapper}>
-              <Image source={{ uri }} style={styles.imagePreview} />
-              <Pressable
-                onPress={() => handleRemoveImage(index)}
-                style={styles.removeImageBadge}
-                hitSlop={6}
-              >
-                <X size={12} color={theme.colors.textInverse} strokeWidth={2.5} />
-              </Pressable>
-            </View>
+            <Reveal key={uri + index} index={index} distance={6} scaleIn>
+              <View style={styles.imagePreviewWrapper}>
+                <Image source={{ uri }} style={styles.imagePreview} />
+                <Pressable
+                  onPress={() => handleRemoveImage(index)}
+                  style={styles.removeImageBadge}
+                  hitSlop={6}
+                >
+                  <X size={12} color="#FFFFFF" strokeWidth={2.5} />
+                </Pressable>
+              </View>
+            </Reveal>
           ))}
         </ScrollView>
       )}
 
-      {/* Category Pills Selector */}
+      {/* Tactile Category Pills */}
       <View style={styles.categorySection}>
-        <AppText variant="captionMedium" color="secondary" style={styles.categoryLabel}>
-          CATEGORY
-        </AppText>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.categoryChipsRow}
         >
-          {CATEGORIES.map((c) => {
-            const isSelected = selectedCategory === c.id;
-            return (
-              <Pressable
-                key={c.id}
-                onPress={() => setSelectedCategory(c.id)}
-                style={[
-                  styles.categoryChip,
-                  isSelected && styles.categoryChipSelected,
-                ]}
-              >
-                <AppText
-                  variant="caption"
-                  style={[
-                    styles.categoryChipText,
-                    isSelected && styles.categoryChipTextSelected,
-                  ]}
-                >
-                  {c.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
+          {CATEGORIES.map((c) => (
+            <AnimatedChip
+              key={c.id}
+              label={c.label}
+              compact
+              selected={selectedCategory === c.id}
+              onPress={() => setSelectedCategory(c.id)}
+            />
+          ))}
         </ScrollView>
       </View>
 
-      {/* Bottom Bar: Attach Image, Character Count, Publish */}
+      {/* Bottom Bar: Media, Radial CharacterRing, Publish */}
       <View style={styles.bottomBar}>
         <View style={styles.bottomLeftActions}>
-          <Pressable
+          <ScalePressable
             onPress={handlePickImages}
-            style={styles.attachButton}
+            pressedScale={0.94}
+            contentStyle={styles.attachButton}
             accessibilityRole="button"
             accessibilityLabel="Attach photo from gallery"
           >
-            <ImageIcon size={20} color={theme.colors.maroon} />
+            <ImageIcon size={18} color={theme.colors.maroon} />
             <AppText variant="captionMedium" style={styles.attachLabel}>
-              Photo ({selectedImages.length}/4)
+              {selectedImages.length > 0 ? `${selectedImages.length}/4` : 'Photo'}
             </AppText>
-          </Pressable>
+          </ScalePressable>
 
-          <AppText
-            variant="caption"
-            color={isOverLimit ? 'error' : 'muted'}
-            style={styles.charCounter}
-          >
-            {characterCount}/{MAX_CHAR_LIMIT}
-          </AppText>
+          <CharacterRing current={characterCount} max={MAX_CHAR_LIMIT} />
         </View>
 
         <AppButton
           title="Publish"
           variant="primary"
-          size="md"
+          size="sm"
           loading={isLoading}
           disabled={(!content.trim() && selectedImages.length === 0) || isOverLimit}
           trailingIcon={
-            <Send size={14} color={theme.colors.textInverse} strokeWidth={2} />
+            <Send size={13} color={theme.colors.textInverse} strokeWidth={2} />
           }
           onPress={handlePublish}
           style={styles.publishButton}
@@ -317,7 +296,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaSubtitle: {
-    fontSize: 11,
+    fontSize: 10.5,
   },
   visibilityPillRow: {
     flexDirection: 'row',
@@ -327,9 +306,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingVertical: 3,
-    paddingHorizontal: 6,
-    borderRadius: theme.radius.xs,
+    paddingVertical: 4,
+    paddingHorizontal: 7,
+    borderRadius: theme.radius.full,
     backgroundColor: theme.colors.surface,
   },
   visibilityChipSelected: {
@@ -337,7 +316,7 @@ const styles = StyleSheet.create({
   },
   visibilityText: {
     color: theme.colors.textSecondary,
-    fontSize: 10,
+    fontSize: 10.5,
   },
   visibilityTextSelected: {
     color: theme.colors.maroon,
@@ -357,7 +336,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   textInput: {
-    minHeight: 120,
+    minHeight: 112,
     color: theme.colors.textPrimary,
     fontFamily: theme.fontFamilies.sans.regular,
     fontSize: 15,
@@ -387,49 +366,24 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: theme.radius.full,
-    backgroundColor: '#302B28CC',
+    backgroundColor: 'rgba(32, 32, 39, 0.82)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   categorySection: {
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
     paddingTop: theme.spacing.sm,
-    marginBottom: theme.spacing.md,
-  },
-  categoryLabel: {
-    fontSize: 10,
-    letterSpacing: theme.letterSpacing.wider,
-    marginBottom: 6,
+    marginBottom: theme.spacing.sm,
   },
   categoryChipsRow: {
     gap: 6,
-  },
-  categoryChip: {
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  categoryChipSelected: {
-    backgroundColor: theme.colors.maroon,
-    borderColor: theme.colors.maroon,
-  },
-  categoryChipText: {
-    color: theme.colors.textSecondary,
-    fontSize: 11,
-  },
-  categoryChipTextSelected: {
-    color: theme.colors.textInverse,
-    fontFamily: theme.fontFamilies.sans.semiBold,
   },
   bottomBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
     paddingTop: theme.spacing.sm,
   },
@@ -442,16 +396,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingVertical: 4,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
   },
   attachLabel: {
     color: theme.colors.maroon,
-    fontSize: 12,
-  },
-  charCounter: {
-    fontSize: 11,
+    fontSize: 11.5,
   },
   publishButton: {
-    minWidth: 100,
+    minWidth: 96,
   },
 });
