@@ -31,9 +31,12 @@ import {
   ScalePressable,
   PageTransitionView,
   AnimatedCounter,
+  AnimatedProgressBar,
+  SlidingSegmentedControl,
 } from '../components/motion';
+import { parseCapacityRatio } from '../features/campus/utils/capacity';
+import { useUIStore } from '../store/useUIStore';
 import { theme } from '../theme';
-import { showAlert } from '../services/dialog';
 
 type PublicPageTab =
   | 'landing'
@@ -478,28 +481,39 @@ export default function PublicLandingScreen() {
                 reg: '356 / 400 Registered',
                 route: '/campus/events',
               },
-            ].map((ev) => (
-              <View
-                key={ev.title}
-                style={[styles.detailCard, isWide ? { width: '31.8%' } : { width: '100%' }]}
-              >
-                <AppText variant="h3" serif color="primary">
-                  {ev.title}
-                </AppText>
-                <AppText variant="caption" color="secondary" style={{ marginTop: 4 }}>
-                  {ev.date}
-                </AppText>
-                <AppText variant="captionMedium" style={{ color: theme.colors.maroon, marginVertical: 10 }}>
-                  {ev.reg}
-                </AppText>
-                <AppButton
-                  title="View & Register"
-                  variant="primary"
-                  size="sm"
-                  onPress={() => router.push(ev.route as any)}
-                />
-              </View>
-            ))}
+            ].map((ev, idx) => {
+              const pct = parseCapacityRatio(ev.reg).percent;
+              return (
+                <View
+                  key={ev.title}
+                  style={[styles.detailCard, isWide ? { width: '31.8%' } : { width: '100%' }]}
+                >
+                  <AppText variant="h3" serif color="primary">
+                    {ev.title}
+                  </AppText>
+                  <AppText variant="caption" color="secondary" style={{ marginTop: 4 }}>
+                    {ev.date}
+                  </AppText>
+                  <View style={{ marginVertical: 10, gap: 5 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <AppText variant="captionMedium" style={{ color: theme.colors.maroon }}>
+                        {ev.reg}
+                      </AppText>
+                      <AppText variant="captionMedium" color="secondary">
+                        {pct}%
+                      </AppText>
+                    </View>
+                    <AnimatedProgressBar percent={pct} height={4} delay={80 + idx * 60} />
+                  </View>
+                  <AppButton
+                    title="View & Register"
+                    variant="primary"
+                    size="sm"
+                    onPress={() => router.push(ev.route as any)}
+                  />
+                </View>
+              );
+            })}
           </View>
         </View>
       )}
@@ -546,19 +560,30 @@ export default function PublicLandingScreen() {
               </AppText>
             </View>
 
+            <SlidingSegmentedControl
+              options={[
+                { id: 'login', label: 'Log In' },
+                { id: 'signup', label: 'Sign Up' },
+                { id: 'forgot', label: 'Reset' },
+              ]}
+              selectedId={activePage}
+              onSelect={(id) => setActivePage(id)}
+              style={{ marginTop: 14 }}
+            />
+
             <AppText variant="h2" serif color="primary" style={{ marginTop: 14 }}>
               {activePage === 'login'
-                ? 'Student & Organizer Sign In'
+                ? 'Student Sign In'
                 : activePage === 'signup'
-                ? 'Create Verified NIU Account'
-                : 'Reset Institutional Password'}
+                ? 'Verify NIU Account'
+                : 'Password Recovery'}
             </AppText>
-            <AppText variant="caption" color="secondary" style={{ marginBottom: 16 }}>
+            <AppText variant="caption" color="secondary" style={{ marginBottom: 14 }}>
               {activePage === 'login'
-                ? 'Sign in with your @niu.edu.in email or ERP ID.'
+                ? 'Use your @niu.edu.in email or ERP ID.'
                 : activePage === 'signup'
-                ? 'Verify your Noida International University ERP ID to join.'
-                : 'Enter your @niu.edu.in email to receive a reset link.'}
+                ? 'Link your Noida International University ERP ID.'
+                : 'Receive a reset link at your @niu.edu.in address.'}
             </AppText>
 
             {activePage === 'signup' && (
@@ -621,10 +646,7 @@ export default function PublicLandingScreen() {
               fullWidth
               onPress={() => {
                 if (activePage === 'forgot') {
-                  showAlert(
-                    'Reset Link Dispatched',
-                    `A recovery link has been sent to ${emailInput}.`
-                  );
+                  useUIStore.getState().showToast(`Recovery link sent to ${emailInput}`, 'success');
                 } else {
                   router.push('/(tabs)');
                 }
