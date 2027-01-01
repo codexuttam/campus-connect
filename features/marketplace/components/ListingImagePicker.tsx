@@ -7,8 +7,14 @@ import {
   ScrollView,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, X, Star, Sparkles, ImagePlus } from 'lucide-react-native';
+import { Camera, X, Star, ImagePlus } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
+import {
+  AnimatedChip,
+  NiuCrestMark,
+  Reveal,
+  ScalePressable,
+} from '../../../components/motion';
 import { theme } from '../../../theme';
 import { showAlert } from '../../../services/dialog';
 
@@ -24,11 +30,11 @@ const SAMPLE_CAMPUS_PHOTOS = [
     uri: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: 'Electronics',
+    label: 'Calculator / Gear',
     uri: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80',
   },
   {
-    label: 'Study Lamp',
+    label: 'Desk Lamp',
     uri: 'https://images.unsplash.com/photo-1534353436294-0dbd4bdac845?auto=format&fit=crop&w=800&q=80',
   },
   {
@@ -48,7 +54,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Needed',
-          'NIU Connect requires camera access to take item photos.'
+          'NIU Connect needs camera access to capture item photos.'
         );
         return;
       }
@@ -68,7 +74,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
 
   const handlePickImages = async () => {
     if (images.length >= maxImages) {
-      showAlert('Limit Reached', `You can upload up to ${maxImages} images.`);
+      showAlert('Limit Reached', `Up to ${maxImages} photos allowed.`);
       return;
     }
 
@@ -77,7 +83,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
       if (status !== 'granted') {
         showAlert(
           'Permission Needed',
-          'NIU Connect requires media library access to select item photos.'
+          'NIU Connect needs photo library access to attach photos.'
         );
         return;
       }
@@ -95,7 +101,7 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
         onChangeImages([...images, ...newUris].slice(0, maxImages));
       }
     } catch (err: any) {
-      showAlert('Photo Selection Error', err?.message || 'Could not select images.');
+      showAlert('Photo Error', err?.message || 'Could not select images.');
     }
   };
 
@@ -120,10 +126,10 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <AppText variant="bodySmallMedium" color="primary">
-          Item Photographs
+          Photos
         </AppText>
         <AppText variant="caption" color="secondary">
-          {images.length}/{maxImages} • First image is cover
+          {images.length}/{maxImages} · Cover first
         </AppText>
       </View>
 
@@ -132,115 +138,94 @@ export const ListingImagePicker: React.FC<ListingImagePickerProps> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollList}
       >
-        {/* Add photo buttons: Camera & Gallery */}
         {images.length < maxImages && (
           <View style={styles.addButtonsGroup}>
-            <Pressable
+            <ScalePressable
               onPress={handlePickImages}
-              style={({ pressed }) => [
-                styles.addButton,
-                pressed && styles.addButtonPressed,
-              ]}
+              style={styles.addButton}
               accessibilityRole="button"
               accessibilityLabel="Add photos from library"
             >
-              <ImagePlus size={22} color={theme.colors.maroon} strokeWidth={1.8} />
+              <ImagePlus size={20} color={theme.colors.maroon} strokeWidth={1.8} />
               <AppText variant="caption" color="secondary" style={styles.addText}>
                 Gallery
               </AppText>
-            </Pressable>
+            </ScalePressable>
 
-            <Pressable
+            <ScalePressable
               onPress={handleTakePhoto}
-              style={({ pressed }) => [
-                styles.addButton,
-                pressed && styles.addButtonPressed,
-              ]}
+              style={styles.addButton}
               accessibilityRole="button"
               accessibilityLabel="Take photo with camera"
             >
-              <Camera size={22} color={theme.colors.maroon} strokeWidth={1.8} />
+              <Camera size={20} color={theme.colors.maroon} strokeWidth={1.8} />
               <AppText variant="caption" color="secondary" style={styles.addText}>
                 Camera
               </AppText>
-            </Pressable>
+            </ScalePressable>
           </View>
         )}
 
-        {/* Selected images preview */}
         {images.map((uri, index) => {
           const isCover = index === 0;
           return (
-            <View key={`${uri}-${index}`} style={styles.imageCard}>
-              <Image source={{ uri }} style={styles.thumbnail} resizeMode="cover" />
+            <Reveal key={`${uri}-${index}`} delay={index * 45} distance={8}>
+              <View style={styles.imageCard}>
+                <Image source={{ uri }} style={styles.thumbnail} resizeMode="cover" />
 
-              {/* Cover badge */}
-              {isCover ? (
-                <View style={styles.coverBadge}>
-                  <Star size={10} color="#FFFFFF" fill="#FFFFFF" />
-                  <AppText variant="caption" style={styles.coverBadgeText}>
-                    COVER
-                  </AppText>
-                </View>
-              ) : (
+                {isCover ? (
+                  <View style={styles.coverBadge}>
+                    <Star size={9} color="#FFFFFF" fill="#FFFFFF" />
+                    <AppText variant="caption" style={styles.coverBadgeText}>
+                      COVER
+                    </AppText>
+                  </View>
+                ) : (
+                  <Pressable
+                    onPress={() => handleSetCover(index)}
+                    style={styles.setCoverBtn}
+                    hitSlop={6}
+                  >
+                    <AppText variant="caption" style={styles.setCoverText}>
+                      Cover
+                    </AppText>
+                  </Pressable>
+                )}
+
                 <Pressable
-                  onPress={() => handleSetCover(index)}
-                  style={styles.setCoverBtn}
-                  hitSlop={6}
+                  onPress={() => handleRemove(index)}
+                  style={styles.removeBtn}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove photo"
                 >
-                  <AppText variant="caption" style={styles.setCoverText}>
-                    Make Cover
-                  </AppText>
+                  <X size={12} color="#FFFFFF" strokeWidth={2.5} />
                 </Pressable>
-              )}
-
-              {/* Remove button */}
-              <Pressable
-                onPress={() => handleRemove(index)}
-                style={styles.removeBtn}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Remove photo"
-              >
-                <X size={12} color="#FFFFFF" strokeWidth={2.5} />
-              </Pressable>
-            </View>
+              </View>
+            </Reveal>
           );
         })}
       </ScrollView>
 
-      {/* Quick Sample Presets for Simulator / Web Preview Testing */}
       {images.length < maxImages && (
         <View style={styles.sampleSection}>
           <View style={styles.sampleHeader}>
-            <Sparkles size={12} color={theme.colors.olive} />
-            <AppText variant="caption" color="secondary">
-              Quick-attach sample campus item photo:
+            <NiuCrestMark size={13} />
+            <AppText variant="captionMedium" color="secondary">
+              Sample photos
             </AppText>
           </View>
           <View style={styles.sampleChips}>
             {SAMPLE_CAMPUS_PHOTOS.map((sample) => {
               const isAdded = images.includes(sample.uri);
               return (
-                <Pressable
+                <AnimatedChip
                   key={sample.label}
+                  label={isAdded ? `✓ ${sample.label}` : `+ ${sample.label}`}
+                  selected={isAdded}
+                  compact
                   onPress={() => handleAddSamplePhoto(sample.uri)}
-                  disabled={isAdded}
-                  style={[
-                    styles.sampleChip,
-                    isAdded && styles.sampleChipDisabled,
-                  ]}
-                >
-                  <AppText
-                    variant="caption"
-                    style={[
-                      styles.sampleChipText,
-                      isAdded && styles.sampleChipTextDisabled,
-                    ]}
-                  >
-                    + {sample.label}
-                  </AppText>
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -270,10 +255,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   addButton: {
-    width: 90,
-    height: 90,
+    width: 88,
+    height: 88,
     borderRadius: theme.radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: theme.colors.border,
     borderStyle: 'dashed',
     backgroundColor: theme.colors.surface,
@@ -281,21 +266,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  addButtonPressed: {
-    backgroundColor: theme.colors.surfaceLight,
-    opacity: 0.8,
-  },
   addText: {
     fontSize: 10,
     fontWeight: '600',
   },
   imageCard: {
-    width: 90,
-    height: 90,
+    width: 88,
+    height: 88,
     borderRadius: theme.radius.md,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
   },
@@ -325,8 +306,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 4,
     left: 4,
-    backgroundColor: 'rgba(48, 43, 40, 0.75)',
-    paddingHorizontal: 5,
+    backgroundColor: 'rgba(32, 32, 39, 0.78)',
+    paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: theme.radius.xs,
   },
@@ -342,7 +323,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: 'rgba(48, 43, 40, 0.8)',
+    backgroundColor: 'rgba(32, 32, 39, 0.82)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -362,24 +343,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  sampleChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  sampleChipDisabled: {
-    opacity: 0.45,
-  },
-  sampleChipText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
-  },
-  sampleChipTextDisabled: {
-    color: theme.colors.textMuted,
   },
 });
