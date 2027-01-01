@@ -43,6 +43,7 @@ import { AppButton } from '../../components/ui/AppButton';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
 import { NiuBuddyModal } from '../../components/common/NiuBuddyModal';
 import {
+  AnimatedChip,
   Reveal,
   ScalePressable,
   PageTransitionView,
@@ -467,7 +468,7 @@ export default function HomeScreen() {
               />
               <TextInput
                 style={styles.composerInput}
-                placeholder="What's happening at NIU?"
+                placeholder="Share with NIU…"
                 placeholderTextColor={theme.colors.textMuted}
                 value={quickPostText}
                 onChangeText={setQuickPostText}
@@ -590,26 +591,14 @@ export default function HomeScreen() {
                 { id: 'books', label: 'Books' },
                 { id: 'announcements', label: 'Announcements' },
               ] as const
-            ).map((tab) => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <Pressable
-                  key={tab.id}
-                  onPress={() => setActiveTab(tab.id)}
-                  style={[
-                    styles.feedTabPill,
-                    isSelected && styles.feedTabPillActive,
-                  ]}
-                >
-                  <AppText
-                    variant="captionMedium"
-                    style={isSelected ? styles.feedTabTextActive : styles.feedTabText}
-                  >
-                    {tab.label}
-                  </AppText>
-                </Pressable>
-              );
-            })}
+            ).map((tab) => (
+              <AnimatedChip
+                key={tab.id}
+                label={tab.label}
+                selected={activeTab === tab.id}
+                onPress={() => setActiveTab(tab.id)}
+              />
+            ))}
           </ScrollView>
 
           {/* 5. Feed Posts List */}
@@ -665,7 +654,13 @@ export default function HomeScreen() {
                     })
                   }
                   onLike={() => likeMutation.mutate(item.id)}
-                  onSave={() => saveMutation.mutate(item.id)}
+                  onSave={() => {
+                    saveMutation.mutate(item.id);
+                    useUIStore.getState().showToast(
+                      item.isSaved ? 'Removed from saved' : 'Saved to bookmarks',
+                      'info'
+                    );
+                  }}
                   onDelete={() => deleteMutation.mutate(item.id)}
                   onReport={(reason) => reportMutation.mutate({ postId: item.id, reason })}
                   onVotePoll={(optionId) => votePollMutation.mutate({ postId: item.id, optionId })}
