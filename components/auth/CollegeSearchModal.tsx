@@ -4,19 +4,23 @@ import {
   View,
   StyleSheet,
   FlatList,
-  Pressable,
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, X, Check, Building2, ShieldAlert, Sparkles } from 'lucide-react-native';
+import { Search, X, Check, Building2, ShieldAlert } from 'lucide-react-native';
 import { theme } from '../../theme';
 import { AppText } from '../ui/AppText';
 import { AppInput } from '../ui/AppInput';
 import { AppBadge } from '../ui/AppBadge';
 import { IconButton } from '../ui/IconButton';
+import {
+  AnimatedChip,
+  NiuCrestMark,
+  ScalePressable,
+  Reveal,
+} from '../motion';
 import { CollegeInfo } from '../../types/auth';
 import {
-  COLLEGES_DIRECTORY,
   getPopularColleges,
   searchColleges,
 } from '../../services/auth/collegeDirectory';
@@ -37,13 +41,8 @@ export const CollegeSearchModal: React.FC<CollegeSearchModalProps> = ({
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
 
-  const filteredColleges = useMemo(() => {
-    return searchColleges(query);
-  }, [query]);
-
-  const popularColleges = useMemo(() => {
-    return getPopularColleges();
-  }, []);
+  const filteredColleges = useMemo(() => searchColleges(query), [query]);
+  const popularColleges = useMemo(() => getPopularColleges(), []);
 
   const handleSelect = (college: CollegeInfo) => {
     onSelect(college);
@@ -67,14 +66,13 @@ export const CollegeSearchModal: React.FC<CollegeSearchModalProps> = ({
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <View>
             <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-              DIRECTORY LOOKUP
+              DIRECTORY
             </AppText>
             <AppText variant="h2" serif color="primary">
-              Select Your College
+              Select Institution
             </AppText>
           </View>
           <IconButton
@@ -92,10 +90,9 @@ export const CollegeSearchModal: React.FC<CollegeSearchModalProps> = ({
           />
         </View>
 
-        {/* Search Input */}
         <View style={styles.searchWrapper}>
           <AppInput
-            placeholder="Search by name, campus, or domain..."
+            placeholder="Name, city, or domain…"
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
@@ -121,125 +118,100 @@ export const CollegeSearchModal: React.FC<CollegeSearchModalProps> = ({
           />
         </View>
 
-        {/* Popular chips if query is empty */}
         {!query.trim() && (
           <View style={styles.popularSection}>
             <View style={styles.popularTitleRow}>
-              <Sparkles size={13} color={theme.colors.olive} />
+              <NiuCrestMark size={13} />
               <AppText variant="captionMedium" color="secondary" style={styles.popularTitle}>
-                Popular Campuses
+                VERIFIED CAMPUSES
               </AppText>
             </View>
             <View style={styles.popularChips}>
-              {popularColleges.slice(0, 5).map((col) => {
-                const isSelected = selectedCollegeId === col.id;
-                return (
-                  <Pressable
-                    key={col.id}
-                    onPress={() => handleSelect(col)}
-                    style={[
-                      styles.chip,
-                      isSelected && styles.chipSelected,
-                    ]}
-                  >
-                    <AppText
-                      variant="caption"
-                      style={[
-                        styles.chipText,
-                        isSelected && styles.chipTextSelected,
-                      ]}
-                    >
-                      {col.shortName}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
+              {popularColleges.slice(0, 5).map((col) => (
+                <AnimatedChip
+                  key={col.id}
+                  label={col.shortName}
+                  compact
+                  selected={selectedCollegeId === col.id}
+                  onPress={() => handleSelect(col)}
+                />
+              ))}
             </View>
           </View>
         )}
 
-        {/* College List */}
         <FlatList
           data={filteredColleges}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const isSelected = selectedCollegeId === item.id;
             return (
-              <Pressable
-                onPress={() => handleSelect(item)}
-                style={({ pressed }) => [
-                  styles.itemCard,
-                  isSelected && styles.itemCardSelected,
-                  pressed && styles.itemCardPressed,
-                ]}
-              >
-                <View style={styles.itemIconContainer}>
-                  <Building2
-                    size={20}
-                    color={
-                      isSelected ? theme.colors.maroon : theme.colors.textSecondary
-                    }
-                    strokeWidth={theme.icons.strokeWidth.default}
-                  />
-                </View>
-
-                <View style={styles.itemDetails}>
-                  <AppText
-                    variant="bodyMedium"
-                    color="primary"
-                    style={isSelected ? styles.selectedTitleText : undefined}
-                    numberOfLines={1}
-                  >
-                    {item.name}
-                  </AppText>
-                  <AppText variant="caption" color="secondary" numberOfLines={1}>
-                    {item.location}
-                  </AppText>
-
-                  <View style={styles.badgeRow}>
-                    {item.hasInstitutionalEmail ? (
-                      <AppBadge
-                        label={`@${item.domain}`}
-                        variant="olive"
-                        size="sm"
-                      />
-                    ) : (
-                      <AppBadge
-                        label="Alt-ID Review Required"
-                        variant="neutral"
-                        size="sm"
-                        dot
-                      />
-                    )}
-                  </View>
-                </View>
-
-                {isSelected ? (
-                  <View style={styles.checkMark}>
-                    <Check
-                      size={16}
-                      color={theme.colors.maroon}
-                      strokeWidth={theme.icons.strokeWidth.bold}
+              <Reveal index={index} distance={6}>
+                <ScalePressable
+                  onPress={() => handleSelect(item)}
+                  pressedScale={0.985}
+                  contentStyle={[
+                    styles.itemCard,
+                    isSelected && styles.itemCardSelected,
+                  ]}
+                >
+                  <View style={styles.itemIconContainer}>
+                    <Building2
+                      size={19}
+                      color={isSelected ? theme.colors.maroon : theme.colors.textSecondary}
+                      strokeWidth={theme.icons.strokeWidth.default}
                     />
                   </View>
-                ) : null}
-              </Pressable>
+
+                  <View style={styles.itemDetails}>
+                    <AppText
+                      variant="bodyMedium"
+                      color="primary"
+                      style={isSelected ? styles.selectedTitleText : undefined}
+                      numberOfLines={1}
+                    >
+                      {item.name}
+                    </AppText>
+                    <AppText variant="caption" color="secondary" numberOfLines={1}>
+                      {item.location}
+                    </AppText>
+
+                    <View style={styles.badgeRow}>
+                      {item.hasInstitutionalEmail ? (
+                        <AppBadge label={`@${item.domain}`} variant="olive" size="sm" />
+                      ) : (
+                        <AppBadge label="ERP / ID Review" variant="neutral" size="sm" dot />
+                      )}
+                    </View>
+                  </View>
+
+                  {isSelected ? (
+                    <View style={styles.checkMark}>
+                      <Check
+                        size={16}
+                        color={theme.colors.maroon}
+                        strokeWidth={theme.icons.strokeWidth.bold}
+                      />
+                    </View>
+                  ) : null}
+                </ScalePressable>
+              </Reveal>
             );
           }}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <ShieldAlert
-                size={32}
+                size={28}
                 color={theme.colors.textMuted}
                 strokeWidth={theme.icons.strokeWidth.thin}
               />
               <AppText variant="bodyMedium" color="primary" style={styles.emptyTitle}>
-                No registered institution found
+                No institution found
               </AppText>
               <AppText variant="caption" color="secondary" align="center">
-                Check your spelling, or select an alternative verification workflow once onboarded.
+                Check spelling or use manual ID verification.
               </AppText>
             </View>
           }
@@ -264,6 +236,7 @@ const styles = StyleSheet.create({
   kicker: {
     letterSpacing: theme.letterSpacing.wider,
     marginBottom: 2,
+    fontSize: 10,
   },
   searchWrapper: {
     paddingHorizontal: theme.spacing.screenPadding,
@@ -279,36 +252,17 @@ const styles = StyleSheet.create({
   popularTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 6,
+    gap: 6,
+    marginBottom: 8,
   },
   popularTitle: {
-    letterSpacing: theme.letterSpacing.wide,
+    letterSpacing: theme.letterSpacing.wider,
+    fontSize: 10,
   },
   popularChips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  chip: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.radius.full,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  chipSelected: {
-    backgroundColor: theme.colors.maroonLight,
-    borderColor: theme.colors.maroon,
-  },
-  chipText: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
-  },
-  chipTextSelected: {
-    color: theme.colors.maroon,
-    fontFamily: theme.fontFamilies.sans.semiBold,
   },
   listContent: {
     paddingHorizontal: theme.spacing.screenPadding,
@@ -326,10 +280,7 @@ const styles = StyleSheet.create({
   },
   itemCardSelected: {
     borderColor: theme.colors.maroon,
-    backgroundColor: '#FFFDF9',
-  },
-  itemCardPressed: {
-    backgroundColor: theme.colors.cardHover,
+    backgroundColor: theme.colors.maroonLight,
   },
   itemIconContainer: {
     width: 36,
@@ -364,4 +315,3 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 });
-
