@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { Clock, X, Sparkles, ArrowUpRight } from 'lucide-react-native';
+import { Clock, X, ArrowUpRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
-import { AppBadge } from '../../../components/ui/AppBadge';
+import { NiuCrestMark, Reveal, ScalePressable } from '../../../components/motion';
 import { theme } from '../../../theme';
 
 export interface SearchHistoryProps {
@@ -14,12 +14,12 @@ export interface SearchHistoryProps {
 }
 
 const DEFAULT_SUGGESTIONS = [
-  "NIU CodeSprint '26",
-  'SIH Internal Round',
-  'NIU Central Library',
+  "CodeSprint '26",
+  'SIH Internal',
+  'Central Library',
   'DBMS Korth',
-  'AI/ML Study Group',
-  'Placement Prep',
+  'AI/ML Group',
+  'Placements',
 ];
 
 export const SearchHistory: React.FC<SearchHistoryProps> = ({
@@ -31,68 +31,76 @@ export const SearchHistory: React.FC<SearchHistoryProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      {/* Search History Section */}
       {history.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-              RECENT SEARCHES
+              RECENT
             </AppText>
             <Pressable onPress={onClearHistory} hitSlop={6}>
               <AppText variant="caption" style={styles.clearText}>
-                Clear All
+                Clear
               </AppText>
             </Pressable>
           </View>
 
           <View style={styles.historyList}>
             {history.map((term, idx) => (
-              <View key={term + idx} style={styles.historyRow}>
-                <Pressable
-                  onPress={() => onSelectTerm(term)}
-                  style={styles.termPressable}
+              <Reveal key={term + idx} index={idx} distance={6}>
+                <View
+                  style={[
+                    styles.historyRow,
+                    idx === history.length - 1 && { borderBottomWidth: 0 },
+                  ]}
                 >
-                  <Clock size={14} color={theme.colors.textMuted} />
-                  <AppText variant="bodySmall" color="primary" numberOfLines={1} style={styles.termText}>
-                    {term}
-                  </AppText>
-                </Pressable>
+                  <Pressable
+                    onPress={() => onSelectTerm(term)}
+                    style={styles.termPressable}
+                  >
+                    <Clock size={13.5} color={theme.colors.textMuted} />
+                    <AppText variant="bodySmall" color="primary" numberOfLines={1} style={styles.termText}>
+                      {term}
+                    </AppText>
+                  </Pressable>
 
-                <Pressable
-                  onPress={() => onRemoveTerm(term)}
-                  hitSlop={8}
-                  style={styles.removeButton}
-                  accessibilityLabel={`Remove ${term} from history`}
-                >
-                  <X size={14} color={theme.colors.textMuted} />
-                </Pressable>
-              </View>
+                  <Pressable
+                    onPress={() => onRemoveTerm(term)}
+                    hitSlop={8}
+                    style={styles.removeButton}
+                    accessibilityLabel={`Remove ${term} from history`}
+                  >
+                    <X size={13.5} color={theme.colors.textMuted} />
+                  </Pressable>
+                </View>
+              </Reveal>
             ))}
           </View>
         </View>
       )}
 
-      {/* Suggested Searches Section */}
+      {/* Trending Campus Topics */}
       <View style={styles.section}>
         <View style={styles.suggestedHeader}>
-          <Sparkles size={13} color={theme.colors.olive} />
+          <NiuCrestMark size={14} />
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            SUGGESTED CAMPUS TOPICS
+            TRENDING
           </AppText>
         </View>
 
         <View style={styles.chipsWrap}>
-          {suggestedSearches.map((tag) => (
-            <Pressable
-              key={tag}
-              onPress={() => onSelectTerm(tag)}
-              style={styles.suggestedChip}
-            >
-              <AppText variant="caption" color="primary" style={styles.suggestedText}>
-                {tag}
-              </AppText>
-              <ArrowUpRight size={12} color={theme.colors.maroon} />
-            </Pressable>
+          {suggestedSearches.map((tag, idx) => (
+            <Reveal key={tag} index={idx} delay={30 + idx * 35} distance={6}>
+              <ScalePressable
+                onPress={() => onSelectTerm(tag)}
+                pressedScale={0.95}
+                contentStyle={styles.suggestedChip}
+              >
+                <AppText variant="caption" color="primary" style={styles.suggestedText}>
+                  {tag}
+                </AppText>
+                <ArrowUpRight size={11.5} color={theme.colors.maroon} />
+              </ScalePressable>
+            </Reveal>
           ))}
         </View>
       </View>
@@ -126,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.card,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
   historyRow: {
     flexDirection: 'row',
@@ -134,7 +142,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.md,
     paddingVertical: 10,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
   },
   termPressable: {
@@ -152,7 +160,7 @@ const styles = StyleSheet.create({
   suggestedHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     marginBottom: theme.spacing.sm,
   },
   chipsWrap: {
