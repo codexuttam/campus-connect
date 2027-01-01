@@ -36,6 +36,8 @@ import {
   ArchitecturalGridBackdrop,
   NiuCrestMark,
   KineticPulseDot,
+  PageTransitionView,
+  SlidingSegmentedControl,
 } from '../../components/motion';
 import {
   useMyListings,
@@ -75,6 +77,7 @@ export default function ProfileScreen() {
 
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
   const [isIdCardVisible, setIsIdCardVisible] = useState(false);
+  const [idCardSide, setIdCardSide] = useState<'front' | 'back'>('front');
   const [bio, setBio] = useState(DEFAULT_BIO);
   const [draftBio, setDraftBio] = useState(DEFAULT_BIO);
   const [skills, setSkills] = useState<string[]>(DEFAULT_SKILLS);
@@ -688,58 +691,99 @@ export default function ProfileScreen() {
 
             <View style={[styles.idCardBody, { position: 'relative', overflow: 'hidden' }]}>
               <ArchitecturalGridBackdrop opacity={0.04} />
-              <View style={styles.idProfileRow}>
-                <AppAvatar name={fullName} size="lg" borderColor={theme.colors.maroon} />
-                <View style={{ flex: 1 }}>
-                  <AppText variant="h3" serif color="primary">
-                    {fullName}
-                  </AppText>
-                  <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>
-                    {course}
-                  </AppText>
-                  <View style={styles.idVerifiedPill}>
-                    <KineticPulseDot size={5} color={theme.colors.success} />
-                    <AppText variant="captionMedium" style={styles.idVerifiedText}>
-                      {isVerified ? 'Verified NIU Student' : 'Active Campus Member'}
-                    </AppText>
-                  </View>
-                </View>
-              </View>
+              <SlidingSegmentedControl
+                options={[
+                  { id: 'front', label: 'Identity' },
+                  { id: 'back', label: 'Access Zones' },
+                ]}
+                selectedId={idCardSide}
+                onSelect={setIdCardSide}
+              />
 
-              <View style={styles.idMetaGrid}>
-                <View style={styles.idMetaCell}>
-                  <AppText variant="caption" color="muted">
-                    ERP ID
-                  </AppText>
-                  <AppText variant="bodySmallMedium" color="primary">
-                    NIU-24-14789
-                  </AppText>
-                </View>
-                <View style={styles.idMetaCell}>
-                  <AppText variant="caption" color="muted">
-                    BATCH
-                  </AppText>
-                  <AppText variant="bodySmallMedium" color="primary">
-                    {gradYear}
-                  </AppText>
-                </View>
-                <View style={styles.idMetaCell}>
-                  <AppText variant="caption" color="muted">
-                    CAMPUS EMAIL
-                  </AppText>
-                  <AppText variant="captionMedium" color="primary" numberOfLines={1}>
-                    {user?.email || 'uttamraj.singh@niu.edu.in'}
-                  </AppText>
-                </View>
-                <View style={styles.idMetaCell}>
-                  <AppText variant="caption" color="muted">
-                    VALID THRU
-                  </AppText>
-                  <AppText variant="bodySmallMedium" color="primary">
-                    May 2027
-                  </AppText>
-                </View>
-              </View>
+              <PageTransitionView transitionKey={idCardSide}>
+                {idCardSide === 'front' ? (
+                  <View style={{ gap: 14 }}>
+                    <View style={styles.idProfileRow}>
+                      <AppAvatar
+                        name={fullName}
+                        size="lg"
+                        showLiveDot
+                        borderColor={theme.colors.maroon}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <AppText variant="h3" serif color="primary">
+                          {fullName}
+                        </AppText>
+                        <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>
+                          {course}
+                        </AppText>
+                        <View style={styles.idVerifiedPill}>
+                          <KineticPulseDot size={5} color={theme.colors.success} />
+                          <AppText variant="captionMedium" style={styles.idVerifiedText}>
+                            {isVerified ? 'Verified NIU Student' : 'Active Campus Member'}
+                          </AppText>
+                        </View>
+                      </View>
+                    </View>
+
+                    <View style={styles.idMetaGrid}>
+                      <View style={styles.idMetaCell}>
+                        <AppText variant="caption" color="muted">
+                          ERP ID
+                        </AppText>
+                        <AppText variant="bodySmallMedium" color="primary">
+                          NIU-24-14789
+                        </AppText>
+                      </View>
+                      <View style={styles.idMetaCell}>
+                        <AppText variant="caption" color="muted">
+                          BATCH
+                        </AppText>
+                        <AppText variant="bodySmallMedium" color="primary">
+                          {gradYear}
+                        </AppText>
+                      </View>
+                      <View style={styles.idMetaCell}>
+                        <AppText variant="caption" color="muted">
+                          CAMPUS EMAIL
+                        </AppText>
+                        <AppText variant="captionMedium" color="primary" numberOfLines={1}>
+                          {user?.email || 'uttamraj.singh@niu.edu.in'}
+                        </AppText>
+                      </View>
+                      <View style={styles.idMetaCell}>
+                        <AppText variant="caption" color="muted">
+                          VALID THRU
+                        </AppText>
+                        <AppText variant="bodySmallMedium" color="primary">
+                          May 2027
+                        </AppText>
+                      </View>
+                    </View>
+                  </View>
+                ) : (
+                  <View style={{ gap: 8 }}>
+                    {[
+                      { zone: 'Central Library · Reading Halls', hours: '08:00 – 23:00' },
+                      { zone: 'SET Block B · AI & IoT Labs', hours: 'Cleared' },
+                      { zone: 'Main Auditorium & Seminar Halls', hours: 'Cleared' },
+                      { zone: 'Yamuna Expressway Campus Gate', hours: '24/7 Entry' },
+                    ].map((item) => (
+                      <View key={item.zone} style={styles.idAccessRow}>
+                        <View style={{ flex: 1 }}>
+                          <AppText variant="bodySmallMedium" color="primary">
+                            {item.zone}
+                          </AppText>
+                          <AppText variant="caption" color="secondary">
+                            {item.hours}
+                          </AppText>
+                        </View>
+                        <AppBadge label="Active" variant="olive" size="sm" live />
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </PageTransitionView>
 
               <View style={styles.idBarcodeBox}>
                 <View style={styles.idBarcodeStrip}>
@@ -914,8 +958,20 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(48, 43, 40, 0.45)',
+    backgroundColor: 'rgba(32, 32, 39, 0.48)',
     justifyContent: 'flex-end',
+  },
+  idAccessRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: theme.colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 10,
   },
   modalDismiss: {
     flex: 1,
