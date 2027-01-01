@@ -7,9 +7,11 @@ import {
   TextInput,
   ScrollView,
 } from 'react-native';
-import { X, ShieldAlert, Check } from 'lucide-react-native';
+import { X, ShieldAlert } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
+import { AnimatedChip } from '../../../components/motion';
+import { useUIStore } from '../../../store/useUIStore';
 import { MarketplaceReportReason } from '../types';
 import { theme } from '../../../theme';
 import { showAlert } from '../../../services/dialog';
@@ -26,37 +28,37 @@ const REPORT_REASONS: { id: MarketplaceReportReason; label: string; description:
   {
     id: 'prohibited_item',
     label: 'Prohibited Item',
-    description: 'Weapons, illegal substances, prescription medication, exams, or counterfeits.',
+    description: 'Restricted items, leaked exams, or unauthorized materials.',
   },
   {
     id: 'counterfeit_or_fraud',
-    label: 'Fraud or Scam',
-    description: 'Deceptive descriptions, fake items, or suspicious payment requests.',
+    label: 'Fraud / Scam',
+    description: 'Misleading photos or suspicious advance-payment requests.',
   },
   {
     id: 'suspicious_pricing',
-    label: 'Suspicious Pricing',
-    description: 'Unrealistically high or predatory pricing targeting freshmen/students.',
+    label: 'Predatory Price',
+    description: 'Unfair price gouging on student textbooks or gear.',
   },
   {
     id: 'inappropriate_content',
-    label: 'Inappropriate Content',
-    description: 'Offensive images, vulgar language, or adult material.',
+    label: 'Inappropriate',
+    description: 'Offensive media or abusive language.',
   },
   {
     id: 'harassment_or_spam',
-    label: 'Spam',
-    description: 'Repeated duplicate listings or unsolicited commercial solicitation.',
+    label: 'Duplicate / Spam',
+    description: 'Repeated spam listings or commercial promotion.',
   },
   {
     id: 'not_a_student',
-    label: 'Not an Affiliated Student',
-    description: 'Commercial retailer or outside third-party operating unauthorized on campus.',
+    label: 'Outside Vendor',
+    description: 'Non-NIU commercial seller operating on campus.',
   },
   {
     id: 'other',
     label: 'Other',
-    description: 'Any other safety or university policy concern.',
+    description: 'Another campus policy concern.',
   },
 ];
 
@@ -73,11 +75,9 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
   const handleSubmit = async () => {
     try {
       await onSubmitReport(selectedReason, details.trim() || undefined);
-      showAlert(
-        'Report Submitted',
-        'Thank you for keeping NIU Connect safe. Our student moderation council will review this listing shortly.',
-        [{ text: 'OK', onPress: onClose }]
-      );
+      setDetails('');
+      onClose();
+      useUIStore.getState().showToast('Flagged for NIU moderation council', 'info');
     } catch (err: any) {
       showAlert('Submission Error', err?.message || 'Could not submit report.');
     }
@@ -96,7 +96,7 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
         <View style={styles.sheetContainer}>
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
-              <ShieldAlert size={20} color={theme.colors.error} />
+              <ShieldAlert size={19} color={theme.colors.error} />
               <AppText variant="h3" serif color="primary">
                 Report Listing
               </AppText>
@@ -113,38 +113,26 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
           </View>
 
           <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-            <AppText variant="bodySmall" color="secondary" style={styles.itemRef}>
-              Reporting: <AppText variant="bodySmallMedium" color="primary">{listingTitle}</AppText>
+            <AppText variant="bodySmall" color="secondary" style={styles.itemRef} numberOfLines={1}>
+              <AppText variant="bodySmallMedium" color="primary">{listingTitle}</AppText>
             </AppText>
 
             <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
-              SELECT PRIMARY REASON
+              REASON
             </AppText>
 
             <View style={styles.reasonChips}>
-              {REPORT_REASONS.map((r) => {
-                const isSelected = selectedReason === r.id;
-                return (
-                  <Pressable
-                    key={r.id}
-                    onPress={() => setSelectedReason(r.id)}
-                    style={[styles.reasonChip, isSelected && styles.reasonChipSelected]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={r.label}
-                  >
-                    <AppText
-                      variant="caption"
-                      style={[styles.reasonChipText, isSelected && styles.reasonChipTextSelected]}
-                    >
-                      {r.label}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
+              {REPORT_REASONS.map((r) => (
+                <AnimatedChip
+                  key={r.id}
+                  label={r.label}
+                  compact
+                  selected={selectedReason === r.id}
+                  onPress={() => setSelectedReason(r.id)}
+                />
+              ))}
             </View>
 
-            {/* Progressive disclosure: only the selected reason's description */}
             {selectedReason && (
               <AppText variant="caption" color="secondary" style={styles.reasonHint}>
                 {REPORT_REASONS.find((r) => r.id === selectedReason)?.description}
@@ -152,11 +140,11 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
             )}
 
             <AppText variant="captionMedium" color="secondary" style={styles.sectionLabel}>
-              ADDITIONAL CONTEXT (OPTIONAL)
+              NOTES (OPTIONAL)
             </AppText>
             <TextInput
               style={styles.detailsInput}
-              placeholder="Provide any details to help campus moderators investigate..."
+              placeholder="Optional context for moderators…"
               placeholderTextColor={theme.colors.textMuted}
               value={details}
               onChangeText={setDetails}
@@ -177,7 +165,7 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
             />
             <AppButton
               variant="primary"
-              title="Submit Report"
+              title="Submit"
               onPress={handleSubmit}
               loading={isLoading}
               style={styles.footerBtn}
@@ -192,7 +180,7 @@ export const MarketplaceReportModal: React.FC<MarketplaceReportModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(48, 43, 40, 0.45)',
+    backgroundColor: 'rgba(24, 24, 30, 0.52)',
     justifyContent: 'flex-end',
   },
   dismissOverlay: {
@@ -238,33 +226,13 @@ const styles = StyleSheet.create({
   sectionLabel: {
     letterSpacing: 0.8,
     marginBottom: 8,
-    fontSize: 11,
+    fontSize: 10.5,
   },
   reasonChips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
     marginBottom: theme.spacing.sm,
-  },
-  reasonChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  reasonChipSelected: {
-    backgroundColor: theme.colors.maroon,
-    borderColor: theme.colors.maroon,
-  },
-  reasonChipText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: theme.colors.textPrimary,
-  },
-  reasonChipTextSelected: {
-    color: '#FFFFFF',
   },
   reasonHint: {
     marginBottom: theme.spacing.md,
@@ -278,7 +246,7 @@ const styles = StyleSheet.create({
     padding: 10,
     fontSize: 13,
     color: theme.colors.textPrimary,
-    minHeight: 70,
+    minHeight: 68,
     marginBottom: theme.spacing.md,
   },
   footer: {
@@ -293,4 +261,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-
