@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Pressable,
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +14,6 @@ import {
   UserPlus,
   UserCheck,
   Heart,
-  Sparkles,
-  BookOpen,
   MessageSquare,
 } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
@@ -25,6 +22,12 @@ import { AppButton } from '../../../components/ui/AppButton';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { AppCard } from '../../../components/ui/AppCard';
 import { IconButton } from '../../../components/ui/IconButton';
+import {
+  AnimatedCounter,
+  ArchitecturalGridBackdrop,
+  Reveal,
+} from '../../../components/motion';
+import { useUIStore } from '../../../store/useUIStore';
 import { StudentProfile } from '../types';
 import { theme } from '../../../theme';
 
@@ -81,10 +84,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-            VERIFIED SCHOLAR PROFILE
+            SCHOLAR DOSSIER
           </AppText>
           <IconButton
             icon={<X size={20} color={theme.colors.textPrimary} />}
@@ -100,72 +102,82 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Identity Header Card */}
-          <AppCard variant="default" padding="lg" style={styles.identityCard}>
-            <View style={styles.avatarRow}>
-              <AppAvatar
-                name={student.user.fullName}
-                size="lg"
-                style={{
-                  backgroundColor:
-                    student.user.avatarPreset === 'olive'
-                      ? theme.colors.olive
-                      : theme.colors.maroon,
-                }}
-              />
-              <View style={styles.identityDetails}>
-                <View style={styles.nameRow}>
-                  <AppText variant="h2" serif color="primary">
-                    {student.user.fullName}
+          <Reveal distance={10} scaleIn>
+            <AppCard variant="default" padding="lg" style={styles.identityCard}>
+              <ArchitecturalGridBackdrop opacity={0.04} />
+              <View style={styles.avatarRow}>
+                <AppAvatar
+                  name={student.user.fullName}
+                  size="lg"
+                  showLiveDot={student.user.isVerified}
+                  style={{
+                    backgroundColor:
+                      student.user.avatarPreset === 'olive'
+                        ? theme.colors.olive
+                        : theme.colors.maroon,
+                  }}
+                />
+                <View style={styles.identityDetails}>
+                  <View style={styles.nameRow}>
+                    <AppText variant="h2" serif color="primary">
+                      {student.user.fullName}
+                    </AppText>
+                    {student.user.isVerified ? (
+                      <ShieldCheck size={16} color={theme.colors.olive} />
+                    ) : null}
+                  </View>
+                  <AppText variant="bodySmall" color="secondary">
+                    {student.user.courseOrBranch}
                   </AppText>
-                  {student.user.isVerified ? (
-                    <ShieldCheck size={16} color={theme.colors.olive} />
-                  ) : null}
+                  <AppText variant="caption" color="muted">
+                    {student.user.graduationYear
+                      ? `NIU · Class of '${student.user.graduationYear.slice(-2)}`
+                      : 'Noida International University'}
+                  </AppText>
                 </View>
-                <AppText variant="bodySmall" color="secondary">
-                  {student.user.courseOrBranch}
-                </AppText>
-                <AppText variant="caption" color="muted">
-                  {student.user.collegeName}
-                  {student.user.graduationYear ? ` · Class of '${student.user.graduationYear.slice(-2)}` : ''}
-                </AppText>
               </View>
-            </View>
 
-            {/* Quick stats row */}
-            <View style={styles.statsRow}>
-              <View style={styles.statBox}>
-                <AppText variant="captionMedium" color="secondary">
-                  PROJECTS
-                </AppText>
-                <AppText variant="h3" color="primary">
-                  {student.projectsCount ?? 2}
-                </AppText>
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
+                  <AppText variant="captionMedium" color="secondary">
+                    PROJECTS
+                  </AppText>
+                  <AnimatedCounter
+                    value={student.projectsCount ?? 2}
+                    variant="h3"
+                    style={{ color: theme.colors.maroon }}
+                  />
+                </View>
+                <View style={styles.statBox}>
+                  <AppText variant="captionMedium" color="secondary">
+                    CIRCLES
+                  </AppText>
+                  <AnimatedCounter
+                    value={student.communitiesCount ?? 4}
+                    variant="h3"
+                    delay={120}
+                    style={{ color: theme.colors.olive }}
+                  />
+                </View>
+                <View style={styles.statBox}>
+                  <AppText variant="captionMedium" color="secondary">
+                    MUTUALS
+                  </AppText>
+                  <AnimatedCounter
+                    value={student.mutualConnections}
+                    variant="h3"
+                    delay={180}
+                    style={{ color: theme.colors.textPrimary }}
+                  />
+                </View>
               </View>
-              <View style={styles.statBox}>
-                <AppText variant="captionMedium" color="secondary">
-                  CIRCLES
-                </AppText>
-                <AppText variant="h3" color="primary">
-                  {student.communitiesCount ?? 4}
-                </AppText>
-              </View>
-              <View style={styles.statBox}>
-                <AppText variant="captionMedium" color="secondary">
-                  MUTUALS
-                </AppText>
-                <AppText variant="h3" color="primary">
-                  {student.mutualConnections}
-                </AppText>
-              </View>
-            </View>
-          </AppCard>
+            </AppCard>
+          </Reveal>
 
-          {/* Bio */}
           {student.bio ? (
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                ACADEMIC BIOGRAPHY
+                BIO
               </AppText>
               <AppText variant="body" color="primary" style={styles.bioText}>
                 {student.bio}
@@ -173,10 +185,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             </View>
           ) : null}
 
-          {/* Skills */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              SKILLS & EXPERTISE
+              SKILLS
             </AppText>
             <View style={styles.chipsWrap}>
               {student.skills.map((skill, idx) => (
@@ -185,11 +196,10 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             </View>
           </View>
 
-          {/* Academic Interests */}
           {student.interests && student.interests.length > 0 && (
             <View style={styles.section}>
               <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-                RESEARCH & INQUIRY INTERESTS
+                INTERESTS
               </AppText>
               <View style={styles.chipsWrap}>
                 {student.interests.map((interest, idx) => (
@@ -200,7 +210,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           )}
         </ScrollView>
 
-        {/* Footer Actions */}
         <View style={styles.footer}>
           <IconButton
             icon={<MessageSquare size={18} color={theme.colors.maroon} />}
@@ -228,13 +237,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           )}
 
           <AppButton
-            title={
-              isConnected
-                ? 'Connected'
-                : isPending
-                ? 'Connection Pending'
-                : 'Connect with Scholar'
-            }
+            title={isConnected ? 'Connected' : isPending ? 'Pending' : 'Connect'}
             variant={isConnected ? 'secondary' : isPending ? 'outline' : 'primary'}
             size="md"
             leadingIcon={
@@ -247,7 +250,14 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 />
               )
             }
-            onPress={onToggleConnect}
+            onPress={() => {
+              onToggleConnect();
+              if (!isConnected && !isPending) {
+                useUIStore
+                  .getState()
+                  .showToast(`Invite sent to ${student.user.fullName.split(' ')[0]}`, 'success');
+              }
+            }}
             style={styles.connectButton}
           />
         </View>
@@ -267,7 +277,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: theme.spacing.screenPadding,
     paddingBottom: theme.spacing.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
   },
   kicker: {
@@ -284,6 +294,7 @@ const styles = StyleSheet.create({
   },
   identityCard: {
     marginBottom: theme.spacing.lg,
+    position: 'relative',
   },
   avatarRow: {
     flexDirection: 'row',
@@ -302,7 +313,7 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
     marginTop: theme.spacing.md,
     paddingTop: theme.spacing.md,
@@ -331,13 +342,13 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: theme.spacing.screenPadding,
     paddingTop: theme.spacing.sm,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
   },
   followButton: {
     flex: 1,
   },
   connectButton: {
-    flex: 2,
+    flex: 1.6,
   },
 });
