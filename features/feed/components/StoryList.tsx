@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
+import { ScalePressable, Reveal } from '../../../components/motion';
 import { StoryItem } from './StoryItem';
 import { Story } from '../types';
 import { theme } from '../../../theme';
@@ -22,21 +23,16 @@ export const StoryList: React.FC<StoryListProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-          CAMPUS UPDATES
-        </AppText>
-      </View>
-
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Quick Add Update Trigger */}
-        <Pressable
+        {/* Minimal Add Story Tile */}
+        <ScalePressable
           onPress={onAddStoryPress}
-          style={({ pressed }) => [styles.addStoryItem, pressed && styles.pressed]}
+          pressedScale={0.93}
+          contentStyle={styles.addStoryItem}
           accessibilityRole="button"
           accessibilityLabel="Post a campus update"
         >
@@ -47,17 +43,18 @@ export const StoryList: React.FC<StoryListProps> = ({
             </View>
           </View>
           <AppText variant="caption" color="primary" numberOfLines={1} style={styles.addLabel}>
-            Add Update
+            You
           </AppText>
-        </Pressable>
+        </ScalePressable>
 
-        {/* Stories List */}
+        {/* Staggered Stories Strip */}
         {stories.map((story, index) => (
-          <StoryItem
-            key={story.id}
-            story={story}
-            onPress={() => onSelectStory(index)}
-          />
+          <Reveal key={story.id} index={index} delay={20 + index * 35} distance={6}>
+            <StoryItem
+              story={story}
+              onPress={() => onSelectStory(index)}
+            />
+          </Reveal>
         ))}
       </ScrollView>
     </View>
@@ -68,16 +65,8 @@ const styles = StyleSheet.create({
   container: {
     paddingVertical: theme.spacing.sm,
     backgroundColor: theme.colors.background,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
-  },
-  headerRow: {
-    paddingHorizontal: theme.spacing.screenPadding,
-    marginBottom: 6,
-  },
-  sectionKicker: {
-    fontSize: 10,
-    letterSpacing: theme.letterSpacing.wider,
   },
   scrollContent: {
     paddingHorizontal: theme.spacing.screenPadding,
@@ -88,13 +77,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 66,
   },
-  pressed: {
-    opacity: 0.8,
-  },
   addAvatarContainer: {
     position: 'relative',
-    width: 52,
-    height: 52,
+    width: 54,
+    height: 54,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -112,8 +98,8 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.background,
   },
   addLabel: {
-    marginTop: 4,
-    fontSize: 10,
+    marginTop: 5,
+    fontSize: 10.5,
     fontFamily: theme.fontFamilies.sans.medium,
   },
 });
