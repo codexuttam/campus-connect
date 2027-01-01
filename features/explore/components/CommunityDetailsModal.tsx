@@ -11,6 +11,8 @@ import { X, Users, Calendar, ShieldCheck, Check, Plus, Building2 } from 'lucide-
 import { AppText } from '../../../components/ui/AppText';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { AppButton } from '../../../components/ui/AppButton';
+import { HolographicSheen } from '../../../components/motion';
+import { useUIStore } from '../../../store/useUIStore';
 import { Community } from '../types';
 import { theme } from '../../../theme';
 
@@ -45,6 +47,9 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
               style={styles.heroImage}
               resizeMode="cover"
             />
+            {community.isOfficialSociety && (
+              <HolographicSheen tint="rgba(255, 255, 255, 0.18)" />
+            )}
             <Pressable
               onPress={onClose}
               style={styles.closeBtn}
@@ -81,7 +86,7 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
               <View style={styles.metaItem}>
                 <Users size={15} color={theme.colors.maroon} />
                 <AppText variant="bodySmallMedium" color="primary">
-                  {community.memberCount} verified campus members
+                  {community.memberCount.toLocaleString('en-IN')} members
                 </AppText>
               </View>
 
@@ -96,7 +101,7 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
                 <View style={styles.metaItem}>
                   <Calendar size={15} color={theme.colors.textSecondary} />
                   <AppText variant="bodySmall" color="secondary">
-                    Meets: {community.meetingSchedule}
+                    {community.meetingSchedule}
                   </AppText>
                 </View>
               )}
@@ -105,7 +110,7 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
 
           <View style={styles.footer}>
             <AppButton
-              title={community.isJoined ? 'Joined Society' : 'Join Community'}
+              title={community.isJoined ? 'Joined' : 'Join Society'}
               variant={community.isJoined ? 'secondary' : 'primary'}
               fullWidth
               leadingIcon={
@@ -115,7 +120,12 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
                   <Plus size={16} color="#FFFFFF" strokeWidth={2.4} />
                 )
               }
-              onPress={onToggleJoin}
+              onPress={() => {
+                onToggleJoin();
+                if (!community.isJoined) {
+                  useUIStore.getState().showToast(`Joined ${community.name}`, 'success');
+                }
+              }}
             />
           </View>
         </View>
@@ -127,7 +137,7 @@ export const CommunityDetailsModal: React.FC<CommunityDetailsModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(48, 43, 40, 0.48)',
+    backgroundColor: 'rgba(24, 24, 30, 0.52)',
     justifyContent: 'flex-end',
   },
   dismissOverlay: {
@@ -143,8 +153,9 @@ const styles = StyleSheet.create({
   },
   heroWrap: {
     position: 'relative',
-    height: 170,
+    height: 168,
     backgroundColor: theme.colors.surface,
+    overflow: 'hidden',
   },
   heroImage: {
     width: '100%',
@@ -157,10 +168,10 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(251, 247, 239, 0.92)',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
   },
   body: {
@@ -170,37 +181,39 @@ const styles = StyleSheet.create({
   badgeRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 8,
+    marginBottom: theme.spacing.sm,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
+    gap: 6,
+    marginBottom: theme.spacing.sm,
   },
   title: {
     flex: 1,
   },
   description: {
     lineHeight: 21,
-    marginBottom: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
   },
   metaCard: {
     backgroundColor: theme.colors.card,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.card,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: 12,
+    padding: theme.spacing.md,
     gap: 10,
-    marginBottom: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
   },
   metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   footer: {
     paddingHorizontal: theme.spacing.screenPadding,
     paddingTop: theme.spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.border,
   },
 });
