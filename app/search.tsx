@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
+  Animated,
   StyleSheet,
   TextInput,
   ScrollView,
@@ -28,7 +29,13 @@ import { AppText } from '../components/ui/AppText';
 import { AppBadge } from '../components/ui/AppBadge';
 import { IconButton } from '../components/ui/IconButton';
 import { LoadingIndicator } from '../components/ui/LoadingIndicator';
-import { Reveal, ScalePressable, PageTransitionView } from '../components/motion';
+import {
+  AnimatedChip,
+  Reveal,
+  ScalePressable,
+  PageTransitionView,
+} from '../components/motion';
+import { MOTION_SPRING, USE_NATIVE_DRIVER } from '../theme/motion';
 import { MarketplaceProductCard } from '../features/marketplace/components/MarketplaceProductCard';
 import {
   useMarketplaceListings,
@@ -71,11 +78,11 @@ type SearchCategoryTab =
   | 'marketplace';
 
 const RESULT_TABS: { id: SearchCategoryTab; label: string; icon: any }[] = [
-  { id: 'all', label: 'All Results', icon: Layers },
-  { id: 'marketplace', label: 'Book Exchange', icon: ShoppingBag },
+  { id: 'all', label: 'All', icon: Layers },
+  { id: 'marketplace', label: 'Books', icon: ShoppingBag },
   { id: 'students', label: 'Scholars', icon: Users },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
-  { id: 'communities', label: 'Societies', icon: Compass },
+  { id: 'communities', label: 'Clubs', icon: Compass },
   { id: 'posts', label: 'Posts', icon: FileText },
 ];
 
@@ -86,7 +93,18 @@ export default function GlobalSearchScreen() {
   const cardWidth = Math.max(135, (screenWidth - theme.spacing.screenPadding * 2 - 12) / 2);
 
   const [query, setQuery] = useState('');
+  const [isFocused, setIsFocused] = useState(true);
+  const focusAnim = useRef(new Animated.Value(1)).current;
   const [selectedTab, setSelectedTab] = useState<SearchCategoryTab>('all');
+
+  const handleFocusChange = (focused: boolean) => {
+    setIsFocused(focused);
+    Animated.spring(focusAnim, {
+      toValue: focused ? 1 : 0,
+      ...MOTION_SPRING.tactile,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  };
   const [isFilterSheetVisible, setIsFilterSheetVisible] = useState(false);
   const [activeFilters, setActiveFilters] = useState<DiscoveryFilters>({
     selectedSkills: [],
@@ -155,15 +173,20 @@ export default function GlobalSearchScreen() {
             accessibilityLabel="Go back"
           />
 
-          <View style={styles.inputWrapper}>
-            <Search size={18} color={theme.colors.textMuted} />
+          <View style={[styles.inputWrapper, isFocused && styles.inputWrapperFocused]}>
+            <Search
+              size={17}
+              color={isFocused ? theme.colors.maroon : theme.colors.textMuted}
+            />
             <TextInput
               style={styles.input}
-              placeholder="Search students, projects, circles..."
+              placeholder="Scholars, books, labs, clubs…"
               placeholderTextColor={theme.colors.textMuted}
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleSearchSubmit}
+              onFocus={() => handleFocusChange(true)}
+              onBlur={() => handleFocusChange(false)}
               returnKeyType="search"
               autoFocus
               autoCorrect={false}
@@ -179,6 +202,16 @@ export default function GlobalSearchScreen() {
                 <X size={15} color={theme.colors.textMuted} />
               </Pressable>
             )}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.focusHairline,
+                {
+                  opacity: focusAnim,
+                  transform: [{ scaleX: focusAnim }],
+                },
+              ]}
+            />
           </View>
 
           <IconButton
@@ -219,32 +252,23 @@ export default function GlobalSearchScreen() {
               if (tab.id === 'posts') count = posts.length;
 
               return (
-                <Pressable
+                <AnimatedChip
                   key={tab.id}
+                  label={`${tab.label} (${count})`}
+                  selected={isSelected}
+                  compact
+                  leadingIcon={
+                    <Icon
+                      size={12}
+                      color={
+                        isSelected
+                          ? theme.colors.textInverse
+                          : theme.colors.textSecondary
+                      }
+                    />
+                  }
                   onPress={() => setSelectedTab(tab.id)}
-                  style={[
-                    styles.resultTabChip,
-                    isSelected && styles.resultTabChipSelected,
-                  ]}
-                >
-                  <Icon
-                    size={12}
-                    color={
-                      isSelected
-                        ? theme.colors.textInverse
-                        : theme.colors.textSecondary
-                    }
-                  />
-                  <AppText
-                    variant="caption"
-                    style={[
-                      styles.resultTabText,
-                      isSelected && styles.resultTabTextSelected,
-                    ]}
-                  >
-                    {tab.label} ({count})
-                  </AppText>
-                </Pressable>
+                />
               );
             })}
           </ScrollView>
@@ -553,10 +577,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.colors.card,
     borderRadius: theme.radius.lg,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
     paddingHorizontal: theme.spacing.sm,
     height: 42,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  inputWrapperFocused: {
+    borderColor: theme.colors.maroon,
+  },
+  focusHairline: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 0,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: theme.colors.maroon,
   },
   input: {
     flex: 1,
