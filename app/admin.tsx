@@ -38,6 +38,8 @@ import { AppAvatar } from '../components/ui/AppAvatar';
 import { AppBadge } from '../components/ui/AppBadge';
 import { AppButton } from '../components/ui/AppButton';
 import {
+  AnimatedChip,
+  AnimatedProgressBar,
   NiuCrestMark,
   KineticPulseDot,
   PageTransitionView,
@@ -45,7 +47,10 @@ import {
   AnimatedCounter,
   AnimatedBarColumn,
   AnimatedDonutGauge,
+  SlidingSegmentedControl,
 } from '../components/motion';
+import { parseCapacityRatio } from '../features/campus/utils/capacity';
+import { useUIStore } from '../store/useUIStore';
 import { theme } from '../theme';
 import { showAlert } from '../services/dialog';
 import { AdminSection, AuditLogEntry } from '../features/admin/types';
@@ -242,6 +247,9 @@ export default function AdminPortalScreen() {
     );
     if (target) {
       appendAudit(`Set User ${nextStatus}`, `${target.name} (${target.erp})`);
+      useUIStore
+        .getState()
+        .showToast(`${target.name} marked ${nextStatus}`, nextStatus === 'Active' ? 'success' : 'info');
     }
   };
 
@@ -254,6 +262,7 @@ export default function AdminPortalScreen() {
     );
     if (target) {
       appendAudit(`Updated Role → ${nextRole}`, `${target.name} (${target.erp})`);
+      useUIStore.getState().showToast(`${target.name} role → ${nextRole}`, 'info');
     }
   };
 
@@ -265,6 +274,12 @@ export default function AdminPortalScreen() {
         nextState === 'approved' ? 'Approved Post' : 'Rejected Post',
         `${target.author}: ${target.title}`
       );
+      useUIStore
+        .getState()
+        .showToast(
+          nextState === 'approved' ? 'Post approved' : 'Post rejected',
+          nextState === 'approved' ? 'success' : 'info'
+        );
     }
   };
 
@@ -276,6 +291,12 @@ export default function AdminPortalScreen() {
         nextState === 'approved' ? 'Approved Book Listing' : 'Rejected Book Listing',
         `${target.title} · ${target.seller}`
       );
+      useUIStore
+        .getState()
+        .showToast(
+          nextState === 'approved' ? 'Listing approved' : 'Listing rejected',
+          nextState === 'approved' ? 'success' : 'info'
+        );
     }
   };
 
@@ -332,19 +353,19 @@ export default function AdminPortalScreen() {
             const Icon = item.icon;
             const isSelected = section === item.id;
             return (
-              <Pressable
+              <AnimatedChip
                 key={item.id}
+                label={item.label}
+                selected={isSelected}
+                compact
+                leadingIcon={
+                  <Icon
+                    size={12}
+                    color={isSelected ? '#FFFFFF' : theme.colors.textSecondary}
+                  />
+                }
                 onPress={() => setSection(item.id)}
-                style={[styles.mobileNavChip, isSelected && styles.mobileNavChipActive]}
-              >
-                <Icon size={13} color={isSelected ? '#FFFFFF' : theme.colors.textSecondary} />
-                <AppText
-                  variant="captionMedium"
-                  style={isSelected ? { color: '#FFFFFF' } : { color: theme.colors.textPrimary }}
-                >
-                  {item.label}
-                </AppText>
-              </Pressable>
+              />
             );
           })}
         </ScrollView>
@@ -1066,29 +1087,17 @@ export default function AdminPortalScreen() {
                 Review, approve and manage student book listings
               </AppText>
 
-              <View style={styles.filterPillsRow}>
-                {(['pending', 'approved', 'rejected'] as const).map((tab) => {
-                  const count = bookQueue.filter((b) => b.state === tab).length;
-                  return (
-                    <Pressable
-                      key={tab}
-                      onPress={() => setBookModTab(tab)}
-                      style={[styles.pillTab, bookModTab === tab && styles.pillTabActive]}
-                    >
-                      <AppText
-                        variant="captionMedium"
-                        style={
-                          bookModTab === tab
-                            ? { color: '#FFFFFF' }
-                            : { color: theme.colors.textPrimary }
-                        }
-                      >
-                        {tab.charAt(0).toUpperCase() + tab.slice(1)} ({count})
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <SlidingSegmentedControl
+                options={(['pending', 'approved', 'rejected'] as const).map((tab) => ({
+                  id: tab,
+                  label: `${tab.charAt(0).toUpperCase() + tab.slice(1)} (${
+                    bookQueue.filter((b) => b.state === tab).length
+                  })`,
+                }))}
+                selectedId={bookModTab}
+                onSelect={setBookModTab}
+                style={{ marginBottom: 14 }}
+              />
 
               <View style={{ gap: 12 }}>
                 {bookQueue.filter((b) => b.state === bookModTab).map((b) => (
@@ -1162,45 +1171,50 @@ export default function AdminPortalScreen() {
               </View>
 
               <View style={[styles.panelCard, { marginTop: 14 }]}>
-                {adminRegistrations.map((r) => (
-                  <View key={r.name} style={styles.tableRow}>
-                    <AppText variant="bodySmallMedium" color="primary" style={{ flex: 1.5 }}>
-                      {r.name}
-                    </AppText>
-                    <AppText variant="captionMedium" color="primary" style={{ flex: 0.7 }}>
-                      {r.reg} Registered
-                    </AppText>
-                    <AppText variant="caption" color="secondary" style={{ flex: 0.7 }}>
-                      Cap: {r.cap}
-                    </AppText>
-                    <Pressable
-                      onPress={() =>
-                        setAdminRegistrations(
-                          adminRegistrations.map((item) =>
-                            item.name === r.name
-                              ? { ...item, status: item.status === 'Open' ? 'Closed' : 'Open' }
-                              : item
-                          )
-                        )
-                      }
-                      style={[
-                        styles.statusBadge,
-                        r.status === 'Open' ? styles.statusActive : styles.statusSuspended,
-                      ]}
-                    >
-                      <AppText
-                        variant="captionMedium"
-                        style={
-                          r.status === 'Open'
-                            ? { color: theme.colors.success }
-                            : { color: theme.colors.error }
-                        }
-                      >
-                        {r.status}
+                {adminRegistrations.map((r, idx) => {
+                  const pct = parseCapacityRatio(`${r.reg} / ${r.cap}`).percent;
+                  return (
+                    <View key={r.name} style={[styles.tableRow, { flexWrap: 'wrap', rowGap: 6 }]}>
+                      <View style={{ flex: 1.5, minWidth: 180, paddingRight: 10 }}>
+                        <AppText variant="bodySmallMedium" color="primary">
+                          {r.name}
+                        </AppText>
+                        <View style={{ marginTop: 5, maxWidth: 220 }}>
+                          <AnimatedProgressBar percent={pct} height={4} delay={60 + idx * 50} />
+                        </View>
+                      </View>
+                      <AppText variant="captionMedium" color="primary" style={{ flex: 0.8 }}>
+                        {r.reg} / {r.cap} ({pct}%)
                       </AppText>
-                    </Pressable>
-                  </View>
-                ))}
+                      <Pressable
+                        onPress={() =>
+                          setAdminRegistrations(
+                            adminRegistrations.map((item) =>
+                              item.name === r.name
+                                ? { ...item, status: item.status === 'Open' ? 'Closed' : 'Open' }
+                                : item
+                            )
+                          )
+                        }
+                        style={[
+                          styles.statusBadge,
+                          r.status === 'Open' ? styles.statusActive : styles.statusSuspended,
+                        ]}
+                      >
+                        <AppText
+                          variant="captionMedium"
+                          style={
+                            r.status === 'Open'
+                              ? { color: theme.colors.success }
+                              : { color: theme.colors.error }
+                          }
+                        >
+                          {r.status}
+                        </AppText>
+                      </Pressable>
+                    </View>
+                  );
+                })}
               </View>
             </View>
           )}
