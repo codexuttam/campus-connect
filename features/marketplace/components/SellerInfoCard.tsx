@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { CheckCircle2, ShieldCheck, Ban } from 'lucide-react-native';
+import { CheckCircle2, ShieldCheck, Ban, ChevronRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { AppCard } from '../../../components/ui/AppCard';
+import { ScalePressable } from '../../../components/motion';
 import { MarketplaceSeller } from '../types';
 import { theme } from '../../../theme';
 
@@ -20,15 +21,17 @@ export const SellerInfoCard: React.FC<SellerInfoCardProps> = ({
 }) => {
   return (
     <AppCard variant="default" padding="md" style={styles.card}>
-      <Pressable
+      <ScalePressable
         onPress={onPressProfile}
         disabled={!onPressProfile}
-        style={styles.sellerHeader}
+        pressedScale={0.985}
+        contentStyle={styles.sellerHeader}
       >
         <AppAvatar
           name={seller.fullName}
           source={seller.avatarUrl ? { uri: seller.avatarUrl } : undefined}
           size="lg"
+          showLiveDot={seller.isCollegeVerified}
         />
         <View style={styles.sellerDetails}>
           <View style={styles.nameRow}>
@@ -37,42 +40,43 @@ export const SellerInfoCard: React.FC<SellerInfoCardProps> = ({
             </AppText>
             {seller.isCollegeVerified && (
               <View style={styles.verifiedBadge}>
-                <CheckCircle2 size={13} color={theme.colors.olive} strokeWidth={2.4} />
+                <CheckCircle2 size={12} color={theme.colors.olive} strokeWidth={2.4} />
                 <AppText variant="caption" style={styles.verifiedText}>
-                  Verified Student
+                  Verified
                 </AppText>
               </View>
             )}
           </View>
 
-          {/* Academic / College Details */}
           <AppText variant="caption" color="secondary" numberOfLines={1}>
-            {seller.collegeName}
-            {seller.courseOrBranch ? ` • ${seller.courseOrBranch}` : ''}
-            {seller.graduationYear ? ` '${seller.graduationYear.slice(-2)}` : ''}
+            {seller.courseOrBranch || seller.collegeName}
+            {seller.graduationYear ? ` · '${seller.graduationYear.slice(-2)}` : ''}
           </AppText>
 
-          {/* Activity / Trust stat */}
           <View style={styles.statsRow}>
             {seller.memberSince && (
               <AppText variant="caption" color="muted">
-                Active member since {seller.memberSince}
+                Since {seller.memberSince}
               </AppText>
             )}
             {typeof seller.soldCount === 'number' && seller.soldCount > 0 && (
               <AppText variant="caption" color="muted">
-                {' • '}{seller.soldCount} {seller.soldCount === 1 ? 'item' : 'items'} sold
+                {' · '}
+                {seller.soldCount} sold
               </AppText>
             )}
           </View>
         </View>
-      </Pressable>
+        {onPressProfile && (
+          <ChevronRight size={16} color={theme.colors.textMuted} />
+        )}
+      </ScalePressable>
 
-      {/* Safety & Meetup Recommendation Banner */}
+      {/* Concise Campus Pickup Strip */}
       <View style={styles.safetyNotice}>
-        <ShieldCheck size={16} color={theme.colors.olive} strokeWidth={1.8} />
-        <AppText variant="caption" color="secondary" style={styles.safetyText}>
-          NIU campus safety reminder: Meet in daylight at verified spots (NIU Central Library, SET Block B Atrium, or Main Cafeteria).
+        <ShieldCheck size={14} color={theme.colors.olive} strokeWidth={1.8} />
+        <AppText variant="caption" color="secondary" style={styles.safetyText} numberOfLines={1}>
+          Daylight pickup · Library · SET Block B · Cafeteria
         </AppText>
       </View>
 
@@ -85,7 +89,7 @@ export const SellerInfoCard: React.FC<SellerInfoCardProps> = ({
             accessibilityRole="button"
             accessibilityLabel={`Block ${seller.fullName}`}
           >
-            <Ban size={12} color={theme.colors.textSecondary} />
+            <Ban size={11.5} color={theme.colors.textSecondary} />
             <AppText variant="caption" color="secondary" style={styles.blockText}>
               Hide listings from {seller.fullName.split(' ')[0]}
             </AppText>
@@ -141,7 +145,7 @@ const styles = StyleSheet.create({
   safetyNotice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
     marginTop: theme.spacing.md,
     paddingTop: theme.spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -150,7 +154,6 @@ const styles = StyleSheet.create({
   safetyText: {
     flex: 1,
     fontSize: 11,
-    lineHeight: 15,
   },
   blockRow: {
     marginTop: theme.spacing.sm,
