@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Animated, StyleSheet } from 'react-native';
 import { Trash2, Heart, CornerUpLeft } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { IconButton } from '../../../components/ui/IconButton';
+import { ScalePressable } from '../../../components/motion';
 import { Comment } from '../types';
 import { theme } from '../../../theme';
+import { MOTION_SPRING } from '../../../theme/motion';
 
 export interface CommentItemProps {
   comment: Comment;
@@ -16,11 +18,19 @@ export interface CommentItemProps {
 export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete, onReply }) => {
   const [isLiked, setIsLiked] = useState(Boolean(comment.isLiked));
   const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
+  const heartScale = useRef(new Animated.Value(1)).current;
 
   const handleToggleLike = () => {
     setIsLiked((prev) => {
       const next = !prev;
       setLikesCount((c) => (next ? c + 1 : Math.max(0, c - 1)));
+      if (next) {
+        heartScale.setValue(0.7);
+        Animated.spring(heartScale, {
+          toValue: 1,
+          ...MOTION_SPRING.pop,
+        }).start();
+      }
       return next;
     });
   };
@@ -65,39 +75,43 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, onDelete, onR
         </AppText>
 
         <View style={styles.commentFooter}>
-          <Pressable
+          <ScalePressable
             onPress={handleToggleLike}
+            pressedScale={0.93}
             hitSlop={6}
-            style={styles.likePill}
+            contentStyle={[styles.likePill, isLiked && styles.likePillActive]}
             accessibilityRole="button"
             accessibilityLabel={isLiked ? 'Unlike comment' : 'Like comment'}
           >
-            <Heart
-              size={12}
-              color={isLiked ? theme.colors.maroon : theme.colors.textMuted}
-              fill={isLiked ? theme.colors.maroon : 'transparent'}
-            />
+            <Animated.View style={{ transform: [{ scale: heartScale }] }}>
+              <Heart
+                size={11.5}
+                color={isLiked ? theme.colors.maroon : theme.colors.textMuted}
+                fill={isLiked ? theme.colors.maroon : 'transparent'}
+              />
+            </Animated.View>
             <AppText
               variant="caption"
               style={[styles.likeCount, isLiked && styles.likeCountActive]}
             >
               {likesCount > 0 ? likesCount : 'Like'}
             </AppText>
-          </Pressable>
+          </ScalePressable>
 
           {onReply && (
-            <Pressable
+            <ScalePressable
               onPress={() => onReply(comment.author.fullName)}
+              pressedScale={0.93}
               hitSlop={6}
-              style={styles.likePill}
+              contentStyle={styles.likePill}
               accessibilityRole="button"
               accessibilityLabel={`Reply to ${comment.author.fullName}`}
             >
-              <CornerUpLeft size={12} color={theme.colors.textMuted} />
+              <CornerUpLeft size={11.5} color={theme.colors.textMuted} />
               <AppText variant="caption" style={styles.likeCount}>
                 Reply
               </AppText>
-            </Pressable>
+            </ScalePressable>
           )}
         </View>
       </View>
@@ -116,7 +130,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.card,
     borderRadius: theme.radius.md,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
@@ -149,11 +163,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 2.5,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.background,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
+  },
+  likePillActive: {
+    backgroundColor: theme.colors.maroonLight,
+    borderColor: 'rgba(100, 20, 38, 0.26)',
   },
   likeCount: {
     fontSize: 10.5,
