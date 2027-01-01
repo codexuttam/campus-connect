@@ -12,6 +12,7 @@ import { X, Check, RotateCcw } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppButton } from '../../../components/ui/AppButton';
 import { IconButton } from '../../../components/ui/IconButton';
+import { AnimatedChip } from '../../../components/motion';
 import { DiscoveryFilters } from '../types';
 import { theme } from '../../../theme';
 
@@ -26,27 +27,27 @@ export interface FilterBottomSheetProps {
 const POPULAR_SKILLS = [
   'Python',
   'PyTorch',
-  'Rust',
-  'Econometrics',
   'React Native',
+  'TypeScript',
+  'FastAPI',
   'Figma',
-  'Legal Writing',
-  'Bioinformatics',
-  'Type Theory',
-  'Game Theory',
+  'ESP32 / IoT',
+  'DBMS / SQL',
+  'LangChain',
+  'Robotics',
 ];
 
 const POPULAR_BRANCHES = [
-  'Computer Science',
-  'Economics & Management',
-  'Engineering Science',
-  'Law & Jurisprudence',
-  'Medicine & Health',
-  'Mathematics',
-  'Fine Art',
+  'CSE (AI/ML)',
+  'CSE',
+  'IT',
+  'ECE',
+  'BBA / MBA',
+  'BA LLB',
+  'Medical Sciences',
 ];
 
-const GRAD_YEARS = ['All Years', '2025', '2026', '2027', '2028'];
+const GRAD_YEARS = ['All', '2026', '2027', '2028', '2029'];
 
 export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
   visible,
@@ -86,7 +87,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
       ...filters,
       selectedSkills,
       branch: selectedBranch,
-      graduationYear: selectedYear === 'All Years' ? undefined : selectedYear,
+      graduationYear: selectedYear === 'All' ? undefined : selectedYear,
       onlySeekingTeammates,
       onlyOfficialSocieties,
     });
@@ -106,7 +107,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
   const activeCount =
     selectedSkills.length +
     (selectedBranch ? 1 : 0) +
-    (selectedYear && selectedYear !== 'All Years' ? 1 : 0) +
+    (selectedYear && selectedYear !== 'All' ? 1 : 0) +
     (onlySeekingTeammates ? 1 : 0) +
     (onlyOfficialSocieties ? 1 : 0);
 
@@ -126,15 +127,14 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
           },
         ]}
       >
-        {/* Header */}
         <View style={styles.header}>
           <View>
             <AppText variant="captionMedium" color="secondary" style={styles.kicker}>
-              PRECISE DIRECTORY
+              NIU DIRECTORY
             </AppText>
             <View style={styles.titleRow}>
               <AppText variant="h2" serif color="primary">
-                Discovery Filters
+                Filters
               </AppText>
               {activeCount > 0 ? (
                 <View style={styles.countBadge}>
@@ -160,123 +160,75 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Section 1: Skill Tags */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              SKILLS & EXPERTISE
+              SKILLS
             </AppText>
             <View style={styles.chipsWrap}>
-              {POPULAR_SKILLS.map((skill) => {
-                const isSelected = selectedSkills.includes(skill);
-                return (
-                  <Pressable
-                    key={skill}
-                    onPress={() => toggleSkill(skill)}
-                    style={[
-                      styles.chip,
-                      isSelected && styles.chipSelected,
-                    ]}
-                  >
-                    <AppText
-                      variant="caption"
-                      style={[
-                        styles.chipText,
-                        isSelected && styles.chipTextSelected,
-                      ]}
-                    >
-                      {skill}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
+              {POPULAR_SKILLS.map((skill) => (
+                <AnimatedChip
+                  key={skill}
+                  label={skill}
+                  compact
+                  selected={selectedSkills.includes(skill)}
+                  onPress={() => toggleSkill(skill)}
+                />
+              ))}
             </View>
           </View>
 
-          {/* Section 2: Branch / Course */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              ACADEMIC DISCIPLINE
+              NIU SCHOOL / BRANCH
             </AppText>
             <View style={styles.chipsWrap}>
               {POPULAR_BRANCHES.map((b) => {
                 const isSelected = selectedBranch === b;
                 return (
-                  <Pressable
+                  <AnimatedChip
                     key={b}
-                    onPress={() =>
-                      setSelectedBranch(isSelected ? undefined : b)
-                    }
-                    style={[
-                      styles.chip,
-                      isSelected && styles.chipSelected,
-                    ]}
-                  >
-                    <AppText
-                      variant="caption"
-                      style={[
-                        styles.chipText,
-                        isSelected && styles.chipTextSelected,
-                      ]}
-                    >
-                      {b}
-                    </AppText>
-                  </Pressable>
+                    label={b}
+                    compact
+                    selected={isSelected}
+                    onPress={() => setSelectedBranch(isSelected ? undefined : b)}
+                  />
                 );
               })}
             </View>
           </View>
 
-          {/* Section 3: Cohort / Graduation Year */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              EXPECTED GRADUATION
+              COHORT
             </AppText>
             <View style={styles.chipsWrap}>
               {GRAD_YEARS.map((y) => {
-                const isSelected =
-                  selectedYear === y || (!selectedYear && y === 'All Years');
+                const isSelected = selectedYear === y || (!selectedYear && y === 'All');
                 return (
-                  <Pressable
+                  <AnimatedChip
                     key={y}
+                    label={y}
+                    compact
+                    selected={isSelected}
                     onPress={() => setSelectedYear(y)}
-                    style={[
-                      styles.chip,
-                      isSelected && styles.chipSelected,
-                    ]}
-                  >
-                    <AppText
-                      variant="caption"
-                      style={[
-                        styles.chipText,
-                        isSelected && styles.chipTextSelected,
-                      ]}
-                    >
-                      {y}
-                    </AppText>
-                  </Pressable>
+                  />
                 );
               })}
             </View>
           </View>
 
-          {/* Section 4: Specific Toggles */}
           <View style={styles.section}>
             <AppText variant="captionMedium" color="secondary" style={styles.sectionTitle}>
-              SPECIAL CRITERIA
+              CRITERIA
             </AppText>
 
             <Pressable
               onPress={() => setOnlySeekingTeammates(!onlySeekingTeammates)}
               style={styles.toggleRow}
             >
-              <View style={styles.toggleTextCol}>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Projects Seeking Teammates
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  Only show initiatives recruiting student collaborators
-                </AppText>
-              </View>
+              <AppText variant="bodySmallMedium" color="primary" style={{ flex: 1 }}>
+                Open Project Roles Only
+              </AppText>
               <View
                 style={[
                   styles.checkbox,
@@ -284,7 +236,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                 ]}
               >
                 {onlySeekingTeammates ? (
-                  <Check size={12} color={theme.colors.textInverse} strokeWidth={3} />
+                  <Check size={12} color="#FFFFFF" strokeWidth={3} />
                 ) : null}
               </View>
             </Pressable>
@@ -293,14 +245,9 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
               onPress={() => setOnlyOfficialSocieties(!onlyOfficialSocieties)}
               style={styles.toggleRow}
             >
-              <View style={styles.toggleTextCol}>
-                <AppText variant="bodySmallMedium" color="primary">
-                  Official College Societies Only
-                </AppText>
-                <AppText variant="caption" color="secondary">
-                  Filter out student study groups
-                </AppText>
-              </View>
+              <AppText variant="bodySmallMedium" color="primary" style={{ flex: 1 }}>
+                Official NIU Societies Only
+              </AppText>
               <View
                 style={[
                   styles.checkbox,
@@ -308,17 +255,16 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                 ]}
               >
                 {onlyOfficialSocieties ? (
-                  <Check size={12} color={theme.colors.textInverse} strokeWidth={3} />
+                  <Check size={12} color="#FFFFFF" strokeWidth={3} />
                 ) : null}
               </View>
             </Pressable>
           </View>
         </ScrollView>
 
-        {/* Footer Actions */}
         <View style={styles.footer}>
           <AppButton
-            title="Reset Filters"
+            title="Reset"
             variant="secondary"
             size="md"
             leadingIcon={<RotateCcw size={14} color={theme.colors.textPrimary} />}
@@ -327,7 +273,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
           />
 
           <AppButton
-            title={`Apply Filters${activeCount > 0 ? ` (${activeCount})` : ''}`}
+            title={`Apply${activeCount > 0 ? ` (${activeCount})` : ''}`}
             variant="primary"
             size="md"
             onPress={handleApply}
@@ -349,8 +295,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: theme.spacing.screenPadding,
-    paddingBottom: theme.spacing.md,
-    borderBottomWidth: 1,
+    paddingBottom: theme.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderSubtle,
   },
   kicker: {
@@ -365,12 +311,12 @@ const styles = StyleSheet.create({
   },
   countBadge: {
     backgroundColor: theme.colors.maroon,
-    borderRadius: theme.radius.full,
     paddingHorizontal: 7,
     paddingVertical: 1,
+    borderRadius: theme.radius.full,
   },
   countText: {
-    color: theme.colors.textInverse,
+    color: '#FFFFFF',
     fontSize: 11,
   },
   scroll: {
@@ -394,30 +340,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.card,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  chipSelected: {
-    backgroundColor: theme.colors.maroon,
-    borderColor: theme.colors.maroon,
-  },
-  chipText: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
-  },
-  chipTextSelected: {
-    color: theme.colors.textInverse,
-    fontFamily: theme.fontFamilies.sans.semiBold,
-  },
   toggleRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: theme.colors.card,
     padding: theme.spacing.md,
     borderRadius: theme.radius.md,
@@ -425,17 +351,12 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     marginBottom: theme.spacing.sm,
   },
-  toggleTextCol: {
-    flex: 1,
-    marginRight: theme.spacing.md,
-  },
   checkbox: {
-    width: 22,
-    height: 22,
+    width: 20,
+    height: 20,
     borderRadius: theme.radius.xs,
-    borderWidth: 1.5,
+    borderWidth: 1.4,
     borderColor: theme.colors.borderStrong,
-    backgroundColor: theme.colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -445,16 +366,16 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     paddingHorizontal: theme.spacing.screenPadding,
-    paddingTop: theme.spacing.md,
-    borderTopWidth: 1,
+    paddingTop: theme.spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
   },
   resetButton: {
     flex: 1,
   },
   applyButton: {
-    flex: 2,
+    flex: 1.8,
   },
 });
