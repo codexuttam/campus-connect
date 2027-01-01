@@ -5,6 +5,7 @@ import { AppText } from './AppText';
 
 export interface DividerProps {
   label?: string;
+  ornament?: boolean;
   spacing?: 'sm' | 'md' | 'lg' | 'none';
   color?: string;
   style?: StyleProp<ViewStyle>;
@@ -12,8 +13,9 @@ export interface DividerProps {
 
 export const Divider: React.FC<DividerProps> = ({
   label,
+  ornament = false,
   spacing = 'md',
-  color = theme.colors.border,
+  color = theme.colors.borderSubtle,
   style,
 }) => {
   const marginVertical = spacingMap[spacing];
@@ -22,13 +24,19 @@ export const Divider: React.FC<DividerProps> = ({
     return (
       <View style={[styles.labeledContainer, { marginVertical }, style]}>
         <View style={[styles.line, { backgroundColor: color }]} />
-        <AppText
-          variant="caption"
-          color="muted"
-          style={styles.label}
-        >
+        <AppText variant="caption" color="muted" style={styles.label}>
           {label}
         </AppText>
+        <View style={[styles.line, { backgroundColor: color }]} />
+      </View>
+    );
+  }
+
+  if (ornament) {
+    return (
+      <View style={[styles.labeledContainer, { marginVertical }, style]}>
+        <View style={[styles.line, { backgroundColor: color }]} />
+        <View style={styles.diamondOrnament} />
         <View style={[styles.line, { backgroundColor: color }]} />
       </View>
     );
@@ -54,7 +62,7 @@ const spacingMap = {
 
 const styles = StyleSheet.create({
   simpleLine: {
-    height: 1,
+    height: StyleSheet.hairlineWidth,
     width: '100%',
   },
   labeledContainer: {
@@ -64,11 +72,20 @@ const styles = StyleSheet.create({
   },
   line: {
     flex: 1,
-    height: 1,
+    height: StyleSheet.hairlineWidth,
   },
   label: {
     paddingHorizontal: theme.spacing.md,
     textTransform: 'uppercase',
     letterSpacing: theme.letterSpacing.wider,
+    fontSize: 10.5,
+  },
+  diamondOrnament: {
+    width: 6,
+    height: 6,
+    marginHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.borderStrong,
+    transform: [{ rotate: '45deg' }],
+    borderRadius: 1,
   },
 });
