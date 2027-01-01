@@ -35,6 +35,7 @@ import {
   ScalePressable,
   PageTransitionView,
   KineticPulseDot,
+  SlidingSegmentedControl,
 } from '../../components/motion';
 import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
@@ -382,7 +383,7 @@ export default function ChatsScreen() {
         <Search size={15} color={theme.colors.textMuted} />
         <TextInput
           style={styles.inboxSearchInput}
-          placeholder="Search peers, books, or messages..."
+          placeholder="Search messages…"
           placeholderTextColor={theme.colors.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -428,35 +429,22 @@ export default function ChatsScreen() {
       )}
 
       <View style={styles.filterTabsRow}>
-        {(
-          [
+        <SlidingSegmentedControl
+          options={[
             { id: 'all', label: `All (${threads.length})` },
             {
               id: 'marketplace',
-              label: `Book Exchange (${threads.filter((t) => t.category === 'marketplace').length})`,
+              label: `Books (${threads.filter((t) => t.category === 'marketplace').length})`,
             },
             {
               id: 'academic',
-              label: `Clubs & Teams (${threads.filter((t) => t.category === 'academic').length})`,
+              label: `Clubs (${threads.filter((t) => t.category === 'academic').length})`,
             },
-          ] as const
-        ).map((tab) => {
-          const isSelected = filterTab === tab.id;
-          return (
-            <Pressable
-              key={tab.id}
-              onPress={() => setFilterTab(tab.id)}
-              style={[styles.filterChip, isSelected && styles.filterChipSelected]}
-            >
-              <AppText
-                variant="captionMedium"
-                style={isSelected ? styles.filterChipTextSelected : styles.filterChipText}
-              >
-                {tab.label}
-              </AppText>
-            </Pressable>
-          );
-        })}
+          ]}
+          selectedId={filterTab}
+          onSelect={setFilterTab}
+          style={{ flex: 1 }}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -540,6 +528,7 @@ export default function ChatsScreen() {
           <AppAvatar
             name={activeThread.peerName}
             size="sm"
+            showLiveDot
             style={{ backgroundColor: theme.colors.maroon }}
           />
           <View style={styles.threadHeaderMeta}>
@@ -665,7 +654,7 @@ export default function ChatsScreen() {
           <View style={styles.composerBar}>
             <TextInput
               style={styles.composerInput}
-              placeholder="Write a message to your NIU peer..."
+              placeholder="Message…"
               placeholderTextColor={theme.colors.textMuted}
               value={draftText}
               onChangeText={setDraftText}
