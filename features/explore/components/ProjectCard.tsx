@@ -1,12 +1,12 @@
-import React from 'react';
-import { View, StyleSheet, Pressable, Image } from 'react-native';
-import { Bookmark, Users, Sparkles, FolderGit2 } from 'lucide-react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Animated, StyleSheet, Pressable, Image } from 'react-native';
+import { Bookmark, Users, ArrowUpRight } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppBadge } from '../../../components/ui/AppBadge';
-import { IconButton } from '../../../components/ui/IconButton';
 import { Project } from '../types';
 import { theme } from '../../../theme';
+import { MOTION_SPRING } from '../../../theme/motion';
 
 export interface ProjectCardProps {
   project: Project;
@@ -21,10 +21,29 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onBookmark,
   compact = false,
 }) => {
+  const saveScale = useRef(new Animated.Value(1)).current;
+  const prevSaved = useRef(project.isBookmarked);
+
+  useEffect(() => {
+    if (project.isBookmarked && !prevSaved.current) {
+      saveScale.setValue(0.72);
+      Animated.spring(saveScale, {
+        toValue: 1,
+        ...MOTION_SPRING.pop,
+      }).start();
+    }
+    prevSaved.current = project.isBookmarked;
+  }, [project.isBookmarked, saveScale]);
+
   return (
-    <AppCard variant="default" padding="none" style={[styles.card, compact && styles.compactCard]}>
+    <AppCard
+      variant="default"
+      padding="none"
+      onPress={onPress}
+      style={[styles.card, compact && styles.compactCard]}
+    >
       {/* Project Thumbnail Image */}
-      <Pressable onPress={onPress} style={styles.imageContainer}>
+      <View style={styles.imageContainer}>
         <Image
           source={{ uri: project.thumbnail }}
           style={[styles.thumbnail, compact && styles.compactThumbnail]}
@@ -36,44 +55,43 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {project.isSeekingTeammates && (
           <View style={styles.seekingBadge}>
-            <AppBadge label="Seeking Teammates" variant="olive" size="sm" dot />
+            <AppBadge label="Open Roles" variant="olive" size="sm" live />
           </View>
         )}
-      </Pressable>
+      </View>
 
       {/* Card Content Details */}
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          <Pressable onPress={onPress} style={styles.titleCol}>
+          <View style={styles.titleCol}>
             <AppText variant="bodyLarge" serif color="primary" numberOfLines={1}>
               {project.title}
             </AppText>
             <AppText variant="caption" color="secondary" numberOfLines={1} style={styles.creatorText}>
-              By {project.creator.fullName} · {project.creator.collegeName}
+              {project.creator.fullName}
             </AppText>
-          </Pressable>
+          </View>
 
-          <IconButton
-            icon={
+          <Pressable
+            onPress={onBookmark}
+            hitSlop={8}
+            style={styles.bookmarkBtn}
+            accessibilityRole="button"
+            accessibilityLabel={project.isBookmarked ? 'Remove bookmark' : 'Bookmark project'}
+          >
+            <Animated.View style={{ transform: [{ scale: saveScale }] }}>
               <Bookmark
-                size={18}
+                size={17}
                 color={project.isBookmarked ? theme.colors.maroon : theme.colors.textMuted}
                 fill={project.isBookmarked ? theme.colors.maroon : 'transparent'}
               />
-            }
-            variant="ghost"
-            size="sm"
-            onPress={onBookmark}
-            accessibilityLabel={project.isBookmarked ? 'Remove bookmark' : 'Bookmark project'}
-          />
+            </Animated.View>
+          </Pressable>
         </View>
 
-        {/* Short Description (Max 2 lines) */}
-        <Pressable onPress={onPress}>
-          <AppText variant="bodySmall" color="secondary" numberOfLines={2} style={styles.desc}>
-            {project.description}
-          </AppText>
-        </Pressable>
+        <AppText variant="bodySmall" color="secondary" numberOfLines={2} style={styles.desc}>
+          {project.description}
+        </AppText>
 
         {/* Technologies Badges */}
         <View style={styles.techRow}>
@@ -87,20 +105,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           ) : null}
         </View>
 
-        {/* Footer: Team Size & View Details */}
+        {/* Minimal Footer: Roster Ratio + Arrow */}
         <View style={styles.footerRow}>
           <View style={styles.teamSizeRow}>
-            <Users size={13} color={theme.colors.textSecondary} />
+            <Users size={12.5} color={theme.colors.textSecondary} />
             <AppText variant="caption" color="secondary">
-              Team: {project.teamSize}/{project.maxTeamSize} scholars
+              {project.teamSize}/{project.maxTeamSize} members
             </AppText>
           </View>
 
-          <Pressable onPress={onPress} hitSlop={6}>
-            <AppText variant="captionMedium" style={styles.viewLink}>
-              View Details
-            </AppText>
-          </Pressable>
+          <ArrowUpRight size={15} color={theme.colors.maroon} />
         </View>
       </View>
     </AppCard>
@@ -114,7 +128,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   compactCard: {
-    width: 260,
+    width: 256,
     marginRight: 12,
     marginBottom: 0,
   },
@@ -125,10 +139,10 @@ const styles = StyleSheet.create({
   },
   thumbnail: {
     width: '100%',
-    height: 140,
+    height: 136,
   },
   compactThumbnail: {
-    height: 120,
+    height: 116,
   },
   categoryBadge: {
     position: 'absolute',
@@ -153,6 +167,9 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: theme.spacing.xs,
   },
+  bookmarkBtn: {
+    padding: 4,
+  },
   creatorText: {
     fontSize: 11,
     marginTop: 1,
@@ -175,7 +192,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
     paddingTop: theme.spacing.xs,
   },
@@ -183,9 +200,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-  },
-  viewLink: {
-    color: theme.colors.maroon,
-    textDecorationLine: 'underline',
   },
 });
