@@ -18,11 +18,17 @@ import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { AppButton } from '../../components/ui/AppButton';
 import { Divider } from '../../components/ui/Divider';
-import { Reveal, AnimatedCounter } from '../../components/motion';
+import {
+  Reveal,
+  AnimatedCounter,
+  ArchitecturalGridBackdrop,
+  ScalePressable,
+} from '../../components/motion';
 import { MOCK_STUDENTS } from '../../features/explore/services/exploreMockData';
 import { useMarketplaceListings } from '../../features/marketplace/hooks/useMarketplace';
 import { MarketplaceProductCard } from '../../features/marketplace/components/MarketplaceProductCard';
 import { shareContent } from '../../services/share';
+import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
 
 export default function PeerStudentProfileScreen() {
@@ -57,7 +63,7 @@ export default function PeerStudentProfileScreen() {
     : "Class of '27";
   const bio =
     matchedStudent?.bio ||
-    `${fullName} is a verified student at Noida International University collaborating on projects, hackathons, and textbook exchanges.`;
+    `${fullName} · Verified scholar at Noida International University.`;
   const skills = matchedStudent?.skills || ['AI / ML', 'Campus Research', 'NIU Coding Club'];
   const interests = matchedStudent?.interests || ['Hackathons', 'Open Source', 'Study Groups'];
   const mutualConnections = matchedStudent?.mutualConnections ?? 11;
@@ -109,11 +115,17 @@ export default function PeerStudentProfileScreen() {
       <View style={styles.content}>
         {/* Identity Dossier Card */}
         <Reveal delay={30} distance={10} scaleIn>
-        <AppCard variant="default" padding="lg" style={styles.card}>
+        <AppCard
+          variant="default"
+          padding="lg"
+          style={[styles.card, { position: 'relative', overflow: 'hidden' }]}
+        >
+          <ArchitecturalGridBackdrop opacity={0.04} />
           <View style={styles.topRow}>
             <AppAvatar
               name={fullName}
               size="lg"
+              showLiveDot
               borderColor={theme.colors.maroon}
               style={{ backgroundColor: theme.colors.maroon }}
             />
@@ -160,7 +172,16 @@ export default function PeerStudentProfileScreen() {
                   <UserPlus size={14} color="#FFFFFF" />
                 )
               }
-              onPress={() => setIsConnected((prev) => !prev)}
+              onPress={() => {
+                const next = !isConnected;
+                setIsConnected(next);
+                useUIStore
+                  .getState()
+                  .showToast(
+                    next ? `Connected with ${fullName}` : 'Connection removed',
+                    next ? 'success' : 'info'
+                  );
+              }}
               style={{ flex: 1 }}
             />
             <AppButton
@@ -269,15 +290,16 @@ export default function PeerStudentProfileScreen() {
           </View>
           <View style={styles.chipsWrap}>
             {['NIU Coding Club', 'AI/ML Study Group', 'SET Research Circle'].map((club) => (
-              <Pressable
+              <ScalePressable
                 key={club}
+                pressedScale={0.95}
                 onPress={() => router.push('/campus/communities')}
-                style={styles.interestChip}
+                contentStyle={styles.interestChip}
               >
                 <AppText variant="captionMedium" color="primary">
                   {club}
                 </AppText>
-              </Pressable>
+              </ScalePressable>
             ))}
           </View>
         </AppCard>
@@ -302,7 +324,7 @@ export default function PeerStudentProfileScreen() {
           {peerListings.length === 0 ? (
             <AppCard variant="surface" padding="md">
               <AppText variant="caption" color="secondary">
-                {fullName.split(' ')[0]} currently has no active listings in NIU Book Exchange.
+                No active Book Exchange listings.
               </AppText>
             </AppCard>
           ) : (
