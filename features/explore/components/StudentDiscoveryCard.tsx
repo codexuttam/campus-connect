@@ -1,14 +1,15 @@
-import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
-import { UserPlus, UserCheck, ShieldCheck, Heart, User } from 'lucide-react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Animated, StyleSheet, Pressable } from 'react-native';
+import { UserPlus, UserCheck, ShieldCheck, Heart } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppAvatar } from '../../../components/ui/AppAvatar';
 import { AppBadge } from '../../../components/ui/AppBadge';
 import { AppButton } from '../../../components/ui/AppButton';
-import { IconButton } from '../../../components/ui/IconButton';
+import { useUIStore } from '../../../store/useUIStore';
 import { StudentProfile } from '../types';
 import { theme } from '../../../theme';
+import { MOTION_SPRING } from '../../../theme/motion';
 
 export interface StudentDiscoveryCardProps {
   student: StudentProfile;
@@ -27,12 +28,30 @@ export const StudentDiscoveryCard: React.FC<StudentDiscoveryCardProps> = ({
 }) => {
   const isConnected = student.connectionStatus === 'connected';
   const isPending = student.connectionStatus === 'pending';
+  const heartScale = useRef(new Animated.Value(1)).current;
+  const prevFollow = useRef(student.isFollowing);
+
+  useEffect(() => {
+    if (student.isFollowing && !prevFollow.current) {
+      heartScale.setValue(0.7);
+      Animated.spring(heartScale, {
+        toValue: 1,
+        ...MOTION_SPRING.pop,
+      }).start();
+    }
+    prevFollow.current = student.isFollowing;
+  }, [student.isFollowing, heartScale]);
 
   return (
-    <AppCard variant="default" padding="md" style={[styles.card, compact && styles.compactCard]}>
-      {/* Top Row: Avatar & Author Info */}
+    <AppCard
+      variant="default"
+      padding="md"
+      onPress={onPress}
+      style={[styles.card, compact && styles.compactCard]}
+    >
+      {/* Top Row: Avatar & Scholar Info */}
       <View style={styles.topRow}>
-        <Pressable onPress={onPress} style={styles.avatarGroup}>
+        <View style={styles.avatarGroup}>
           <AppAvatar
             name={student.user.fullName}
             size="md"
@@ -54,68 +73,52 @@ export const StudentDiscoveryCard: React.FC<StudentDiscoveryCardProps> = ({
             </View>
             <AppText variant="caption" color="secondary" numberOfLines={1}>
               {student.user.courseOrBranch}
-            </AppText>
-            <AppText variant="caption" color="muted" style={styles.metaSub}>
-              {student.user.collegeName}
               {student.user.graduationYear ? ` · '${student.user.graduationYear.slice(-2)}` : ''}
             </AppText>
           </View>
-        </Pressable>
+        </View>
 
         {onToggleFollow && (
-          <IconButton
-            icon={
+          <Pressable
+            onPress={onToggleFollow}
+            hitSlop={8}
+            style={styles.followBtn}
+            accessibilityRole="button"
+            accessibilityLabel={student.isFollowing ? 'Unfollow scholar' : 'Follow scholar'}
+          >
+            <Animated.View style={{ transform: [{ scale: heartScale }] }}>
               <Heart
                 size={16}
                 color={student.isFollowing ? theme.colors.maroon : theme.colors.textMuted}
                 fill={student.isFollowing ? theme.colors.maroon : 'transparent'}
               />
-            }
-            variant="ghost"
-            size="sm"
-            onPress={onToggleFollow}
-            accessibilityLabel={student.isFollowing ? 'Unfollow scholar' : 'Follow scholar'}
-          />
+            </Animated.View>
+          </Pressable>
         )}
       </View>
 
-      {/* Bio Snippet if available and not compact */}
       {!compact && student.bio ? (
-        <Pressable onPress={onPress}>
-          <AppText variant="bodySmall" color="secondary" numberOfLines={2} style={styles.bio}>
-            {student.bio}
-          </AppText>
-        </Pressable>
+        <AppText variant="bodySmall" color="secondary" numberOfLines={2} style={styles.bio}>
+          {student.bio}
+        </AppText>
       ) : null}
 
-      {/* Up to Three Skill Tags */}
       <View style={styles.skillsRow}>
         {student.skills.slice(0, 3).map((skill, idx) => (
-          <AppBadge
-            key={idx}
-            label={skill}
-            variant="neutral"
-            size="sm"
-          />
+          <AppBadge key={idx} label={skill} variant="neutral" size="sm" />
         ))}
       </View>
 
-      {/* Bottom Footer: Mutuals & Connect CTA */}
+      {/* Minimal Footer: Mutuals & Connect CTA */}
       <View style={styles.footerRow}>
         <AppText variant="caption" color="muted" style={styles.mutualText}>
           {student.mutualConnections > 0
-            ? `${student.mutualConnections} mutual connections`
-            : 'Same college cohort'}
+            ? `${student.mutualConnections} mutuals`
+            : 'NIU Cohort'}
         </AppText>
 
         <AppButton
-          title={
-            isConnected
-              ? 'Connected'
-              : isPending
-              ? 'Pending'
-              : 'Connect'
-          }
+          title={isConnected ? 'Connected' : isPending ? 'Pending' : 'Connect'}
           variant={isConnected ? 'secondary' : isPending ? 'outline' : 'primary'}
           size="sm"
           leadingIcon={
@@ -128,7 +131,14 @@ export const StudentDiscoveryCard: React.FC<StudentDiscoveryCardProps> = ({
               />
             )
           }
-          onPress={onToggleConnect}
+          onPress={() => {
+            onToggleConnect();
+            if (!isConnected && !isPending) {
+              useUIStore
+                .getState()
+                .showToast(`Invite sent to ${student.user.fullName.split(' ')[0]}`, 'success');
+            }
+          }}
           style={styles.connectButton}
         />
       </View>
@@ -142,7 +152,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.card,
   },
   compactCard: {
-    width: 250,
+    width: 244,
     marginRight: 10,
     marginBottom: 0,
   },
@@ -166,9 +176,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  metaSub: {
-    fontSize: 11,
-    marginTop: 1,
+  followBtn: {
+    padding: 4,
   },
   bio: {
     lineHeight: 18,
@@ -184,7 +193,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.borderSubtle,
     paddingTop: theme.spacing.xs,
   },
@@ -194,7 +203,7 @@ const styles = StyleSheet.create({
     marginRight: theme.spacing.sm,
   },
   connectButton: {
-    minWidth: 92,
+    minWidth: 88,
     height: 32,
   },
 });
