@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { TrendingUp } from 'lucide-react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { AppCard } from '../../../components/ui/AppCard';
 import { AppBadge } from '../../../components/ui/AppBadge';
+import { Reveal } from '../../../components/motion';
 import { TrendingTopic } from '../types';
 import { theme } from '../../../theme';
 
@@ -21,14 +22,9 @@ export const TrendingSection: React.FC<TrendingSectionProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <View style={styles.titleRow}>
-          <TrendingUp size={13} color={theme.colors.maroon} />
-          <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
-            TRENDING ON CAMPUS
-          </AppText>
-        </View>
-        <AppText variant="caption" color="muted" style={styles.subHeader}>
-          Active debates & notices
+        <TrendingUp size={13} color={theme.colors.maroon} />
+        <AppText variant="captionMedium" color="secondary" style={styles.sectionKicker}>
+          TRENDING
         </AppText>
       </View>
 
@@ -37,17 +33,18 @@ export const TrendingSection: React.FC<TrendingSectionProps> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollList}
       >
-        {topics.map((item) => (
-          <Pressable
-            key={item.id}
-            onPress={() => onSelectTopic?.(item)}
-            style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
-          >
-            <AppCard variant="surface" padding="sm" style={styles.card}>
+        {topics.map((item, idx) => (
+          <Reveal key={item.id} index={idx} delay={25 + idx * 40} distance={8}>
+            <AppCard
+              variant="surface"
+              padding="sm"
+              onPress={onSelectTopic ? () => onSelectTopic(item) : undefined}
+              style={styles.card}
+            >
               <View style={styles.badgeRow}>
                 <AppBadge label={item.category} variant="neutral" size="sm" />
-                <AppText variant="caption" color="secondary" style={styles.postCount}>
-                  {item.postCount} posts
+                <AppText variant="caption" color="muted" style={styles.postCount}>
+                  {item.postCount}
                 </AppText>
               </View>
               <AppText variant="bodySmallMedium" color="primary" numberOfLines={1} style={styles.title}>
@@ -57,7 +54,7 @@ export const TrendingSection: React.FC<TrendingSectionProps> = ({
                 {item.tag}
               </AppText>
             </AppCard>
-          </Pressable>
+          </Reveal>
         ))}
       </ScrollView>
     </View>
@@ -70,35 +67,21 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 5,
     paddingHorizontal: theme.spacing.screenPadding,
     marginBottom: theme.spacing.xs,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
   },
   sectionKicker: {
     fontSize: 10,
     letterSpacing: theme.letterSpacing.wider,
   },
-  subHeader: {
-    fontSize: 11,
-  },
   scrollList: {
     paddingHorizontal: theme.spacing.screenPadding,
     gap: 10,
   },
-  pressable: {
-    borderRadius: theme.radius.md,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
   card: {
-    width: 175,
+    width: 170,
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.border,
