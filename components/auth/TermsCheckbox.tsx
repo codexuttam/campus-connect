@@ -1,7 +1,8 @@
-import React from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Pressable, View, StyleSheet } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { theme } from '../../theme';
+import { MOTION_SPRING } from '../../theme/motion';
 import { AppText } from '../ui/AppText';
 
 export interface TermsCheckboxProps {
@@ -19,6 +20,18 @@ export const TermsCheckbox: React.FC<TermsCheckboxProps> = ({
   children,
   hasError = false,
 }) => {
+  const checkScale = useRef(new Animated.Value(checked ? 1 : 0.6)).current;
+
+  useEffect(() => {
+    if (checked) {
+      checkScale.setValue(0.55);
+      Animated.spring(checkScale, {
+        toValue: 1,
+        ...MOTION_SPRING.pop,
+      }).start();
+    }
+  }, [checked, checkScale]);
+
   return (
     <Pressable
       onPress={() => onToggle(!checked)}
@@ -27,11 +40,12 @@ export const TermsCheckbox: React.FC<TermsCheckboxProps> = ({
       accessibilityState={{ checked }}
       hitSlop={8}
     >
-      <View
+      <Animated.View
         style={[
           styles.checkbox,
           checked && styles.checkboxChecked,
           hasError && styles.checkboxError,
+          checked && { transform: [{ scale: checkScale }] },
         ]}
       >
         {checked ? (
@@ -41,7 +55,7 @@ export const TermsCheckbox: React.FC<TermsCheckboxProps> = ({
             strokeWidth={theme.icons.strokeWidth.bold}
           />
         ) : null}
-      </View>
+      </Animated.View>
       <View style={styles.textContainer}>
         {children ? (
           children
@@ -65,7 +79,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: theme.radius.xs,
-    borderWidth: 1.5,
+    borderWidth: 1.4,
     borderColor: theme.colors.borderStrong,
     backgroundColor: theme.colors.card,
     alignItems: 'center',
@@ -87,4 +101,3 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 });
-
