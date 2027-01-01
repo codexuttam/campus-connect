@@ -17,7 +17,7 @@ export const ProductStatusBadge: React.FC<ProductStatusBadgeProps> = ({
   style,
 }) => {
   if (status === 'active') {
-    return null; // By default active items don't need a loud status badge
+    return null;
   }
 
   const isSold = status === 'sold';
@@ -63,19 +63,19 @@ const styles = StyleSheet.create({
   },
   badgeMd: {
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 3.5,
   },
   soldBadge: {
-    backgroundColor: '#302B28',
+    backgroundColor: '#202027',
   },
   reservedBadge: {
     backgroundColor: theme.colors.warningLight,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.warning,
   },
   draftBadge: {
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.border,
   },
   text: {
@@ -93,4 +93,3 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 });
-
