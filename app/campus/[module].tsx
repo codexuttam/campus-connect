@@ -36,6 +36,7 @@ import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppBadge } from '../../components/ui/AppBadge';
 import { AppButton } from '../../components/ui/AppButton';
 import {
+  AnimatedChip,
   NiuCrestMark,
   PageTransitionView,
   Reveal,
@@ -43,6 +44,7 @@ import {
   HolographicSheen,
   ArchitecturalGridBackdrop,
   AnimatedProgressBar,
+  SlidingSegmentedControl,
 } from '../../components/motion';
 import { useUIStore } from '../../store/useUIStore';
 import { theme } from '../../theme';
@@ -237,22 +239,18 @@ export default function CampusModuleScreen() {
           const Icon = tab.icon;
           const isSelected = activeModule === tab.id;
           return (
-            <Pressable
+            <AnimatedChip
               key={tab.id}
+              label={tab.label}
+              selected={isSelected}
+              leadingIcon={
+                <Icon
+                  size={13}
+                  color={isSelected ? '#FFFFFF' : theme.colors.textSecondary}
+                />
+              }
               onPress={() => setActiveModule(tab.id)}
-              style={[styles.moduleChip, isSelected && styles.moduleChipActive]}
-            >
-              <Icon
-                size={14}
-                color={isSelected ? '#FFFFFF' : theme.colors.textSecondary}
-              />
-              <AppText
-                variant="captionMedium"
-                style={isSelected ? styles.moduleChipTextActive : styles.moduleChipText}
-              >
-                {tab.label}
-              </AppText>
-            </Pressable>
+            />
           );
         })}
       </ScrollView>
@@ -935,28 +933,15 @@ export default function CampusModuleScreen() {
         {activeModule === 'communities' && (
           <View>
             <View style={styles.subTabsBar}>
-              <Pressable
-                onPress={() => setCommSubTab('list')}
-                style={[styles.subTabBtn, commSubTab === 'list' && styles.subTabBtnActive]}
-              >
-                <AppText
-                  variant="captionMedium"
-                  style={commSubTab === 'list' ? styles.subTabTextActive : styles.subTabText}
-                >
-                  All NIU Communities (128)
-                </AppText>
-              </Pressable>
-              <Pressable
-                onPress={() => setCommSubTab('create')}
-                style={[styles.subTabBtn, commSubTab === 'create' && styles.subTabBtnActive]}
-              >
-                <AppText
-                  variant="captionMedium"
-                  style={commSubTab === 'create' ? styles.subTabTextActive : styles.subTabText}
-                >
-                  + Create Community
-                </AppText>
-              </Pressable>
+              <SlidingSegmentedControl
+                options={[
+                  { id: 'list', label: 'Communities (128)' },
+                  { id: 'create', label: '+ Launch Club' },
+                ]}
+                selectedId={commSubTab}
+                onSelect={setCommSubTab}
+                style={{ flex: 1 }}
+              />
             </View>
 
             {commSubTab === 'list' ? (
@@ -1053,7 +1038,7 @@ export default function CampusModuleScreen() {
                     setNewCommName('');
                     setNewCommDesc('');
                     setCommSubTab('list');
-                    showAlert('Community Created', 'Your community has been published to NIU Connect.');
+                    useUIStore.getState().showToast('Community published to NIU Connect', 'success');
                   }}
                 />
               </View>
@@ -1109,10 +1094,9 @@ export default function CampusModuleScreen() {
                     onPress={() => {
                       if (hasApplied) return;
                       setAppliedJobRoles([...appliedJobRoles, job.role]);
-                      showAlert(
-                        'Application Submitted',
-                        `Your verified NIU ERP profile has been submitted for ${job.role}.`
-                      );
+                      useUIStore
+                        .getState()
+                        .showToast(`ERP profile submitted for ${job.role}`, 'success');
                     }}
                   />
                 </View>
@@ -1139,23 +1123,15 @@ export default function CampusModuleScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ gap: 8, marginTop: 10 }}
               >
-                {(['All', 'PYQs', 'Slides', 'AI/ML', 'Saved'] as const).map((cat) => {
-                  const active = resourceFilter === cat;
-                  return (
-                    <Pressable
-                      key={cat}
-                      onPress={() => setResourceFilter(cat)}
-                      style={[styles.subTabChip, active && styles.subTabChipActive]}
-                    >
-                      <AppText
-                        variant="captionMedium"
-                        style={{ color: active ? '#FFFFFF' : theme.colors.textSecondary }}
-                      >
-                        {cat}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
+                {(['All', 'PYQs', 'Slides', 'AI/ML', 'Saved'] as const).map((cat) => (
+                  <AnimatedChip
+                    key={cat}
+                    label={cat}
+                    selected={resourceFilter === cat}
+                    compact
+                    onPress={() => setResourceFilter(cat)}
+                  />
+                ))}
               </ScrollView>
             </View>
 
@@ -1202,24 +1178,32 @@ export default function CampusModuleScreen() {
                     </AppText>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <AppButton
-                        title="Open in Reader"
+                        title="Open Reader"
                         variant="primary"
                         size="sm"
                         onPress={() =>
-                          showAlert('Resource Opened', `Loaded "${res.title}" in your NIU Academic Reader.`)
+                          useUIStore
+                            .getState()
+                            .showToast(`Opened "${res.title}"`, 'info')
                         }
                       />
                       <AppButton
                         title={isSaved ? 'Saved ✓' : 'Bookmark'}
                         variant={isSaved ? 'secondary' : 'outline'}
                         size="sm"
-                        onPress={() =>
+                        onPress={() => {
                           setSavedResourceTitles((prev) =>
                             prev.includes(res.title)
                               ? prev.filter((t) => t !== res.title)
                               : [...prev, res.title]
-                          )
-                        }
+                          );
+                          useUIStore
+                            .getState()
+                            .showToast(
+                              isSaved ? 'Removed bookmark' : 'Saved to repository',
+                              'info'
+                            );
+                        }}
                       />
                     </View>
                   </View>
@@ -1245,22 +1229,15 @@ export default function CampusModuleScreen() {
 
             {showLostFoundForm && (
               <View style={styles.featureCard}>
-                <View style={[styles.subTabsBar, { marginBottom: 10 }]}>
-                  {(['Lost', 'Found'] as const).map((t) => (
-                    <Pressable
-                      key={t}
-                      onPress={() => setLfType(t)}
-                      style={[styles.subTabBtn, lfType === t && styles.subTabBtnActive]}
-                    >
-                      <AppText
-                        variant="captionMedium"
-                        style={lfType === t ? styles.subTabTextActive : styles.subTabText}
-                      >
-                        {t} Item
-                      </AppText>
-                    </Pressable>
-                  ))}
-                </View>
+                <SlidingSegmentedControl
+                  options={[
+                    { id: 'Lost', label: 'Lost Item' },
+                    { id: 'Found', label: 'Found Item' },
+                  ]}
+                  selectedId={lfType}
+                  onSelect={setLfType}
+                  style={{ marginBottom: 12 }}
+                />
                 <TextInput
                   style={styles.input}
                   placeholder="Item description (e.g. Blue HP Laptop Charger)"
