@@ -6,3 +6,5 @@ export * from './SlidingSegmentedControl';
 export * from './ScrollTopButton';
 export * from './AnimatedChip';
 export * from './CharacterRing';
+export * from './ShakeView';
+export * from './LiveVerificationStrip';
