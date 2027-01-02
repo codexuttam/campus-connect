@@ -21,6 +21,7 @@
     "features/campus/utils/**/*.ts",
     "features/admin/data/**/*.ts",
     "features/admin/types/**/*.ts",
-    "features/admin/utils/csvFormat.ts"
+    "features/admin/utils/csvFormat.ts",
+    "services/security.ts"
   ]
 }
