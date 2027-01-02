@@ -31,6 +31,8 @@ import {
   X,
   Download,
   ArrowLeft,
+  Lock,
+  Delete,
 } from 'lucide-react-native';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { AppText } from '../components/ui/AppText';
@@ -40,16 +42,21 @@ import { AppButton } from '../components/ui/AppButton';
 import {
   AnimatedChip,
   AnimatedProgressBar,
+  ArchitecturalGridBackdrop,
   NiuCrestMark,
   KineticPulseDot,
   PageTransitionView,
   Reveal,
+  ScalePressable,
+  ShakeView,
   AnimatedCounter,
   AnimatedBarColumn,
   AnimatedDonutGauge,
   SlidingSegmentedControl,
 } from '../components/motion';
 import { parseCapacityRatio } from '../features/campus/utils/capacity';
+import { useAuth } from '../hooks/useAuth';
+import { SlidingRateLimiter, isDevRuntime } from '../services/security';
 import { useUIStore } from '../store/useUIStore';
 import { theme } from '../theme';
 import { showAlert } from '../services/dialog';
@@ -79,10 +86,23 @@ const ADMIN_NAV: { id: AdminSection; label: string; icon: any }[] = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
+const ADMIN_STEP_UP_PIN = '2427';
+const adminPinLimiter = new SlidingRateLimiter({
+  maxAttempts: 4,
+  windowMs: 120_000,
+  lockoutMs: 60_000,
+});
+
 export default function AdminPortalScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 920;
+  const { role, isOrganizerOrAdmin, switchDevRole } = useAuth();
+
+  const [isGateUnlocked, setIsGateUnlocked] = useState(false);
+  const [pinEntry, setPinEntry] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [shakeCount, setShakeCount] = useState(0);
 
   const [section, setSection] = useState<AdminSection>('dashboard');
   const [users, setUsers] = useState(INITIAL_USERS);
@@ -300,6 +320,218 @@ export default function AdminPortalScreen() {
     }
   };
 
+  const handlePinDigit = (digit: string) => {
+    const status = adminPinLimiter.check('admin-gate');
+    if (!status.allowed) {
+      setPinError(`Locked · Retry in ${status.retryAfterSeconds}s`);
+      setShakeCount((c) => c + 1);
+      return;
+    }
+
+    if (pinEntry.length >= 4) return;
+    const nextPin = `${pinEntry}${digit}`;
+    setPinEntry(nextPin);
+    setPinError(null);
+
+    if (nextPin.length === 4) {
+      if (isDevRuntime() && nextPin === ADMIN_STEP_UP_PIN) {
+        adminPinLimiter.reset('admin-gate');
+        setIsGateUnlocked(true);
+        setPinEntry('');
+        appendAudit('Unlocked Admin Step-Up Gate', `Role: ${role.toUpperCase()}`);
+        useUIStore.getState().showToast('Admin clearance verified', 'success');
+      } else {
+        const after = adminPinLimiter.recordFailure('admin-gate');
+        setPinEntry('');
+        setShakeCount((c) => c + 1);
+        setPinError(
+          after.allowed
+            ? `Invalid passcode · ${after.remainingAttempts} tries left`
+            : `Gate locked for ${after.retryAfterSeconds}s`
+        );
+      }
+    }
+  };
+
+  if (!isOrganizerOrAdmin || !isGateUnlocked) {
+    return (
+      <ScreenContainer safeTop padded style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 }}>
+          <Reveal distance={12} scaleIn style={{ width: '100%', maxWidth: 380 }}>
+            <ShakeView trigger={shakeCount}>
+              <View
+                style={[
+                  styles.panelCard,
+                  {
+                    position: 'relative',
+                    overflow: 'hidden',
+                    alignItems: 'center',
+                    paddingVertical: 26,
+                    paddingHorizontal: 22,
+                    gap: 12,
+                  },
+                ]}
+              >
+                <ArchitecturalGridBackdrop opacity={0.045} />
+                <NiuCrestMark size={34} />
+
+                {!isOrganizerOrAdmin ? (
+                  <>
+                    <AppBadge label={`ROLE · ${role.toUpperCase()}`} variant="maroon" size="sm" />
+                    <AppText variant="h2" serif color="primary" align="center">
+                      Restricted Portal
+                    </AppText>
+                    <AppText variant="caption" color="secondary" align="center">
+                      Admin or Organizer RBAC clearance is required to access NIU governance tools.
+                    </AppText>
+
+                    {isDevRuntime() && (
+                      <View style={{ alignItems: 'center', gap: 6, marginTop: 4 }}>
+                        <AppText variant="caption" color="muted">
+                          DEV RBAC PREVIEW
+                        </AppText>
+                        <View style={{ flexDirection: 'row', gap: 6 }}>
+                          {(['student', 'organizer', 'admin'] as const).map((r) => (
+                            <AnimatedChip
+                              key={r}
+                              label={r.charAt(0).toUpperCase() + r.slice(1)}
+                              selected={role === r}
+                              compact
+                              onPress={() => switchDevRole(r)}
+                            />
+                          ))}
+                        </View>
+                      </View>
+                    )}
+
+                    <AppButton
+                      title="Return to Dashboard"
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                      onPress={() => router.replace('/(tabs)')}
+                      style={{ marginTop: 6 }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Lock size={13} color={theme.colors.maroon} />
+                      <AppText
+                        variant="captionMedium"
+                        style={{ color: theme.colors.maroon, letterSpacing: 1 }}
+                      >
+                        STEP-UP VERIFICATION
+                      </AppText>
+                    </View>
+                    <AppText variant="h2" serif color="primary" align="center">
+                      Admin Passcode
+                    </AppText>
+                    <AppText variant="caption" color="secondary" align="center">
+                      Enter 4-digit institutional clearance PIN
+                      {isDevRuntime() ? ' (Dev · 2427)' : ''}
+                    </AppText>
+
+                    {/* 4 Tactile PIN Dots */}
+                    <View style={{ flexDirection: 'row', gap: 14, marginVertical: 6 }}>
+                      {[0, 1, 2, 3].map((slot) => {
+                        const filled = pinEntry.length > slot;
+                        return (
+                          <View
+                            key={slot}
+                            style={{
+                              width: 13,
+                              height: 13,
+                              borderRadius: 6.5,
+                              backgroundColor: filled
+                                ? theme.colors.maroon
+                                : theme.colors.surface,
+                              borderWidth: 1,
+                              borderColor: filled
+                                ? theme.colors.maroon
+                                : theme.colors.borderStrong,
+                            }}
+                          />
+                        );
+                      })}
+                    </View>
+
+                    {pinError ? (
+                      <AppText variant="captionMedium" style={{ color: theme.colors.error }}>
+                        {pinError}
+                      </AppText>
+                    ) : null}
+
+                    {/* Minimal 3x4 Keypad */}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        width: 228,
+                        gap: 10,
+                        marginTop: 4,
+                      }}
+                    >
+                      {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(
+                        (key) => (
+                          <ScalePressable
+                            key={key}
+                            pressedScale={0.91}
+                            onPress={() => {
+                              if (key === 'C') {
+                                setPinEntry('');
+                                setPinError(null);
+                              } else if (key === '⌫') {
+                                setPinEntry((prev) => prev.slice(0, -1));
+                              } else {
+                                handlePinDigit(key);
+                              }
+                            }}
+                            contentStyle={{
+                              width: 66,
+                              height: 46,
+                              borderRadius: theme.radius.md,
+                              backgroundColor: theme.colors.surface,
+                              borderWidth: StyleSheet.hairlineWidth,
+                              borderColor: theme.colors.border,
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            {key === '⌫' ? (
+                              <Delete size={16} color={theme.colors.textSecondary} />
+                            ) : (
+                              <AppText
+                                variant="bodyMedium"
+                                color={key === 'C' ? 'secondary' : 'primary'}
+                              >
+                                {key}
+                              </AppText>
+                            )}
+                          </ScalePressable>
+                        )
+                      )}
+                    </View>
+
+                    <Pressable
+                      onPress={() => router.back()}
+                      style={{ marginTop: 8, paddingVertical: 4 }}
+                    >
+                      <AppText variant="captionMedium" color="secondary">
+                        Cancel
+                      </AppText>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            </ShakeView>
+          </Reveal>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer safeTop padded={false} style={styles.container}>
       {/* Top Admin Header */}
@@ -323,6 +555,18 @@ export default function AdminPortalScreen() {
         </View>
 
         <View style={styles.topHeaderActions}>
+          <Pressable
+            onPress={() => {
+              setIsGateUnlocked(false);
+              useUIStore.getState().showToast('Admin portal locked', 'info');
+            }}
+            style={[styles.switchBtn, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}
+          >
+            <Lock size={12} color={theme.colors.maroon} />
+            <AppText variant="captionMedium" color="primary">
+              Lock
+            </AppText>
+          </Pressable>
           <Pressable
             onPress={() => router.push('/landing')}
             style={styles.switchBtn}
