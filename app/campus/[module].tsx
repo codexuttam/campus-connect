@@ -41,6 +41,7 @@ import {
   PageTransitionView,
   Reveal,
   KineticPulseDot,
+  LiveVerificationStrip,
   HolographicSheen,
   ArchitecturalGridBackdrop,
   AnimatedProgressBar,
@@ -1470,6 +1471,11 @@ export default function CampusModuleScreen() {
                     </AppText>
                   </View>
                 </View>
+
+                <LiveVerificationStrip
+                  seed={`pass:${activePassEvent.id}:NIU-24-14789`}
+                  label="LIVE CHECK-IN CODE"
+                />
 
                 <View style={styles.passBarcodeBox}>
                   <View style={styles.passBarcodeStrip}>
