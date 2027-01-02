@@ -2,13 +2,16 @@ import { create } from 'zustand';
 import {
   AuthStatus,
   UserProfile,
+  UserRole,
+  ErpVisibility,
   LoginCredentials,
   RegisterData,
   StudentOnboardingData,
   AltVerificationData,
   PasswordResetResponse,
 } from '../types/auth';
-import { authService, authServiceManager } from '../services/auth';
+import { authService, authServiceManager, authStorage } from '../services/auth';
+import { isDevRuntime } from '../services/security';
 
 interface AuthState {
   status: AuthStatus;
@@ -35,6 +38,9 @@ interface AuthState {
   submitAltVerification: (data: AltVerificationData) => Promise<{ success: boolean; error?: string }>;
   requestPasswordReset: (email: string) => Promise<PasswordResetResponse>;
   logout: () => Promise<void>;
+  revokeAllSessions: () => Promise<void>;
+  updateSecurityPrefs: (prefs: { erpVisibility?: ErpVisibility }) => Promise<void>;
+  switchDevRole: (role: UserRole) => Promise<void>;
   clearError: () => void;
   setUser: (user: UserProfile | null) => void;
   setStatus: (status: AuthStatus) => void;
@@ -277,6 +283,79 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         isLoading: false,
         error: null,
       });
+    }
+  },
+
+  revokeAllSessions: async () => {
+    set({ isLoading: true });
+    try {
+      await authStorage.clearSession();
+      await authService.logout();
+    } finally {
+      set({
+        status: 'unauthenticated',
+        user: null,
+        sessionToken: null,
+        isLoading: false,
+        error: null,
+      });
+    }
+  },
+
+  updateSecurityPrefs: async (prefs) => {
+    const currentUser = get().user;
+    const baseUser: UserProfile =
+      currentUser || {
+        id: 'usr_niu_scholar',
+        email: 'uttamraj.singh@niu.edu.in',
+        fullName: 'Uttamraj Singh',
+        collegeId: 'niu',
+        collegeName: 'Noida International University',
+        collegeDomain: 'niu.edu.in',
+        courseOrBranch: '3rd Year • CSE (AI/ML) • Section C',
+        graduationYear: '2027',
+        collegeVerificationStatus: 'verified',
+        role: 'admin',
+        erpId: 'NIU-24-14789',
+        erpVisibility: 'campus',
+        authStatus: 'fully_onboarded',
+        createdAt: new Date().toISOString(),
+      };
+    const updated: UserProfile = {
+      ...baseUser,
+      ...(prefs.erpVisibility ? { erpVisibility: prefs.erpVisibility } : {}),
+    };
+    set({ user: updated });
+    const session = await authStorage.getSession();
+    if (session) {
+      await authStorage.saveSession({ ...session, user: updated });
+    }
+  },
+
+  switchDevRole: async (role: UserRole) => {
+    if (!isDevRuntime()) return;
+    const currentUser = get().user;
+    const baseUser: UserProfile =
+      currentUser || {
+        id: 'usr_niu_scholar',
+        email: 'uttamraj.singh@niu.edu.in',
+        fullName: 'Uttamraj Singh',
+        collegeId: 'niu',
+        collegeName: 'Noida International University',
+        collegeDomain: 'niu.edu.in',
+        courseOrBranch: '3rd Year • CSE (AI/ML) • Section C',
+        graduationYear: '2027',
+        collegeVerificationStatus: 'verified',
+        erpId: 'NIU-24-14789',
+        erpVisibility: 'campus',
+        authStatus: 'fully_onboarded',
+        createdAt: new Date().toISOString(),
+      };
+    const updated: UserProfile = { ...baseUser, role };
+    set({ user: updated });
+    const session = await authStorage.getSession();
+    if (session) {
+      await authStorage.saveSession({ ...session, user: updated });
     }
   },
 

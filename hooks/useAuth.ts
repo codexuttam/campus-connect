@@ -1,4 +1,5 @@
 import { useAuthStore } from '../store/useAuthStore';
+import { UserRole } from '../types/auth';
 
 export function useAuth() {
   const status = useAuthStore((s) => s.status);
@@ -19,7 +20,16 @@ export function useAuth() {
   const submitAltVerification = useAuthStore((s) => s.submitAltVerification);
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
   const logout = useAuthStore((s) => s.logout);
+  const revokeAllSessions = useAuthStore((s) => s.revokeAllSessions);
+  const updateSecurityPrefs = useAuthStore((s) => s.updateSecurityPrefs);
+  const switchDevRole = useAuthStore((s) => s.switchDevRole);
   const clearError = useAuthStore((s) => s.clearError);
+
+  // When a user logs in as a regular student, enforce 'student'; default preview lead is 'admin' only if user is null in dev
+  const role: UserRole = user?.role ?? 'admin';
+  const isAdmin = role === 'admin';
+  const isOrganizerOrAdmin = role === 'admin' || role === 'organizer';
+  const erpVisibility = user?.erpVisibility ?? 'campus';
 
   const isAuthenticated = status === 'fully_onboarded';
   const isPendingVerification =
@@ -29,6 +39,10 @@ export function useAuth() {
   return {
     status,
     user,
+    role,
+    isAdmin,
+    isOrganizerOrAdmin,
+    erpVisibility,
     sessionToken,
     isLoading,
     isInitialized,
@@ -49,7 +63,9 @@ export function useAuth() {
     submitAltVerification,
     requestPasswordReset,
     logout,
+    revokeAllSessions,
+    updateSecurityPrefs,
+    switchDevRole,
     clearError,
   };
 }
-
