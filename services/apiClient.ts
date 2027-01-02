@@ -1,4 +1,7 @@
+import { Platform } from 'react-native';
 import { useAuthStore } from '../store/useAuthStore';
+import { authStorage } from './auth/storage';
+import { generateSecureId, sanitizeExternalUrl } from './security';
 
 export class ApiError extends Error {
   status: number;
@@ -21,26 +24,42 @@ export interface RequestOptions extends Omit<RequestInit, 'body' | 'headers'> {
   skipAuth?: boolean;
 }
 
-const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/+$/, '');
-const DEFAULT_TIMEOUT_MS = 12000;
+const RAW_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/+$/, '');
+const VALIDATED_BASE_URL = RAW_BASE_URL
+  ? sanitizeExternalUrl(RAW_BASE_URL, { allowHttpInDev: true })?.replace(/\/+$/, '') || ''
+  : '';
+const DEFAULT_TIMEOUT_MS = 12_000;
 
 class ApiClient {
-  /** True when a remote backend URL is configured via EXPO_PUBLIC_API_URL. */
+  /** True when a remote HTTPS backend URL is configured via EXPO_PUBLIC_API_URL. */
   get isConfigured(): boolean {
-    return API_BASE_URL.length > 0;
+    return VALIDATED_BASE_URL.length > 0;
   }
 
   get baseUrl(): string {
-    return API_BASE_URL;
+    return VALIDATED_BASE_URL;
   }
 
   async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    if (RAW_BASE_URL.length > 0 && VALIDATED_BASE_URL.length === 0) {
+      throw new ApiError(
+        'Insecure API URL rejected. HTTPS transport is required outside localhost development.',
+        400,
+        'INSECURE_TRANSPORT'
+      );
+    }
+
     if (!this.isConfigured) {
       throw new ApiError(
         'Backend API URL is not configured (set EXPO_PUBLIC_API_URL).',
         503,
         'BACKEND_UNCONFIGURED'
       );
+    }
+
+    // Block path traversal or protocol-relative injection
+    if (!path || path.includes('..') || path.startsWith('//') || /^https?:/i.test(path)) {
+      throw new ApiError('Invalid API request path.', 400, 'INVALID_PATH');
     }
 
     const {
@@ -56,6 +75,8 @@ class ApiClient {
 
     const requestHeaders: Record<string, string> = {
       Accept: 'application/json',
+      'X-Request-ID': generateSecureId('req', 8),
+      'X-Client-Platform': Platform.OS,
       ...headers,
     };
 
@@ -64,14 +85,20 @@ class ApiClient {
     }
 
     if (!skipAuth) {
-      const token = useAuthStore.getState().sessionToken;
+      const liveSession = await authStorage.getSession();
+      const token = liveSession?.token || useAuthStore.getState().sessionToken;
+      if (useAuthStore.getState().sessionToken && !liveSession) {
+        // Stored session expired or failed integrity check -> force clean logout
+        await useAuthStore.getState().logout();
+        throw new ApiError('Session expired. Please sign in again.', 401, 'SESSION_EXPIRED');
+      }
       if (token) {
         requestHeaders.Authorization = `Bearer ${token}`;
       }
     }
 
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-    const url = `${API_BASE_URL}${normalizedPath}`;
+    const url = `${VALIDATED_BASE_URL}${normalizedPath}`;
 
     try {
       const response = await fetch(url, {
