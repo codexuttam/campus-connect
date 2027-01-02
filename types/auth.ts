@@ -22,6 +22,10 @@ export type CollegeVerificationStatus =
   | 'pending_admin_review'
   | 'verified';
 
+export type UserRole = 'student' | 'organizer' | 'admin';
+
+export type ErpVisibility = 'campus' | 'connections' | 'private';
+
 export interface CollegeInfo {
   id: string;
   name: string;
@@ -45,6 +49,9 @@ export interface UserProfile {
   courseOrBranch?: string;
   graduationYear?: string;
   collegeVerificationStatus: CollegeVerificationStatus;
+  role?: UserRole;
+  erpId?: string;
+  erpVisibility?: ErpVisibility;
   altVerificationReason?: string;
   altVerificationDocName?: string;
   authStatus: AuthStatus;
@@ -54,6 +61,8 @@ export interface UserProfile {
 
 export interface UserSession {
   token: string;
+  sessionId?: string;
+  issuedAt?: number;
   refreshToken?: string;
   expiresAt: number;
   user: UserProfile;
