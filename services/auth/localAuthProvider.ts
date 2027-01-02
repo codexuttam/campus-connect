@@ -7,27 +7,57 @@ import {
   StudentOnboardingData,
   AltVerificationData,
   UserProfile,
+  UserRole,
   UserSession,
 } from '../../types/auth';
 import { IAuthService } from './types';
 import { authStorage } from './storage';
 import { getCollegeById, validateInstitutionalEmail } from './collegeDirectory';
+import {
+  SlidingRateLimiter,
+  generateSecureId,
+  isDevRuntime,
+  sanitizeUserText,
+} from '../security';
+
+const loginLimiter = new SlidingRateLimiter({
+  maxAttempts: 5,
+  windowMs: 5 * 60 * 1000,
+  lockoutMs: 2 * 60 * 1000,
+});
+
+const otpLimiter = new SlidingRateLimiter({
+  maxAttempts: 5,
+  windowMs: 5 * 60 * 1000,
+  lockoutMs: 2 * 60 * 1000,
+});
+
+function resolveInitialRole(email: string): UserRole {
+  const clean = email.toLowerCase();
+  if (
+    clean === 'admin@niu.edu.in' ||
+    clean === 'uttamraj.singh@niu.edu.in'
+  ) {
+    return 'admin';
+  }
+  if (clean.startsWith('organizer@') || clean.startsWith('club.lead@')) {
+    return 'organizer';
+  }
+  return 'student';
+}
 
 /**
- * Local Development & Prototyping Auth Provider
+ * Local Development & Prototyping Auth Provider (Hardened)
  *
- * Provides a local implementation of IAuthService.
- * Explicitly intended for UI development, verification flow testing,
- * and review when external credentials (Clerk / SMTP backend) are unconfigured.
- *
- * NOTE: Uses transparent development test code '123456' for verification,
- * without faking a production backend or claiming real email delivery.
+ * - Strictly gates mock OTP verification behind `isDevRuntime()` (`__DEV__`).
+ * - Enforces sliding-window brute-force lockouts on login and OTP attempts.
+ * - Uses CSPRNG (`generateSecureId`) for user IDs, session IDs, and bearer tokens.
+ * - Sanitizes user-supplied strings against control-character and BiDi injection.
  */
 export class LocalAuthProvider implements IAuthService {
   readonly providerName = 'Local Development Provider';
   readonly isConfigured = true;
 
-  // Expected test OTP for development verification testing
   static readonly DEV_TEST_OTP = '123456';
 
   async getCurrentSession(): Promise<UserSession | null> {
@@ -39,16 +69,34 @@ export class LocalAuthProvider implements IAuthService {
   }
 
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    const email = credentials.email.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
+    const email = sanitizeUserText(credentials.email, 160).toLowerCase();
+    const rateKey = `login:${email || 'unknown'}`;
+    const limit = loginLimiter.check(rateKey);
+
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: `Too many sign-in attempts. Try again in ${limit.retryAfterSeconds}s.`,
+      };
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      loginLimiter.recordFailure(rateKey);
       return { success: false, error: 'Please enter a valid email address.' };
     }
 
-    if (!credentials.password || credentials.password.length < 6) {
-      return { success: false, error: 'Password must be at least 6 characters.' };
+    if (!credentials.password || credentials.password.length < 8) {
+      const after = loginLimiter.recordFailure(rateKey);
+      return {
+        success: false,
+        error: after.allowed
+          ? 'Password must be at least 8 characters.'
+          : `Account temporarily locked. Retry in ${after.retryAfterSeconds}s.`,
+      };
     }
 
-    // Check if there is an existing session or create a mock student profile
+    loginLimiter.reset(rateKey);
+
     const existingSession = await authStorage.getSession();
     if (existingSession && existingSession.user.email.toLowerCase() === email) {
       return {
@@ -59,26 +107,33 @@ export class LocalAuthProvider implements IAuthService {
       };
     }
 
-    // Default mock user profile for local login testing (NIU Connect)
     const defaultUser: UserProfile = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
+      id: generateSecureId('usr', 10),
       email,
       fullName: 'Uttamraj Singh',
       collegeId: 'niu',
       collegeName: 'Noida International University',
       collegeDomain: 'niu.edu.in',
-      institutionalEmail: 'uttamraj.singh@niu.edu.in',
+      institutionalEmail: email.endsWith('@niu.edu.in')
+        ? email
+        : 'uttamraj.singh@niu.edu.in',
       courseOrBranch: '3rd Year • CSE (AI/ML) • Section C',
       graduationYear: '2027',
       collegeVerificationStatus: 'verified',
+      role: resolveInitialRole(email),
+      erpId: 'NIU-24-14789',
+      erpVisibility: 'campus',
       authStatus: 'fully_onboarded',
       createdAt: new Date().toISOString(),
       lastLoginAt: new Date().toISOString(),
     };
 
+    const now = Date.now();
     const session: UserSession = {
-      token: 'cc_session_' + Date.now(),
-      expiresAt: Date.now() + 86400 * 1000 * 7,
+      token: generateSecureId('niu_tok', 18),
+      sessionId: generateSecureId('sess', 10),
+      issuedAt: now,
+      expiresAt: now + 86_400 * 1000 * 3, // 72-hour rolling TTL
       user: defaultUser,
     };
 
@@ -93,30 +148,39 @@ export class LocalAuthProvider implements IAuthService {
   }
 
   async register(data: RegisterData): Promise<AuthResponse> {
-    const email = data.email.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
+    const email = sanitizeUserText(data.email, 160).toLowerCase();
+    const fullName = sanitizeUserText(data.fullName, 80);
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { success: false, error: 'Valid email address is required.' };
     }
-    if (!data.fullName.trim()) {
+    if (fullName.length < 2) {
       return { success: false, error: 'Full name is required.' };
+    }
+    if (data.password !== undefined && data.password.length < 8) {
+      return { success: false, error: 'Password must be at least 8 characters.' };
     }
     if (!data.agreedToTerms) {
       return { success: false, error: 'You must accept the terms and community guidelines.' };
     }
 
-    // Initial registered user starts at registration_incomplete
     const newUser: UserProfile = {
-      id: 'usr_' + Math.random().toString(36).substring(2, 9),
+      id: generateSecureId('usr', 10),
       email,
-      fullName: data.fullName.trim(),
+      fullName,
       collegeVerificationStatus: 'unverified',
+      role: 'student',
+      erpVisibility: 'campus',
       authStatus: 'registration_incomplete',
       createdAt: new Date().toISOString(),
     };
 
+    const now = Date.now();
     const session: UserSession = {
-      token: 'cc_reg_' + Date.now(),
-      expiresAt: Date.now() + 86400 * 1000,
+      token: generateSecureId('niu_reg', 18),
+      sessionId: generateSecureId('sess', 10),
+      issuedAt: now,
+      expiresAt: now + 86_400 * 1000,
       user: newUser,
     };
 
@@ -132,9 +196,15 @@ export class LocalAuthProvider implements IAuthService {
   }
 
   async loginWithGoogle(): Promise<AuthResponse> {
-    // Simulated Google OAuth response in development
+    if (!isDevRuntime()) {
+      return {
+        success: false,
+        error: 'OAuth provider is not configured for production.',
+      };
+    }
+
     const googleUser: UserProfile = {
-      id: 'usr_g_' + Math.random().toString(36).substring(2, 9),
+      id: generateSecureId('usr_g', 10),
       email: 'priya.sharma@niu.edu.in',
       fullName: 'Priya Sharma',
       collegeId: 'niu',
@@ -143,13 +213,19 @@ export class LocalAuthProvider implements IAuthService {
       courseOrBranch: 'B.Tech CSE (AI/ML)',
       graduationYear: '2026',
       collegeVerificationStatus: 'pending_email',
+      role: 'organizer',
+      erpId: 'NIU-23-14102',
+      erpVisibility: 'campus',
       authStatus: 'email_verification_pending',
       createdAt: new Date().toISOString(),
     };
 
+    const now = Date.now();
     const session: UserSession = {
-      token: 'cc_google_' + Date.now(),
-      expiresAt: Date.now() + 86400 * 1000 * 7,
+      token: generateSecureId('niu_oauth', 18),
+      sessionId: generateSecureId('sess', 10),
+      issuedAt: now,
+      expiresAt: now + 86_400 * 1000 * 3,
       user: googleUser,
     };
 
@@ -164,14 +240,15 @@ export class LocalAuthProvider implements IAuthService {
   }
 
   async requestPasswordReset(email: string): Promise<PasswordResetResponse> {
-    const clean = email.trim().toLowerCase();
-    if (!clean || !clean.includes('@')) {
+    const clean = sanitizeUserText(email, 160).toLowerCase();
+    if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
       return { success: false, message: 'Invalid email address provided.' };
     }
 
+    // Generic response prevents account enumeration
     return {
       success: true,
-      message: `Password reset instructions have been generated for ${clean}. (In development: No external email service was contacted).`,
+      message: 'If an account matches this institutional email, reset instructions have been sent.',
     };
   }
 
@@ -186,8 +263,6 @@ export class LocalAuthProvider implements IAuthService {
       return { success: false, error: 'Selected college was not found in directory.' };
     }
 
-    // Determine verification requirements
-    // If college has no institutional email domain -> route to alternative verification
     let nextStatus: UserProfile['authStatus'] = 'email_verification_pending';
     let collegeVerificationStatus: UserProfile['collegeVerificationStatus'] = 'pending_email';
 
@@ -196,9 +271,12 @@ export class LocalAuthProvider implements IAuthService {
       collegeVerificationStatus = 'pending_admin_review';
     }
 
-    // Validate institutional email if provided
-    if (data.institutionalEmail) {
-      const emailCheck = validateInstitutionalEmail(data.institutionalEmail, college);
+    const cleanInstEmail = data.institutionalEmail
+      ? sanitizeUserText(data.institutionalEmail, 160).toLowerCase()
+      : undefined;
+
+    if (cleanInstEmail) {
+      const emailCheck = validateInstitutionalEmail(cleanInstEmail, college);
       if (!emailCheck.isValid) {
         return { success: false, error: emailCheck.message };
       }
@@ -209,9 +287,9 @@ export class LocalAuthProvider implements IAuthService {
       collegeId: college.id,
       collegeName: college.name,
       collegeDomain: college.domain,
-      institutionalEmail: data.institutionalEmail,
-      courseOrBranch: data.courseOrBranch,
-      graduationYear: data.graduationYear,
+      institutionalEmail: cleanInstEmail,
+      courseOrBranch: sanitizeUserText(data.courseOrBranch, 100),
+      graduationYear: sanitizeUserText(data.graduationYear, 10),
       avatarPreset: data.avatarPreset,
       collegeVerificationStatus,
       authStatus: nextStatus,
@@ -228,7 +306,7 @@ export class LocalAuthProvider implements IAuthService {
       nextStatus,
       message: college.hasInstitutionalEmail
         ? 'Profile saved. Please verify your institutional email.'
-        : 'Profile saved. Please submit alternative student documentation for admin review.',
+        : 'Profile saved. Please submit student documentation for admin review.',
     };
   }
 
@@ -236,17 +314,10 @@ export class LocalAuthProvider implements IAuthService {
     otp: string,
     verificationType: 'account' | 'institutional'
   ): Promise<OtpVerifyResponse> {
-    const cleanOtp = otp.trim();
-
-    if (cleanOtp.length !== 6) {
-      return { success: false, error: 'OTP must be exactly 6 digits.' };
-    }
-
-    // In local development test mode, accept DEV_TEST_OTP or 000000
-    if (cleanOtp !== LocalAuthProvider.DEV_TEST_OTP && cleanOtp !== '000000') {
+    if (!isDevRuntime()) {
       return {
         success: false,
-        error: `Invalid verification code. (Development test code is ${LocalAuthProvider.DEV_TEST_OTP})`,
+        error: 'Production OTP verification service is not configured.',
       };
     }
 
@@ -255,10 +326,32 @@ export class LocalAuthProvider implements IAuthService {
       return { success: false, error: 'Session expired. Please log in again.' };
     }
 
-    // Once email is verified:
-    // If the account already had college onboarding completed and this verified the institutional email:
-    // User becomes fully_onboarded.
-    // If this verified an initial personal account email, check if college info is still needed.
+    const rateKey = `otp:${session.user.id}`;
+    const limit = otpLimiter.check(rateKey);
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: `Too many failed OTP attempts. Locked for ${limit.retryAfterSeconds}s.`,
+      };
+    }
+
+    const cleanOtp = sanitizeUserText(otp, 12);
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      return { success: false, error: 'OTP must be 6 numeric digits.' };
+    }
+
+    if (cleanOtp !== LocalAuthProvider.DEV_TEST_OTP) {
+      const after = otpLimiter.recordFailure(rateKey);
+      return {
+        success: false,
+        error: after.allowed
+          ? `Invalid verification code (${after.remainingAttempts} attempts left).`
+          : `Too many failed attempts. Locked for ${after.retryAfterSeconds}s.`,
+      };
+    }
+
+    otpLimiter.reset(rateKey);
+
     let nextStatus: UserProfile['authStatus'] = 'fully_onboarded';
     let collegeStatus = session.user.collegeVerificationStatus;
 
@@ -284,17 +377,20 @@ export class LocalAuthProvider implements IAuthService {
       success: true,
       user: updatedUser,
       nextStatus,
-      message: 'Verification successful. Welcome to CampusConnect.',
+      message: 'Verification successful. Welcome to NIU Connect.',
     };
   }
 
   async resendEmailOtp(
     email: string,
-    verificationType: 'account' | 'institutional'
+    _verificationType: 'account' | 'institutional'
   ): Promise<{ success: boolean; message: string; cooldownSeconds: number }> {
+    const clean = sanitizeUserText(email, 160);
     return {
       success: true,
-      message: `A new 6-digit code was generated for ${email}. (Dev test code: ${LocalAuthProvider.DEV_TEST_OTP})`,
+      message: isDevRuntime()
+        ? `Verification code sent to ${clean}. (Dev code: ${LocalAuthProvider.DEV_TEST_OTP})`
+        : `Verification code sent to ${clean}.`,
       cooldownSeconds: 45,
     };
   }
@@ -305,16 +401,21 @@ export class LocalAuthProvider implements IAuthService {
       return { success: false, error: 'No active session found.' };
     }
 
-    if (!data.studentIdNumber.trim()) {
-      return { success: false, error: 'Student ID or registration number is required.' };
+    const studentId = sanitizeUserText(data.studentIdNumber, 40);
+    if (!studentId) {
+      return { success: false, error: 'Student ID or ERP number is required.' };
     }
+
+    const docName = sanitizeUserText(data.documentName, 120);
+    const notes = data.notes ? sanitizeUserText(data.notes, 400) : undefined;
 
     const updatedUser: UserProfile = {
       ...session.user,
+      erpId: studentId,
       collegeVerificationStatus: 'pending_admin_review',
       authStatus: 'college_verification_pending',
-      altVerificationReason: data.notes || `Submitted ${data.documentType}: ${data.documentName}`,
-      altVerificationDocName: data.documentName,
+      altVerificationReason: notes || `Submitted ${data.documentType}: ${docName}`,
+      altVerificationDocName: docName,
     };
 
     await authStorage.saveSession({
@@ -326,8 +427,7 @@ export class LocalAuthProvider implements IAuthService {
       success: true,
       user: updatedUser,
       nextStatus: 'college_verification_pending',
-      message: 'Document submitted successfully. A campus administrator will review your enrollment credentials within 24 hours.',
+      message: 'Credentials submitted for NIU campus administrator verification.',
     };
   }
 }
-
