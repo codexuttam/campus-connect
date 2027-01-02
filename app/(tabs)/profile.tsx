@@ -28,6 +28,7 @@ import {
 } from '../../components/ui';
 import { ScreenContainer } from '../../components/common/ScreenContainer';
 import {
+  AnimatedChip,
   Reveal,
   ScalePressable,
   AnimatedProgressBar,
@@ -36,6 +37,7 @@ import {
   ArchitecturalGridBackdrop,
   NiuCrestMark,
   KineticPulseDot,
+  LiveVerificationStrip,
   PageTransitionView,
   SlidingSegmentedControl,
 } from '../../components/motion';
@@ -52,6 +54,8 @@ import {
 } from '../../features/explore/hooks/useExplore';
 import { theme } from '../../theme';
 import { useAuth } from '../../hooks/useAuth';
+import { authStorage, SessionHealthSnapshot } from '../../services/auth/storage';
+import { isDevRuntime } from '../../services/security';
 import { useUIStore } from '../../store/useUIStore';
 
 const PROFILE_PREFS_KEY = 'niuconnect.profilePrefs.v2';
@@ -61,7 +65,15 @@ const DEFAULT_SKILLS = ['AI / ML', 'React Native', 'NIU Coding Club', 'Hackathon
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const {
+    user,
+    role,
+    erpVisibility,
+    logout,
+    revokeAllSessions,
+    updateSecurityPrefs,
+    switchDevRole,
+  } = useAuth();
   const { data: myActiveListings = [] } = useMyListings('active');
   const { data: savedListings = [] } = useSavedListings();
   const { data: blockedSellers = [] } = useBlockedSellers();
@@ -78,12 +90,20 @@ export default function ProfileScreen() {
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
   const [isIdCardVisible, setIsIdCardVisible] = useState(false);
   const [idCardSide, setIdCardSide] = useState<'front' | 'back'>('front');
+  const [sessionHealth, setSessionHealth] = useState<SessionHealthSnapshot | null>(null);
   const [bio, setBio] = useState(DEFAULT_BIO);
   const [draftBio, setDraftBio] = useState(DEFAULT_BIO);
   const [skills, setSkills] = useState<string[]>(DEFAULT_SKILLS);
   const [draftSkills, setDraftSkills] = useState<string[]>(DEFAULT_SKILLS);
   const [newSkillText, setNewSkillText] = useState('');
   const [pushEnabled, setPushEnabled] = useState(true);
+
+  useEffect(() => {
+    authStorage
+      .getSessionHealth()
+      .then(setSessionHealth)
+      .catch(() => {});
+  }, [user, role]);
 
   useEffect(() => {
     AsyncStorage.getItem(PROFILE_PREFS_KEY)
@@ -276,6 +296,83 @@ export default function ProfileScreen() {
             ))}
           </View>
         </AppCard>
+        </Reveal>
+
+        {/* Security, Privacy & Active Session Shield */}
+        <Reveal delay={120} distance={10}>
+          <AppCard variant="default" padding="md" style={styles.strengthCard}>
+            <View style={styles.strengthHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <ShieldCheck size={16} color={theme.colors.olive} />
+                <View>
+                  <AppText variant="captionMedium" color="secondary" style={{ letterSpacing: 0.7 }}>
+                    SECURITY & PRIVACY
+                  </AppText>
+                  <AppText variant="caption" color="muted">
+                    {sessionHealth?.active
+                      ? `Signed envelope · Expires in ${Math.max(1, Math.round(sessionHealth.expiresInMinutes / 60))}h`
+                      : 'Signed session envelope active'}
+                  </AppText>
+                </View>
+              </View>
+              <AppBadge label={`RBAC · ${role.toUpperCase()}`} variant="olive" size="sm" live />
+            </View>
+
+            <View style={{ gap: 6 }}>
+              <AppText variant="caption" color="secondary">
+                ERP ID Visibility ({erpVisibility === 'private' ? 'NIU-24-•••89' : 'NIU-24-14789'})
+              </AppText>
+              <SlidingSegmentedControl
+                options={[
+                  { id: 'campus', label: 'Campus' },
+                  { id: 'connections', label: 'Peers' },
+                  { id: 'private', label: 'Hidden' },
+                ]}
+                selectedId={erpVisibility}
+                onSelect={(val) => {
+                  updateSecurityPrefs({ erpVisibility: val });
+                  useUIStore
+                    .getState()
+                    .showToast(`ERP visibility set to ${val}`, 'info');
+                }}
+              />
+            </View>
+
+            {isDevRuntime() && (
+              <View style={{ gap: 6 }}>
+                <AppText variant="caption" color="muted">
+                  Dev RBAC Role Switcher
+                </AppText>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {(['student', 'organizer', 'admin'] as const).map((r) => (
+                    <AnimatedChip
+                      key={r}
+                      label={r.charAt(0).toUpperCase() + r.slice(1)}
+                      selected={role === r}
+                      compact
+                      onPress={() => {
+                        switchDevRole(r);
+                        useUIStore
+                          .getState()
+                          .showToast(`Active role → ${r.toUpperCase()}`, 'info');
+                      }}
+                    />
+                  ))}
+                </View>
+              </View>
+            )}
+
+            <AppButton
+              title="Revoke Active Session"
+              variant="outline"
+              size="sm"
+              onPress={async () => {
+                await revokeAllSessions();
+                useUIStore.getState().showToast('Session token revoked & scrubbed', 'info');
+                router.replace('/landing');
+              }}
+            />
+          </AppCard>
         </Reveal>
 
         {/* NIU Book Exchange Activity Hub */}
@@ -732,7 +829,7 @@ export default function ProfileScreen() {
                           ERP ID
                         </AppText>
                         <AppText variant="bodySmallMedium" color="primary">
-                          NIU-24-14789
+                          {erpVisibility === 'private' ? 'NIU-24-•••89' : user?.erpId || 'NIU-24-14789'}
                         </AppText>
                       </View>
                       <View style={styles.idMetaCell}>
@@ -784,6 +881,10 @@ export default function ProfileScreen() {
                   </View>
                 )}
               </PageTransitionView>
+
+              <LiveVerificationStrip
+                seed={`${user?.id || 'usr_niu'}:${user?.erpId || 'NIU-24-14789'}`}
+              />
 
               <View style={styles.idBarcodeBox}>
                 <View style={styles.idBarcodeStrip}>
