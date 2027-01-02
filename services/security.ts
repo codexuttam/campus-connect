@@ -11,7 +11,10 @@ export function isDevRuntime(): boolean {
   if (typeof __DEV__ !== 'undefined') {
     return Boolean(__DEV__);
   }
-  return typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production';
+  const proc = (
+    globalThis as { process?: { env?: Record<string, string | undefined> } }
+  ).process;
+  return Boolean(proc && proc.env?.NODE_ENV !== 'production');
 }
 
 /**
